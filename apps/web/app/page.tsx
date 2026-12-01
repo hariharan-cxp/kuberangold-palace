@@ -1,9 +1,11 @@
-import { TemplateHome } from "./template-home";
+import { Hero } from "./home/hero";
+import { HomeSections } from "./home/sections";
 
 export default function Home() {
   return (
-    <main className="palace-home">
-      <TemplateHome />
+    <main>
+      <Hero />
+      <HomeSections />
     </main>
   );
 }

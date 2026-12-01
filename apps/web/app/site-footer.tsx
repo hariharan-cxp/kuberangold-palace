@@ -13,20 +13,26 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Shop footer">
           <h2>Shop</h2>
-          <Link href="/collections#collections">Browse categories</Link>
-          <Link href="/collections?q=Gold#collection">Gold jewellery</Link>
-          <Link href="/collections?q=Silver#collection">Silver jewellery</Link>
-          <Link href="/collections#occasion-title">Shop by occasion</Link>
+          <Link href="/#collections">Browse categories</Link>
+          <Link href="/#gold-jewellery">Gold jewellery</Link>
+          <Link href="/#silver-jewellery">Silver jewellery</Link>
+          <Link href="/#occasion-title">Shop by occasion</Link>
         </nav>
-        <nav aria-label="Account footer">
+        <div>
           <h2>Your account</h2>
-          <Link href="/account/sign-in">Customer sign-in</Link>
-        </nav>
-        <nav aria-label="Staff footer">
+          <button type="button" className="footer-action" popoverTarget="palace-account-panel">Customer sign-in</button>
+        </div>
+        <div>
           <h2>Palace staff</h2>
-          <Link href="/staff/sign-in">Staff sign-in</Link>
-        </nav>
+          <button type="button" className="footer-action" popoverTarget="palace-staff-panel">Staff sign-in</button>
+        </div>
       </div>
+      <aside className="storefront-account-panel" id="palace-staff-panel" popover="auto" aria-labelledby="palace-staff-title">
+        <button type="button" className="storefront-account" popoverTarget="palace-staff-panel"
+          popoverTargetAction="hide" aria-label="Close staff sign-in">×</button>
+        <h2 id="palace-staff-title">Staff sign-in</h2>
+        <p>Palace staff sign-in is currently unavailable.</p>
+      </aside>
       <div className="page-width footer-bottom">© {new Date().getFullYear()} Kuberangold Palace</div>
     </footer>
   );

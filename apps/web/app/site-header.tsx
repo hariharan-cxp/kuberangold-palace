@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SiteSearch } from "./home/site-search";
 
 export function SiteHeader() {
   return (
@@ -13,42 +14,62 @@ export function SiteHeader() {
               <img src="/brand/horizontal.svg" alt="Kuberangold Palace" width={1500} height={320} />
             </picture>
           </Link>
-          <form className="site-search" method="get" action="/collections#collection" role="search">
-            <label className="visually-hidden" htmlFor="palace-search">Search jewellery</label>
-            <input id="palace-search" name="q" type="search" placeholder="Search rings, earrings, pendants…" maxLength={80} />
-            <button type="submit" aria-label="Search"><Image src="/storefront-reference/search.svg" alt="" width={20} height={20} /></button>
-          </form>
-          <nav aria-label="Shopping and account" className="storefront-utilities">
-            <Link href="/account/sign-in" className="storefront-account storefront-account--counted" aria-label="Shopping bag, 0 items. Sign in to access." title="Shopping bag">
-              <Image src="/storefront-reference/cart.svg" alt="" width={21} height={21} />
-              <span className="storefront-count" aria-hidden="true">0</span>
-            </Link>
-            <Link href="/account/sign-in" className="storefront-account storefront-account--counted" aria-label="Wishlist, 0 items. Sign in to access." title="Wishlist">
-              <Image src="/storefront-reference/wishlist.svg" alt="" width={21} height={21} />
-              <span className="storefront-count storefront-count--wishlist" aria-hidden="true">0</span>
-            </Link>
-            <button type="button" className="storefront-account" popoverTarget="palace-account-panel" aria-label="Account" title="Account">
-              <Image src="/storefront-reference/user.svg" alt="" width={21} height={21} />
-            </button>
-          </nav>
-          <aside className="storefront-account-panel" id="palace-account-panel" popover="auto" aria-labelledby="palace-account-title">
-            <button type="button" className="storefront-account" popoverTarget="palace-account-panel" popoverTargetAction="hide" aria-label="Close account panel">&#215;</button>
-            <h2 id="palace-account-title">Your Palace account</h2>
-            <Link href="/account/sign-in">Sign in <span aria-hidden="true">&#8599;</span></Link>
-          </aside>
+          <SiteSearch />
+          <ShoppingActions />
         </div>
       </header>
-      <div className="jewellery-nav-bar">
-        <nav className="page-width jewellery-nav" aria-label="Jewellery navigation">
-          <Link href="/collections#collections">All jewellery</Link>
-          <Link href="/collections?q=Gold#collection">Gold Jewellery</Link>
-          <Link href="/collections?q=Silver#collection">Silver Jewellery</Link>
-          <Link href="/collections?q=Rings#collection">Rings</Link>
-          <Link href="/collections?q=Earrings#collection">Earrings</Link>
-          <Link href="/collections?q=Pendants#collection">Pendants</Link>
-          <Link href="/collections#occasion-title">Shop by Occasion</Link>
-        </nav>
-      </div>
+      <PrimaryNav />
+    </>
+  );
+}
+
+const navigation = [
+  ["All jewellery", "/#collections"],
+  ["Gold Jewellery", "/#gold-jewellery"],
+  ["Silver Jewellery", "/#silver-jewellery"],
+  ["Rings", "/#rings"],
+  ["Earrings", "/#earrings"],
+  ["Pendants", "/#pendants"],
+  ["Shop by Occasion", "/#occasion-title"],
+] as const;
+
+function PrimaryNav() {
+  return (
+    <div className="jewellery-nav-bar">
+      <nav className="page-width jewellery-nav" aria-label="Jewellery navigation">
+        {navigation.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+      </nav>
+    </div>
+  );
+}
+
+const shoppingActions = [
+  { id: "bag", label: "Shopping bag", icon: "cart.svg", counted: true, message: "Shopping bag access is currently unavailable." },
+  { id: "wishlist", label: "Wishlist", icon: "wishlist.svg", counted: true, message: "Wishlist access is currently unavailable." },
+  { id: "account", label: "Sign in", icon: "user.svg", counted: false, message: "Palace customer sign-in is currently unavailable." },
+] as const;
+
+function ShoppingActions() {
+  return (
+    <>
+      <nav aria-label="Shopping and account" className="storefront-utilities">
+        {shoppingActions.map(({ id, label, icon, counted }) => (
+          <button key={id} type="button" className={counted ? "storefront-account storefront-account--counted" : "storefront-account"}
+            popoverTarget={`palace-${id}-panel`} aria-label={label} title={label}>
+            <Image src={`/storefront-reference/${icon}`} alt="" width={21} height={21} />
+            {counted && <span className={`storefront-count storefront-count--${id}`} aria-hidden="true">0</span>}
+          </button>
+        ))}
+      </nav>
+      {shoppingActions.map(({ id, label, message }) => (
+        <aside key={id} className="storefront-account-panel" id={`palace-${id}-panel`}
+          popover="auto" aria-labelledby={`palace-${id}-title`}>
+          <button type="button" className="storefront-account" popoverTarget={`palace-${id}-panel`}
+            popoverTargetAction="hide" aria-label={`Close ${label}`}>×</button>
+          <h2 id={`palace-${id}-title`}>{label}</h2>
+          <p>{message}</p>
+        </aside>
+      ))}
     </>
   );
 }

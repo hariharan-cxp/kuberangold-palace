@@ -23,3 +23,5 @@ Confirm the gateway integration, customer details permitted for prefilling, wall
 ## Foundation status
 
 The local foundation includes the Palace storefront shell, separate sign-in routes, Spring Boot health checks, and an independent PostgreSQL database managed by Flyway. Authentication and commerce behavior are pending implementation.
+
+The Palace React homepage preview and its pending route decisions are recorded in [the homepage refactor plan](homepage-react-refactor-plan.md).
