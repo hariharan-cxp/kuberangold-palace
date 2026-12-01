@@ -1,0 +1,16 @@
+
+.palace-native-rail { overflow-x: auto !important; scroll-snap-type: x proximity; touch-action: pan-x pan-y; scrollbar-width: none; }
+.palace-native-rail > .swiper-wrapper { width: max-content; min-width: 100%; gap: 12px; transform: none !important; transition: none !important; }
+.palace-native-rail .swiper-slide { flex: 0 0 clamp(160px, 20vw, 336px); width: clamp(160px, 20vw, 336px) !important; margin: 0 !important; scroll-snap-align: start; }
+.ZoywTq_scrollbar { overflow: hidden; }
+.ZoywTq_scrollbar .ZoywTq_scrollbarProgress { width: 100%; transform-origin: left; position: relative; }
+.aaHm0W_section { min-height: 0 !important; height: auto !important; padding-block: 24px; }
+.aaHm0W_section .aaHm0W_imageWrapper { min-height: 0 !important; height: auto !important; padding: 16px; }
+.aaHm0W_section .aaHm0W_imageOverlay { position: static; display: grid; place-items: center; background: none; }
+.aaHm0W_section .aaHm0W_shopBtn { background: #512837; color: #fff; }
+
+.palace-native-rail::-webkit-scrollbar { display: none; }
+.palace-rail-controls { display: flex; justify-content: center; gap: 12px; margin-block: 16px; }
+.palace-rail-controls button { border: 1px solid #e4d9d9; border-radius: 50%; width: 36px; height: 36px; background: white; color: #512837; cursor: pointer; }
+.palace-rail-controls button:disabled { opacity: .4; cursor: default; }
+.palace-rail-controls[hidden] { display: none; }

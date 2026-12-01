@@ -1,0 +1,22 @@
+﻿name: kuberangold-palace
+services:
+  postgres:
+    image: postgres:18.6
+    environment:
+      POSTGRES_DB: palace
+      POSTGRES_USER: ${PALACE_DB_USER:-palace}
+      POSTGRES_PASSWORD: ${PALACE_DB_PASSWORD:?Set PALACE_DB_PASSWORD in the Palace .env file}
+    ports:
+      - "127.0.0.1:${PALACE_DB_PORT:-5434}:5432"
+    volumes:
+      - palace-data:/var/lib/postgresql
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d palace"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  palace-data:
+

@@ -7,3 +7,6 @@ coverage/
 dist/
 target/
 *.log
+
+next-env.d.ts
+*.tsbuildinfo

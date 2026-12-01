@@ -19,3 +19,7 @@
 ## Open decisions
 
 Confirm the gateway integration, customer details permitted for prefilling, wallet debit timing, refund handling, and treatment of open orders before cutover.
+
+## Foundation status
+
+The local foundation includes the Palace storefront shell, separate sign-in routes, Spring Boot health checks, and an independent PostgreSQL database managed by Flyway. Authentication and commerce behavior are pending implementation.
