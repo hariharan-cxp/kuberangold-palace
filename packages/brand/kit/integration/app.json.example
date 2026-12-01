@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Kuberangold Palace",
+    "slug": "kuberangold-palace",
+    "icon": "./brand-assets/mobile/expo/app-icon-1024.png",
+    "backgroundColor": "#FFFFFF",
+    "ios": {
+      "icon": {
+        "light": "./brand-assets/mobile/ios/app-icon-1024.png",
+        "dark": "./brand-assets/mobile/ios/app-icon-1024.png"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./brand-assets/mobile/android/adaptive-foreground-1024.png",
+        "backgroundColor": "#711D3E",
+        "monochromeImage": "./brand-assets/mobile/android/adaptive-foreground-1024.png"
+      }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./brand-assets/mobile/expo/splash-symbol-transparent-1024.png",
+          "backgroundColor": "#711D3E",
+          "dark": {
+            "image": "./brand-assets/mobile/expo/splash-symbol-transparent-1024.png",
+            "backgroundColor": "#711D3E"
+          },
+          "imageWidth": 240,
+          "resizeMode": "contain"
+        }
+      ]
+    ]
+  }
+}

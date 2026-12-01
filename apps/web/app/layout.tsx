@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Kuberangold Palace", template: "%s | Kuberangold Palace" },
   description: "The Kuberangold Palace jewellery storefront.",
+  manifest: "/manifest.webmanifest",
 };
 
 export default function Layout({ children }: { children: ReactNode }) {

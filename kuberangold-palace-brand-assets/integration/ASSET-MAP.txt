@@ -1,0 +1,16 @@
+WEB
+Copy web/ to public/brand/ in the website project. Merge next-metadata.ts into your App Router layout. Remove conflicting default app/favicon.ico if it takes precedence. Add the real origin as metadataBase. The manifest is identity metadata; it does not implement a service worker.
+
+For file conventions instead, copy favicon.ico to app/favicon.ico and apple-touch-icon-180.png to app/apple-icon.png. Use one consistent metadata strategy. Header and footer files use the primary transparent full logo and require a white receiving background. Wine backgrounds are reserved for short KP icons.
+
+EXPO
+Copy mobile/ into brand-assets/mobile/ at project root. Merge app.json.example into the real app.json; keep your app identifiers and settings. The example matches the verified Expo SDK 58 schema. Install expo-splash-screen with the CLI matched to the project and make a new native build. Source icons are square and opaque so the OS can round them. Do not use a pre-rounded transparent display icon as the native iOS master.
+
+ANDROID NATIVE
+The res/ tree includes density layers, legacy launchers, adaptive XML for API 26+ and themed-icon XML for API 33+. Merge resources and point the application icon to @mipmap/ic_launcher. Do not replace unrelated application resources. The monochrome layer uses the same gold alpha artwork; user-selected OS theming can recolour launcher icons outside the brand's control.
+
+ROUNDED ICONS
+Use icons/rounded/ and web/favicons/ for rounded display artwork. Native square sources in mobile/ and web manifest icons are masked at runtime by the platform. All branded short icons are gold KP on wine, with no lettering.
+
+RASTER PDFS
+Logo PDF exports contain AI raster images, not editable vector paths. Use PNGs in software and obtain a specialist vector master before very large signage or cutting/engraving.

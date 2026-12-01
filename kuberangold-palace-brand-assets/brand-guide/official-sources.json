@@ -1,0 +1,43 @@
+{
+  "verifiedDate": "2026-12-01",
+  "nextDocsVersion": "16.4.6",
+  "expoDocsVersion": "58.0.0",
+  "sources": [
+    {
+      "title": "Next.js app icons",
+      "url": "https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons"
+    },
+    {
+      "title": "Expo app configuration",
+      "url": "https://docs.expo.dev/versions/latest/config/app/"
+    },
+    {
+      "title": "Expo splash plugin",
+      "url": "https://docs.expo.dev/versions/latest/sdk/splash-screen/"
+    },
+    {
+      "title": "Android adaptive icons",
+      "url": "https://developer.android.com/develop/ui/compose/system/icon_design_adaptive"
+    },
+    {
+      "title": "Android splash sizing",
+      "url": "https://developer.android.com/develop/ui/views/launch/splash-screen"
+    },
+    {
+      "title": "Google Play listing icon",
+      "url": "https://developer.android.com/distribute/google-play/resources/icon-design-specifications"
+    },
+    {
+      "title": "Apple app icons",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/app-icons"
+    },
+    {
+      "title": "Web maskable safe zone",
+      "url": "https://web.dev/articles/maskable-icon"
+    },
+    {
+      "title": "WCAG contrast",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    }
+  ]
+}

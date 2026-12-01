@@ -1,0 +1,38 @@
+{
+  "method": "WCAG sRGB relative luminance",
+  "note": "White is the receiving page/paper surface, not a third logo colour or icon background.",
+  "pairs": [
+    {
+      "label": "Gold on wine",
+      "foreground": "#B38C4D",
+      "background": "#711D3E",
+      "ratio": 3.478982996304331,
+      "normalTextAA": false,
+      "largeTextAA": true
+    },
+    {
+      "label": "Wine on gold",
+      "foreground": "#711D3E",
+      "background": "#B38C4D",
+      "ratio": 3.478982996304331,
+      "normalTextAA": false,
+      "largeTextAA": true
+    },
+    {
+      "label": "Wine on a white receiving surface",
+      "foreground": "#711D3E",
+      "background": "#FFFFFF",
+      "ratio": 10.783342378278176,
+      "normalTextAA": true,
+      "largeTextAA": true
+    },
+    {
+      "label": "Gold on a white receiving surface",
+      "foreground": "#B38C4D",
+      "background": "#FFFFFF",
+      "ratio": 3.0995674281056136,
+      "normalTextAA": false,
+      "largeTextAA": true
+    }
+  ]
+}

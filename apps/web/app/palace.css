@@ -235,7 +235,7 @@ p { color: var(--muted); max-width: 46ch; margin: 18px 0 0; }
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
 }
-.site-footer { background: #f8f3ef; }
+.site-footer { background: #fff; }
 .footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
 @media (max-width: 720px) {
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

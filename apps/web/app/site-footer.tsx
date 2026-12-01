@@ -7,7 +7,7 @@ export function SiteFooter() {
       <div className="page-width footer-grid">
         <div className="footer-brand">
           <Link href="/" aria-label="Kuberangold Palace home">
-            <Image src="/brand/horizontal.svg" alt="Kuberangold Palace" width={230} height={49} />
+            <Image src="/brand/header-footer/footer-full-640w.png" alt="Kuberangold Palace" width={230} height={41} />
           </Link>
           <p>Gold and silver jewellery.</p>
         </div>

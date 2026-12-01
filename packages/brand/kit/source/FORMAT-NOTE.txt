@@ -1,0 +1,1 @@
+AI-created PNG masters only. This package does not include genuine editable SVG, EPS, AI, outlined lettering or a compiled Apple .icon. Raster-in-SVG wrappers are not supplied. Logo PDF exports are clearly labelled raster. No font binaries are included. The logo lettering is fixed artwork; its exact font family is not asserted.

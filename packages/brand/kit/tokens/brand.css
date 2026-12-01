@@ -1,0 +1,10 @@
+:root {
+  --brand-wine: #711D3E;
+  --brand-gold: #B38C4D;
+  --brand-font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --brand-radius-control: 12px;
+  --brand-radius-card: 20px;
+}
+/* Rounded display PNGs already have transparent corner cutouts. Native apps use unmasked sources. */
+.brand-logo { display: block; max-width: 100%; height: auto; }
+.brand-icon { display: block; border-radius: 20%; }

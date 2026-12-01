@@ -1,0 +1,1880 @@
+{
+  "brand": "Kuberangold Palace",
+  "version": "1.0.0",
+  "date": "2026-12-01",
+  "brandColors": {
+    "wine": "#711D3E",
+    "gold": "#B38C4D"
+  },
+  "fileCount": 118,
+  "artworkMethod": "AI image skill; mechanical Node exports; no Python logo generation",
+  "logoFormats": [
+    "PNG",
+    "lossless WebP",
+    "ICO",
+    "raster PDF"
+  ],
+  "editableVectorSource": false,
+  "files": [
+    {
+      "path": "README.txt",
+      "format": "txt",
+      "bytes": 8478,
+      "sha256": "dd7792e001ee77a0f6cf873d087a8eaae0c10d333ea31e651ff8090c515edd1b",
+      "intendedUse": "Package instructions or validation record",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "brand-guide/brand-guide.html",
+      "format": "html",
+      "bytes": 8403,
+      "sha256": "5bf30fc7d00acc32db0d91a45668e984254599e94b22f30ca4d9038e47bb54f4",
+      "intendedUse": "Brand guide, contrast guidance or official sources",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "brand-guide/brand-guide.pdf",
+      "format": "pdf",
+      "bytes": 3192012,
+      "sha256": "52f64fc41212228c1d5e09cbad1ff3d049215aaf18e4761635f5fb78d69ef825",
+      "intendedUse": "Brand guide, contrast guidance or official sources",
+      "pixelDimensions": null,
+      "variant": "see intended use",
+      "pageCount": 10,
+      "vectorLogo": false
+    },
+    {
+      "path": "brand-guide/brand-guide.txt",
+      "format": "txt",
+      "bytes": 7262,
+      "sha256": "e032a4a299ea92969294e5b86363b505cb255e1a3dbc397ef7489eb23ec1ecf5",
+      "intendedUse": "Brand guide, contrast guidance or official sources",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "brand-guide/contrast-ratios.json",
+      "format": "json",
+      "bytes": 986,
+      "sha256": "09522753e61957485870c93ce8f7b9168ab8acf64d1c9cd4e22a91ba1fb991a4",
+      "intendedUse": "Brand guide, contrast guidance or official sources",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "brand-guide/official-sources.json",
+      "format": "json",
+      "bytes": 1309,
+      "sha256": "1aac9c25cbf4a2e1a2728e00ee03bfbf6eb09acaba1f728df409ba3d703d5db9",
+      "intendedUse": "Brand guide, contrast guidance or official sources",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-1024.png",
+      "format": "png",
+      "bytes": 828976,
+      "sha256": "4278c3bb04ae90bc08d1669b877bc1e4c30a02e3dcce004acedaab3e9c70565d",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-128.png",
+      "format": "png",
+      "bytes": 17237,
+      "sha256": "8a69c45bbe0e272a4155e8797c7dd1658a254a7a549eb20e9ea97eedcc966eea",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-128.webp",
+      "format": "webp",
+      "bytes": 12006,
+      "sha256": "d9d27f0334bfa8e38175db383ef589157f2a6f90fdcf3a69a0416a719c658e0c",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-16.png",
+      "format": "png",
+      "bytes": 1183,
+      "sha256": "237b08a7f13117cd8f43d2a2e6c3fe50f4bc16e101009de339d386a7ed1e0140",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-180.png",
+      "format": "png",
+      "bytes": 29821,
+      "sha256": "5aa5f3131aaf4bb7c1ac901bcdeadf22c85c2121a3abee1db81894f8d72faba4",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 180,
+        "height": 180
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-192.png",
+      "format": "png",
+      "bytes": 33380,
+      "sha256": "c168fb2cc7ba82769c932f499b92ab41c32013ef513a04c386847170c39e2b9f",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 192,
+        "height": 192
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-24.png",
+      "format": "png",
+      "bytes": 1803,
+      "sha256": "bc231d7694515c2b95311d10bab3a3bac6bc2e98f62df2ef0f8ebb6b61736ce0",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 24,
+        "height": 24
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-256.png",
+      "format": "png",
+      "bytes": 56422,
+      "sha256": "50e0a784230835de2c44ab1641ddd48cb1f0b5179952764936ae8a96728fb9bf",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 256,
+        "height": 256
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-256.webp",
+      "format": "webp",
+      "bytes": 37794,
+      "sha256": "7e11e9a6b19908466f21082b2c17fda5639e35988a00fda7fd0cbe737938b161",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 256,
+        "height": 256
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-32.png",
+      "format": "png",
+      "bytes": 2449,
+      "sha256": "59a57c49d5de3c4e860cf3e5797ff69be79ec3037877dc4ae47a0f32a7b6638d",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-48.png",
+      "format": "png",
+      "bytes": 4029,
+      "sha256": "81fc5f9b83e31b06224ef6272845878ce10e268fb59e48ee594189e070423e32",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-512.png",
+      "format": "png",
+      "bytes": 231208,
+      "sha256": "4f050f1898f44e221c790af6711df8ab3828b48c0668279d2fe88baf8410289f",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-512.webp",
+      "format": "webp",
+      "bytes": 149932,
+      "sha256": "7502fc6bbbcaab5511526076c8467397e835bd997c5a61c596dff7854b5f8256",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-64.png",
+      "format": "png",
+      "bytes": 6183,
+      "sha256": "f0e62a6fea71b76ed868eeae9cb5c43d5d22e23fc30bddc3c1bf7e2a5b5ebe02",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 64,
+        "height": 64
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "icons/rounded/short-wine-gold-96.png",
+      "format": "png",
+      "bytes": 10972,
+      "sha256": "8462449e8a683947696de3313de3405d7259af140557c0abb8f2f6a5c41c6613",
+      "intendedUse": "Rounded display icon: symbol only",
+      "pixelDimensions": {
+        "width": 96,
+        "height": 96
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "source/ai-masters/rounded.png",
+      "upsampled": false
+    },
+    {
+      "path": "integration/ASSET-MAP.txt",
+      "format": "txt",
+      "bytes": 1845,
+      "sha256": "d6e7a0ba4cae8ee63b31092a2214dc67ff0d32b146eca05c62acaea2654b2884",
+      "intendedUse": "Website or native app integration example",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "integration/app.json.example",
+      "format": "example",
+      "bytes": 1058,
+      "sha256": "4d06d55480e71e6c1d41a17d91af5e74a76d4eacae19cad49c2d8101ff8afbab",
+      "intendedUse": "Website or native app integration example",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "integration/favicon-links.html",
+      "format": "html",
+      "bytes": 370,
+      "sha256": "d65a50f4f74daa383e010bbcce5b8b1684b4962e38ede925dec7b78f7533774e",
+      "intendedUse": "Website or native app integration example",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "integration/next-logos.tsx",
+      "format": "tsx",
+      "bytes": 499,
+      "sha256": "d4977dede3d913f6fbe087866a1638c1fb84a54fe0e1fea45e08d4d4217dfc2e",
+      "intendedUse": "Website or native app integration example",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "integration/next-metadata.ts",
+      "format": "ts",
+      "bytes": 841,
+      "sha256": "5a548dcf54a09c5afd8777dd39f3a7e9773616e402da38d441e08d4eac1060e7",
+      "intendedUse": "Website or native app integration example",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "integration/react-native-example.tsx",
+      "format": "tsx",
+      "bytes": 567,
+      "sha256": "0ac8c251ffb0c93ddfef7a9c3cd8186ef810134f6506c3eff11bab3c3d9a43de",
+      "intendedUse": "Website or native app integration example",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "logos/pdf-raster/full-wine-gold-raster.pdf",
+      "format": "pdf",
+      "bytes": 396876,
+      "sha256": "3d2519ee19a97066395786096e1bf68689c14c0eadd3f559d92f977fc92b6897",
+      "intendedUse": "Raster logo PDF for placement, not vector",
+      "pixelDimensions": null,
+      "variant": "primary wine and gold",
+      "pageCount": 1,
+      "vectorLogo": false
+    },
+    {
+      "path": "logos/pdf-raster/symbol-gold-raster.pdf",
+      "format": "pdf",
+      "bytes": 312263,
+      "sha256": "95841a0280b53aa70f64c6cb560832b4fa0b13659b753d875e7566d2a8442be1",
+      "intendedUse": "Raster logo PDF for placement, not vector",
+      "pixelDimensions": null,
+      "variant": "gold",
+      "pageCount": 1,
+      "vectorLogo": false
+    },
+    {
+      "path": "logos/transparent/full-wine-gold-1280w.png",
+      "format": "png",
+      "bytes": 173104,
+      "sha256": "e2b55a5f5eca3b87b961d8f7af8fc482ee3739b7442e42f80679cc9e57fde0c9",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 1280,
+        "height": 230
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/full-wine-gold-2048w.png",
+      "format": "png",
+      "bytes": 401136,
+      "sha256": "66651fe96cb5809f262a4bac5c13129b24c846bf12ff322d462db7d72be23413",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 2048,
+        "height": 369
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/full-wine-gold-320w.png",
+      "format": "png",
+      "bytes": 18942,
+      "sha256": "be810e4ddfd2dc138a7b165c9b1cc9c03eacd8724a4b54e37dc5572ec1be9511",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 320,
+        "height": 58
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/full-wine-gold-4096w-upscaled.png",
+      "format": "png",
+      "bytes": 1008497,
+      "sha256": "9111ac8736d5c151e9ed1dcf5d4583e318577282a80099915d44a4bb93563fd3",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 4096,
+        "height": 737
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": true
+    },
+    {
+      "path": "logos/transparent/full-wine-gold-640w.png",
+      "format": "png",
+      "bytes": 53336,
+      "sha256": "2266acf40d9d9cc4c7a8f8cfc306199d635db0e29e81b7805999ad218c735668",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 640,
+        "height": 115
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/full-wine-gold-native.png",
+      "format": "png",
+      "bytes": 404114,
+      "sha256": "dd435845f90e81e3a2f84a89610bb47c18e59ad7c983488c7d76e7777188a8b7",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 2095,
+        "height": 377
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/symbol-gold-1024w-upscaled.png",
+      "format": "png",
+      "bytes": 333438,
+      "sha256": "ea72e4ceaf8aad96c66bc3e1e00d91335f3eaea6954779efed1dd2b232bb6a46",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 1024,
+        "height": 614
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": true
+    },
+    {
+      "path": "logos/transparent/symbol-gold-128w.png",
+      "format": "png",
+      "bytes": 8977,
+      "sha256": "9b28166ed40889291bfbe59d2d5995612a41fd58c3afcaa740b00b35d594b50a",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 128,
+        "height": 77
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/symbol-gold-2048w-upscaled.png",
+      "format": "png",
+      "bytes": 712715,
+      "sha256": "8838ce7b0df21c94498150c88e608196b8c9a3f2b8f76651bff12ac2972e7922",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 2048,
+        "height": 1228
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": true
+    },
+    {
+      "path": "logos/transparent/symbol-gold-256w.png",
+      "format": "png",
+      "bytes": 27266,
+      "sha256": "cc7e8a65532c136f22c1d36300731b99d91dc3f42c7e43d7209c8c3d1f60e775",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 256,
+        "height": 153
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/symbol-gold-32w.png",
+      "format": "png",
+      "bytes": 1682,
+      "sha256": "d0c89de5b976e1b7e84a02cac0715ac662ba62f17435c4527413e0d671c277b3",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 32,
+        "height": 19
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/symbol-gold-512w.png",
+      "format": "png",
+      "bytes": 98118,
+      "sha256": "609b3a62512f4cea147cda402f0bc7ff630760cd905dbdbb68c0231a2425bab6",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 512,
+        "height": 307
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/symbol-gold-64w.png",
+      "format": "png",
+      "bytes": 3562,
+      "sha256": "1bedabcec14922c68c7b1edb8c14766b7f79ba79e8f94ec57d63728185bc661e",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 64,
+        "height": 38
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/transparent/symbol-gold-native.png",
+      "format": "png",
+      "bytes": 319410,
+      "sha256": "91374847ab03983cacb02b2c515a549de65b9d2613aca8b1d03b4905a99d3d04",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 994,
+        "height": 596
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/webp/full-wine-gold-1280w.webp",
+      "format": "webp",
+      "bytes": 123816,
+      "sha256": "c3afffbfcd851f7855a305aabe1c3ad4fd52d5bf568103facc03b0d1454beb1a",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 1280,
+        "height": 230
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/webp/full-wine-gold-2048w.webp",
+      "format": "webp",
+      "bytes": 272154,
+      "sha256": "1dd46dfd3c4599adf20857a3b49f95b8e728f499d2d7534411d23b11a1ecae2a",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 2048,
+        "height": 369
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/webp/full-wine-gold-320w.webp",
+      "format": "webp",
+      "bytes": 15868,
+      "sha256": "6efb58b0857ffbb238be7d297bf0cdc19be0ed0127a3bceca0403028fd933f2f",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 320,
+        "height": 58
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/webp/full-wine-gold-4096w-upscaled.webp",
+      "format": "webp",
+      "bytes": 640554,
+      "sha256": "801da24ed666d303c42ae81a02bfbb1dc33bc3d1b3730c4b41468a328e1cb6ef",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 4096,
+        "height": 737
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": true
+    },
+    {
+      "path": "logos/webp/full-wine-gold-640w.webp",
+      "format": "webp",
+      "bytes": 41260,
+      "sha256": "9a6c6c528a94850ebe0d1ab18b12a1292a1217bba038669a6a2891e9754dda9d",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 640,
+        "height": 115
+      },
+      "variant": "primary wine and gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/full.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/webp/symbol-gold-1024w-upscaled.webp",
+      "format": "webp",
+      "bytes": 212200,
+      "sha256": "fdbd713a8d1042eba8e53139073d3fa0a7c154b804d5a854eee356a41f5baac5",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 1024,
+        "height": 614
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": true
+    },
+    {
+      "path": "logos/webp/symbol-gold-128w.webp",
+      "format": "webp",
+      "bytes": 7302,
+      "sha256": "0520be24a65f6ac7bc343bacfaaee1fc1cbc9442b886d33729ee5dc860659cf2",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 128,
+        "height": 77
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/webp/symbol-gold-2048w-upscaled.webp",
+      "format": "webp",
+      "bytes": 444688,
+      "sha256": "1aa5e5e9ef334a62b232e5bc85bf41b3a5f36c9ff3332aa4457c4cbce94aedda",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 2048,
+        "height": 1228
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": true
+    },
+    {
+      "path": "logos/webp/symbol-gold-256w.webp",
+      "format": "webp",
+      "bytes": 21170,
+      "sha256": "4f073ca877646ebbe1dea48f98044339863a00824fc7c09832827cb64519cb23",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 256,
+        "height": 153
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/webp/symbol-gold-32w.webp",
+      "format": "webp",
+      "bytes": 1554,
+      "sha256": "353da90f05dff73f97aa50f1e5b1bf6d038ac164c824756963f190a44f8910c1",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 32,
+        "height": 19
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/webp/symbol-gold-512w.webp",
+      "format": "webp",
+      "bytes": 70672,
+      "sha256": "68925d29aa267dabbde78e2c92f3269d7d44ce30feae0b8c7efe09885c9b6b47",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 512,
+        "height": 307
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/webp/symbol-gold-64w.webp",
+      "format": "webp",
+      "bytes": 3074,
+      "sha256": "79a50d99f448769367a62a4f0aae247793b77bae6c798982dd1b51d6f66aff34",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 64,
+        "height": 38
+      },
+      "variant": "gold",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "source/ai-masters/symbol.png",
+      "upsampled": false
+    },
+    {
+      "path": "logos/white/full-logo-white-1280w.png",
+      "format": "png",
+      "bytes": 155268,
+      "sha256": "44a3cc311abfe633d2f96f72c62f6bbdc03a9c2d493852a65e259494353ce9c1",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 1280,
+        "height": 230
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided"
+    },
+    {
+      "path": "logos/white/full-logo-white-2048w.png",
+      "format": "png",
+      "bytes": 347890,
+      "sha256": "4da064f7697b90f7d1c13ff6df9472366606105d622f0f15cddf8dbe08feca1a",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 2048,
+        "height": 369
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided"
+    },
+    {
+      "path": "logos/white/full-logo-white-640w.png",
+      "format": "png",
+      "bytes": 50717,
+      "sha256": "adab49ae191ccdff173895a64b831ceaf1faac312aab3c56012da47a55efc901",
+      "intendedUse": "Transparent logo artwork",
+      "pixelDimensions": {
+        "width": 640,
+        "height": 115
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided"
+    },
+    {
+      "path": "mobile/android/adaptive-background-wine-1024.png",
+      "format": "png",
+      "bytes": 16381,
+      "sha256": "5e97010c2faf7c3ffb09c77568b7fc37578de277ed3c0c1ce7c0e4f53cec17c7",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/adaptive-foreground-1024.png",
+      "format": "png",
+      "bytes": 137336,
+      "sha256": "fb023c05a0be24ceabda1c8a25bedfdecd0416ede4e6a56c557d3b4635e95a3e",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/play-store-512.png",
+      "format": "png",
+      "bytes": 197612,
+      "sha256": "d22942e2d87c44906d79371fce4c44c0b06c9a7e14aa9dc354c62cc9213e372e",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/drawable-hdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "bytes": 6328,
+      "sha256": "a04657cccae2354c165214433e0fca4415f0bffd38c7310cd749230bcf33a918",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 162,
+        "height": 162
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/drawable-mdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "bytes": 3649,
+      "sha256": "21701ae6e527eafba2c7a222255b2978e081a507b6014e1fc923205ac625a1d8",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 108,
+        "height": 108
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/drawable-xhdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "bytes": 9434,
+      "sha256": "96cc7ddc76d44aa235633070ab4af63d031d20fbdaa9727011c88b43b03d515a",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 216,
+        "height": 216
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/drawable-xxhdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "bytes": 17533,
+      "sha256": "bb9341ee60594d592e05885157be3a79b0826c9a8eabc1854b12a1348ea6822b",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 324,
+        "height": 324
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/drawable-xxxhdpi/ic_launcher_foreground.png",
+      "format": "png",
+      "bytes": 28208,
+      "sha256": "f0c249ade48ba6a38f704665cfd5dd2ef068a637cf2fdf9e80a7d23fa7dd4240",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 432,
+        "height": 432
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "format": "xml",
+      "bytes": 259,
+      "sha256": "763ade254612dccd9c20eeb005dbd205d7937b11483570c9a6740bb866d9d743",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "mobile/android/res/mipmap-anydpi-v33/ic_launcher.xml",
+      "format": "xml",
+      "bytes": 328,
+      "sha256": "cb3e9aad5012ca2d03d009417c13fdfef5568526dbd885aabd36e62a8e1fd9bb",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "mobile/android/res/mipmap-hdpi/ic_launcher.png",
+      "format": "png",
+      "bytes": 4386,
+      "sha256": "4ca83a60d1857f1d27ea3b9776e047b5970ec5a8ed4fac99b6ff3a3cf956939d",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 72,
+        "height": 72
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/mipmap-mdpi/ic_launcher.png",
+      "format": "png",
+      "bytes": 2529,
+      "sha256": "9039bc76d5cafa7f8a3a19b79970bd0027782aa7bf1bcc16c217869f57dd199f",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/mipmap-xhdpi/ic_launcher.png",
+      "format": "png",
+      "bytes": 6760,
+      "sha256": "497dd880f36d003ef075b1238c5c45b62ebc6b7076564fb7764eb7b3d5db3762",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 96,
+        "height": 96
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/mipmap-xxhdpi/ic_launcher.png",
+      "format": "png",
+      "bytes": 13802,
+      "sha256": "767602911745295012b58fb4b3240b2028c7a32fbaa40ebb5299922758ec3a24",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 144,
+        "height": 144
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/mipmap-xxxhdpi/ic_launcher.png",
+      "format": "png",
+      "bytes": 22433,
+      "sha256": "9005f3dc13fa8eb1ad6b696ae66d4da2d6aef6dd5113ba91121f40ad67b46fcc",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": {
+        "width": 192,
+        "height": 192
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/android/res/values/colors.xml",
+      "format": "xml",
+      "bytes": 69,
+      "sha256": "85734911c3be72bd4a8d895a3dc6f48ac6e8d336f034bd792702057cdce4aec0",
+      "intendedUse": "Android adaptive/legacy launcher resource",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "mobile/expo/app-icon-1024.png",
+      "format": "png",
+      "bytes": 688628,
+      "sha256": "32e547b63f0be0e3b0b12787dc84a0b5f0f211b93936c7edbe0344378cda2a32",
+      "intendedUse": "Expo icon, splash or in-app logo",
+      "pixelDimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided"
+    },
+    {
+      "path": "mobile/expo/in-app-full-transparent.png",
+      "format": "png",
+      "bytes": 404114,
+      "sha256": "dd435845f90e81e3a2f84a89610bb47c18e59ad7c983488c7d76e7777188a8b7",
+      "intendedUse": "Expo icon, splash or in-app logo",
+      "pixelDimensions": {
+        "width": 2095,
+        "height": 377
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only"
+    },
+    {
+      "path": "mobile/expo/in-app-symbol-transparent.png",
+      "format": "png",
+      "bytes": 319410,
+      "sha256": "91374847ab03983cacb02b2c515a549de65b9d2613aca8b1d03b4905a99d3d04",
+      "intendedUse": "Expo icon, splash or in-app logo",
+      "pixelDimensions": {
+        "width": 994,
+        "height": 596
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only"
+    },
+    {
+      "path": "mobile/expo/splash-symbol-transparent-1024.png",
+      "format": "png",
+      "bytes": 92344,
+      "sha256": "bed016d46262367a09dca4f8da01be94665763a6dbdbbc98f067752c459c8497",
+      "intendedUse": "Expo icon, splash or in-app logo",
+      "pixelDimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/ios/app-icon-1024.png",
+      "format": "png",
+      "bytes": 688628,
+      "sha256": "32e547b63f0be0e3b0b12787dc84a0b5f0f211b93936c7edbe0344378cda2a32",
+      "intendedUse": "iOS opaque square icon source",
+      "pixelDimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "mobile/ios/app-icon-2048-upscaled.png",
+      "format": "png",
+      "bytes": 1449630,
+      "sha256": "d151d02230bfb8780f0a254a43d360ea632d570055af53080b7085d21856932f",
+      "intendedUse": "iOS opaque square icon source",
+      "pixelDimensions": {
+        "width": 2048,
+        "height": 2048
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": true
+    },
+    {
+      "path": "previews/contact-sheet.pdf",
+      "format": "pdf",
+      "bytes": 2798229,
+      "sha256": "97db8842be77d3299a7fda1493b761152ce00d516eea7da1d28a8dfe407b0140",
+      "intendedUse": "Visual review sheet, not an application runtime asset",
+      "pixelDimensions": null,
+      "variant": "see intended use",
+      "pageCount": 1,
+      "vectorLogo": false
+    },
+    {
+      "path": "previews/contact-sheet.png",
+      "format": "png",
+      "bytes": 618607,
+      "sha256": "1c475a1b39d0728150c288a016fe46c86308da9ebb23f6dbdac6b970f782f4d0",
+      "intendedUse": "Visual review sheet, not an application runtime asset",
+      "pixelDimensions": {
+        "width": 1441,
+        "height": 1800
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided"
+    },
+    {
+      "path": "social/cover-1640x861.png",
+      "format": "png",
+      "bytes": 196965,
+      "sha256": "10f532883e0fc4efd7034791ef8385c20f32e5c98864d16360a88d6056cd4de1",
+      "intendedUse": "Social profile short icon or full-logo banner",
+      "pixelDimensions": {
+        "width": 1640,
+        "height": 861
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided"
+    },
+    {
+      "path": "social/profile-short-1024.png",
+      "format": "png",
+      "bytes": 828976,
+      "sha256": "4278c3bb04ae90bc08d1669b877bc1e4c30a02e3dcce004acedaab3e9c70565d",
+      "intendedUse": "Social profile short icon or full-logo banner",
+      "pixelDimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "social/profile-short-320.png",
+      "format": "png",
+      "bytes": 90545,
+      "sha256": "f821ad7b986f114df399ed4d7c30d8740aee9d54f7c48c604fcdbe99298c81fd",
+      "intendedUse": "Social profile short icon or full-logo banner",
+      "pixelDimensions": {
+        "width": 320,
+        "height": 320
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "social/profile-short-400.png",
+      "format": "png",
+      "bytes": 142269,
+      "sha256": "e0e5659e1d1401a03a62e1909af3eee2b00b18ff40009d21746610e6a9f86d53",
+      "intendedUse": "Social profile short icon or full-logo banner",
+      "pixelDimensions": {
+        "width": 400,
+        "height": 400
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "social/profile-short-512.png",
+      "format": "png",
+      "bytes": 231208,
+      "sha256": "4f050f1898f44e221c790af6711df8ab3828b48c0668279d2fe88baf8410289f",
+      "intendedUse": "Social profile short icon or full-logo banner",
+      "pixelDimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "source/AI-ARTWORK-RECORD.json",
+      "format": "json",
+      "bytes": 1991,
+      "sha256": "6ad06fd1fd7af8d681e9904d8a0985ebbd0f09dbc7b15324ea2a1a572dfe139c",
+      "intendedUse": "AI artwork master, approved reference or provenance documentation",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "source/FORMAT-NOTE.txt",
+      "format": "txt",
+      "bytes": 330,
+      "sha256": "402e89ef421c7e2c64a8494465459fcc6e674b908ebf21e21cee74f086741d84",
+      "intendedUse": "AI artwork master, approved reference or provenance documentation",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "source/ai-masters/full.png",
+      "format": "png",
+      "bytes": 456827,
+      "sha256": "885eda59f3b68419927641b6b1b4192ddc574aa8a19f7c7bb218429bfb52045d",
+      "intendedUse": "AI artwork master, approved reference or provenance documentation",
+      "pixelDimensions": {
+        "width": 2172,
+        "height": 724
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only"
+    },
+    {
+      "path": "source/ai-masters/rounded.png",
+      "format": "png",
+      "bytes": 1402696,
+      "sha256": "7a31137e196393d30a27ca2108357c95be6eb9bdc86bb63f839810e5762f95ec",
+      "intendedUse": "AI artwork master, approved reference or provenance documentation",
+      "pixelDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "variant": "gold on wine, rounded",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners"
+    },
+    {
+      "path": "source/ai-masters/square.png",
+      "format": "png",
+      "bytes": 1212822,
+      "sha256": "4577478ca3f08bcac2506af9ea60daccc60083bdfec178c2d48acbb8c6e4b814",
+      "intendedUse": "AI artwork master, approved reference or provenance documentation",
+      "pixelDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided"
+    },
+    {
+      "path": "source/ai-masters/symbol.png",
+      "format": "png",
+      "bytes": 425597,
+      "sha256": "432cef0d3e11a272dc68bc2b3a6f8ea08ab1f165c18292f03c5f265f27bd1acb",
+      "intendedUse": "AI artwork master, approved reference or provenance documentation",
+      "pixelDimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only"
+    },
+    {
+      "path": "source/approved-reference.png",
+      "format": "png",
+      "bytes": 1439323,
+      "sha256": "9b54a07872511b0073ae8f4c5ddcdc0e198e2a5620dd69920c210a153dfda283",
+      "intendedUse": "AI artwork master, approved reference or provenance documentation",
+      "pixelDimensions": {
+        "width": 2172,
+        "height": 724
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided"
+    },
+    {
+      "path": "tokens/brand-tokens.json",
+      "format": "json",
+      "bytes": 1051,
+      "sha256": "4b4d02130690b1d89accb42e3c897f0a20e009e03141cb9a888d23bf802ab3e6",
+      "intendedUse": "Gold/wine shared brand tokens",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "tokens/brand-tokens.ts",
+      "format": "ts",
+      "bytes": 1163,
+      "sha256": "05b4a34a7b81e0ee000287cd2c28312d10a1569b0f8c62cf6566332e0b5d2fbb",
+      "intendedUse": "Gold/wine shared brand tokens",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "tokens/brand.css",
+      "format": "css",
+      "bytes": 427,
+      "sha256": "b155add8539b984fe5793b97fd3f054710818ea7d808cab7dd985fbad9afcc10",
+      "intendedUse": "Gold/wine shared brand tokens",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "validation-report.json",
+      "format": "json",
+      "bytes": 4295,
+      "sha256": "cb940424f6ba175353a9be643da720411ed0a35d823d3307c22f5a84552cea12",
+      "intendedUse": "Package instructions or validation record",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "web/apple-touch-icon-180.png",
+      "format": "png",
+      "bytes": 19901,
+      "sha256": "5b184045e218c6215d0c31ba894ee5b05476ed12d3709b012ff757f7fdd67875",
+      "intendedUse": "Package instructions or validation record",
+      "pixelDimensions": {
+        "width": 180,
+        "height": 180
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/favicons/favicon-16.png",
+      "format": "png",
+      "bytes": 1183,
+      "sha256": "237b08a7f13117cd8f43d2a2e6c3fe50f4bc16e101009de339d386a7ed1e0140",
+      "intendedUse": "Rounded gold-on-wine short favicon",
+      "pixelDimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/favicons/favicon-32.png",
+      "format": "png",
+      "bytes": 2449,
+      "sha256": "59a57c49d5de3c4e860cf3e5797ff69be79ec3037877dc4ae47a0f32a7b6638d",
+      "intendedUse": "Rounded gold-on-wine short favicon",
+      "pixelDimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/favicons/favicon-48.png",
+      "format": "png",
+      "bytes": 4029,
+      "sha256": "81fc5f9b83e31b06224ef6272845878ce10e268fb59e48ee594189e070423e32",
+      "intendedUse": "Rounded gold-on-wine short favicon",
+      "pixelDimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/favicons/favicon-64.png",
+      "format": "png",
+      "bytes": 6183,
+      "sha256": "f0e62a6fea71b76ed868eeae9cb5c43d5d22e23fc30bddc3c1bf7e2a5b5ebe02",
+      "intendedUse": "Rounded gold-on-wine short favicon",
+      "pixelDimensions": {
+        "width": 64,
+        "height": 64
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Wine tile with transparent outer corners",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/favicons/favicon.ico",
+      "format": "ico",
+      "bytes": 87803,
+      "sha256": "5f822450ab706997fc7de7f9e66dd66cba3e4c49dca4c512f68f3419b710cfd0",
+      "intendedUse": "Rounded gold-on-wine short favicon",
+      "pixelDimensions": null,
+      "variant": "see intended use",
+      "embeddedSizes": [
+        16,
+        32,
+        48,
+        64,
+        128,
+        256
+      ],
+      "backgroundRequirement": "Wine rounded tile, transparent corners; gold KP only"
+    },
+    {
+      "path": "web/header-footer/footer-full-1280w.png",
+      "format": "png",
+      "bytes": 173104,
+      "sha256": "e2b55a5f5eca3b87b961d8f7af8fc482ee3739b7442e42f80679cc9e57fde0c9",
+      "intendedUse": "Full-logo website header or footer",
+      "pixelDimensions": {
+        "width": 1280,
+        "height": 230
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only"
+    },
+    {
+      "path": "web/header-footer/footer-full-320w.png",
+      "format": "png",
+      "bytes": 18942,
+      "sha256": "be810e4ddfd2dc138a7b165c9b1cc9c03eacd8724a4b54e37dc5572ec1be9511",
+      "intendedUse": "Full-logo website header or footer",
+      "pixelDimensions": {
+        "width": 320,
+        "height": 58
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only"
+    },
+    {
+      "path": "web/header-footer/footer-full-640w.png",
+      "format": "png",
+      "bytes": 53336,
+      "sha256": "2266acf40d9d9cc4c7a8f8cfc306199d635db0e29e81b7805999ad218c735668",
+      "intendedUse": "Full-logo website header or footer",
+      "pixelDimensions": {
+        "width": 640,
+        "height": 115
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only"
+    },
+    {
+      "path": "web/header-footer/header-full-1280w.png",
+      "format": "png",
+      "bytes": 173104,
+      "sha256": "e2b55a5f5eca3b87b961d8f7af8fc482ee3739b7442e42f80679cc9e57fde0c9",
+      "intendedUse": "Full-logo website header or footer",
+      "pixelDimensions": {
+        "width": 1280,
+        "height": 230
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/header-footer/header-full-320w.png",
+      "format": "png",
+      "bytes": 18942,
+      "sha256": "be810e4ddfd2dc138a7b165c9b1cc9c03eacd8724a4b54e37dc5572ec1be9511",
+      "intendedUse": "Full-logo website header or footer",
+      "pixelDimensions": {
+        "width": 320,
+        "height": 58
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/header-footer/header-full-640w.png",
+      "format": "png",
+      "bytes": 53336,
+      "sha256": "2266acf40d9d9cc4c7a8f8cfc306199d635db0e29e81b7805999ad218c735668",
+      "intendedUse": "Full-logo website header or footer",
+      "pixelDimensions": {
+        "width": 640,
+        "height": 115
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": true,
+      "backgroundRequirement": "Transparent receiving background; full logos are for white surfaces only",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/manifest-icons/any-192.png",
+      "format": "png",
+      "bytes": 22433,
+      "sha256": "9005f3dc13fa8eb1ad6b696ae66d4da2d6aef6dd5113ba91121f40ad67b46fcc",
+      "intendedUse": "Opaque gold-on-wine PWA icon, platform masked",
+      "pixelDimensions": {
+        "width": 192,
+        "height": 192
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/manifest-icons/any-512.png",
+      "format": "png",
+      "bytes": 186474,
+      "sha256": "aafdb2ce6dd50c73a2b0176d77c59059764ef2475413cbc80cb98925862acd8b",
+      "intendedUse": "Opaque gold-on-wine PWA icon, platform masked",
+      "pixelDimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/manifest-icons/maskable-192.png",
+      "format": "png",
+      "bytes": 22433,
+      "sha256": "9005f3dc13fa8eb1ad6b696ae66d4da2d6aef6dd5113ba91121f40ad67b46fcc",
+      "intendedUse": "Opaque gold-on-wine PWA icon, platform masked",
+      "pixelDimensions": {
+        "width": 192,
+        "height": 192
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/manifest-icons/maskable-512.png",
+      "format": "png",
+      "bytes": 186474,
+      "sha256": "aafdb2ce6dd50c73a2b0176d77c59059764ef2475413cbc80cb98925862acd8b",
+      "intendedUse": "Opaque gold-on-wine PWA icon, platform masked",
+      "pixelDimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided",
+      "artworkSource": "See source/ai-masters/",
+      "upsampled": false
+    },
+    {
+      "path": "web/site.webmanifest",
+      "format": "webmanifest",
+      "bytes": 779,
+      "sha256": "3811e68becad0009fc2ff962d03a27b1e5dd7f0adc9e5e139b0015f7e1d07efe",
+      "intendedUse": "Package instructions or validation record",
+      "pixelDimensions": null,
+      "variant": "see intended use"
+    },
+    {
+      "path": "web/social/open-graph-1200x630.jpg",
+      "format": "jpg",
+      "bytes": 44958,
+      "sha256": "5f8480ee7d82feb930114281bdb887e1863fca6467bc81f1b453f66d3a61634a",
+      "intendedUse": "Social profile short icon or full-logo banner",
+      "pixelDimensions": {
+        "width": 1200,
+        "height": 630
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": false,
+      "colorSpace": "sRGB / AI source as preserved"
+    },
+    {
+      "path": "web/social/open-graph-1200x630.png",
+      "format": "png",
+      "bytes": 115784,
+      "sha256": "7b32c7807c6c303b12753ff7a3c88fb1486025316e8bda112c292f0ec3b3b987",
+      "intendedUse": "Social profile short icon or full-logo banner",
+      "pixelDimensions": {
+        "width": 1200,
+        "height": 630
+      },
+      "variant": "see intended use",
+      "hasAlphaChannel": true,
+      "colorSpace": "sRGB / AI source as preserved",
+      "hasTransparentPixels": false,
+      "backgroundRequirement": "Opaque source; preserve wine background where provided"
+    },
+    {
+      "path": "manifest.json",
+      "format": "json",
+      "intendedUse": "Complete package file inventory",
+      "pixelDimensions": null,
+      "sha256": null,
+      "bytes": null,
+      "note": "Self checksum and size omitted to avoid circular metadata."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "tool": "Built-in image-generation skill",
+  "artworkMethod": "AI extraction and editing of the final approved reference",
+  "promptSummaries": [
+    {
+      "file": "full.png",
+      "type": "AI background extraction",
+      "prompt": "Remove only the pale background from the approved horizontal full logo. Preserve the gold KP, wine Kuberangold and gold PALACE, all cuts, typography, spacing and proportions. Real transparent alpha; no redesign or additional colours."
+    },
+    {
+      "file": "symbol.png",
+      "type": "AI symbol extraction",
+      "prompt": "Extract only the existing gold KP from the approved full logo, remove all lettering and background, preserve the outline, P counter and diagonal cuts. Center on transparent square canvas; gold only."
+    },
+    {
+      "file": "square.png",
+      "type": "AI native icon composition",
+      "prompt": "Place the exact extracted gold KP centered at 56% square canvas width on edge-to-edge opaque wine #711D3E. Preserve aspect ratio and cuts; no text, no rounded source corners, no other colours."
+    },
+    {
+      "file": "rounded.png",
+      "type": "AI rounded icon composition",
+      "prompt": "Use exact extracted gold KP on a solid wine tile with approximately 20% rounded corners and transparent outside corners. Symbol only; same gold and wine; no words, shadow or added ornament."
+    }
+  ],
+  "productionOperations": "Node/sharp only for noncreative cropping to transparent bounds, proportional resizing, encoding, DPI/density padding, standard resource packaging and colour-profile metadata. No Python and no programmatic logo drawing/tracing were used. Full-logo banners are mechanical placements of the AI transparent master on white; no full logo on wine is included.",
+  "vectorSource": false,
+  "limitations": "Image-generation outputs are raster artwork. Small generative and antialiasing differences from the approved reference may remain. Original approved reference and AI masters are preserved."
+}

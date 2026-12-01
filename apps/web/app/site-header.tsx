@@ -8,11 +8,8 @@ export function SiteHeader() {
       <header className="site-header">
         <div className="page-width navigation">
           <Link href="/" className="wordmark">
-            <picture>
-              <source media="(max-width: 660px)" srcSet="/brand/mobile-header.svg" width={1050} height={250} />
-              {/* eslint-disable-next-line @next/next/no-img-element -- The supplied SVG is already the final asset. */}
-              <img src="/brand/horizontal.svg" alt="Kuberangold Palace" width={1500} height={320} />
-            </picture>
+            <Image src="/brand/header-footer/header-full-640w.png" alt="Kuberangold Palace"
+              width={640} height={115} sizes="(max-width: 660px) 156px, 195px" preload />
           </Link>
           <SiteSearch />
           <ShoppingActions />

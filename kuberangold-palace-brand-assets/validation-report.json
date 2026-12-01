@@ -1,0 +1,137 @@
+{
+  "brand": "Kuberangold Palace",
+  "version": "1.0.0",
+  "verifiedDate": "2026-12-01",
+  "status": "pass",
+  "checks": [
+    {
+      "check": "File decoding and formats",
+      "status": "pass",
+      "details": {
+        "files": 116,
+        "formats": {
+          ".txt": 4,
+          ".html": 2,
+          ".pdf": 4,
+          ".json": 4,
+          ".png": 75,
+          ".webp": 15,
+          ".example": 1,
+          ".tsx": 2,
+          ".ts": 2,
+          ".xml": 3,
+          ".css": 1,
+          ".ico": 1,
+          ".webmanifest": 1,
+          ".jpg": 1
+        }
+      }
+    },
+    {
+      "check": "Transparency, corners and native opacity",
+      "status": "pass",
+      "details": {
+        "transparentLogoVariants": 2,
+        "roundedCorners": "alpha checked at eight sizes",
+        "ios": "1024 square opaque",
+        "play": "512 square RGBA 32-bit opaque, under 1 MB"
+      }
+    },
+    {
+      "check": "Multi-size rounded favicon",
+      "status": "pass",
+      "details": {
+        "frames": [
+          16,
+          32,
+          48,
+          64,
+          128,
+          256
+        ]
+      }
+    },
+    {
+      "check": "Pixel-measured icon safe areas",
+      "status": "pass",
+      "details": [
+        {
+          "asset": "mobile/android/adaptive-foreground-1024.png",
+          "bounds": [
+            228,
+            342,
+            796,
+            682
+          ],
+          "safeSquare": "66 dp inside 108 dp"
+        },
+        {
+          "asset": "mobile/expo/splash-symbol-transparent-1024.png",
+          "maxRadius": 261.70689711965946,
+          "safeRadius": 341.3333333333333
+        },
+        {
+          "asset": "web/manifest-icons/maskable-192.png",
+          "maxForegroundRadius": 66.20045317065436,
+          "safeRadius": 76.80000000000001
+        },
+        {
+          "asset": "web/manifest-icons/maskable-512.png",
+          "maxForegroundRadius": 177.1792877285604,
+          "safeRadius": 204.8
+        }
+      ]
+    },
+    {
+      "check": "Integration references and colour tokens",
+      "status": "pass",
+      "details": {
+        "expoReferences": 7,
+        "webReferences": 16,
+        "tokenParity": true,
+        "brandColours": {
+          "wine": "#711D3E",
+          "gold": "#B38C4D"
+        },
+        "typescriptSyntax": "Node syntax checks passed for metadata and token modules"
+      }
+    },
+    {
+      "check": "Visual review and PDF validity",
+      "status": "pass",
+      "details": {
+        "guidePages": 10,
+        "review": "All guide pages, contact sheet, primary full-logo reference, gold full variant, rounded and square short icons, native sizes and favicon samples visually inspected.",
+        "logoPdfNature": "Embedded AI raster; not vector"
+      }
+    },
+    {
+      "check": "AI provenance and requested scope",
+      "status": "pass",
+      "details": {
+        "artwork": "AI image skill masters and supplied approved reference",
+        "pythonUsedForLogo": false,
+        "codeLogoDrawingOrTracing": false,
+        "mechanicalExports": "Crop, proportional resize, encoding, colour profile and platform padding only",
+        "fontBinariesIncluded": false,
+        "unapprovedColourways": false,
+        "missingFormats": "Editable SVG/EPS/AI, outlined-font vectors and compiled Icon Composer .icon are not supplied; exact list documented."
+      }
+    }
+  ],
+  "limitations": [
+    "AI outputs are raster images; no editable vector master is claimed.",
+    "Small AI raster/antialiasing differences from the approval can remain; source masters are preserved.",
+    "The source artwork includes tonal variations within the two approved colour families; not every pixel equals a single HEX token.",
+    "No application project was built or tested on a release device.",
+    "OS themed/tinted icon modes may apply colours selected by the device user.",
+    "Large-format print, engraving, CMYK/PDF-X proofs and trademark clearance are separate specialist work."
+  ],
+  "archiveCheck": "ZIP CRC and manifest hashes are checked by the final packaging step.",
+  "guideRevision": {
+    "presentation": "White pages, black text; approved logo colours preserved",
+    "guidePages": 10,
+    "unchangedArtworkFiles": 97,
+    "visualReview": "All ten revised pages rendered and inspected"
+  }
+}
