@@ -18,9 +18,24 @@ export function SiteHeader() {
             <input id="palace-search" name="q" type="search" placeholder="Search rings, earrings, pendants…" maxLength={80} />
             <button type="submit" aria-label="Search"><Image src="/storefront-reference/search.svg" alt="" width={20} height={20} /></button>
           </form>
-          <nav aria-label="Account navigation">
-            <Link href="/account/sign-in" className="storefront-account"><Image src="/storefront-reference/user.svg" alt="" width={22} height={22} /><span>Sign in</span></Link>
+          <nav aria-label="Shopping and account" className="storefront-utilities">
+            <Link href="/account/sign-in" className="storefront-account storefront-account--counted" aria-label="Shopping bag, 0 items. Sign in to access." title="Shopping bag">
+              <Image src="/storefront-reference/cart.svg" alt="" width={21} height={21} />
+              <span className="storefront-count" aria-hidden="true">0</span>
+            </Link>
+            <Link href="/account/sign-in" className="storefront-account storefront-account--counted" aria-label="Wishlist, 0 items. Sign in to access." title="Wishlist">
+              <Image src="/storefront-reference/wishlist.svg" alt="" width={21} height={21} />
+              <span className="storefront-count storefront-count--wishlist" aria-hidden="true">0</span>
+            </Link>
+            <button type="button" className="storefront-account" popoverTarget="palace-account-panel" aria-label="Account" title="Account">
+              <Image src="/storefront-reference/user.svg" alt="" width={21} height={21} />
+            </button>
           </nav>
+          <aside className="storefront-account-panel" id="palace-account-panel" popover="auto" aria-labelledby="palace-account-title">
+            <button type="button" className="storefront-account" popoverTarget="palace-account-panel" popoverTargetAction="hide" aria-label="Close account panel">&#215;</button>
+            <h2 id="palace-account-title">Your Palace account</h2>
+            <Link href="/account/sign-in">Sign in <span aria-hidden="true">&#8599;</span></Link>
+          </aside>
         </div>
       </header>
       <div className="jewellery-nav-bar">

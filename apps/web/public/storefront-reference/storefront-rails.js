@@ -11,23 +11,21 @@ for (const rail of document.querySelectorAll(".swiper-horizontal")) {
   rail.tabIndex = 0;
   const section = rail.closest("section");
   rail.setAttribute("aria-label", "Scrollable collection items");
+  let controls;
   let previous = section?.querySelector('button[aria-label^="Previous"]');
   let next = section?.querySelector('button[aria-label^="Next"]');
   if (!previous || !next) {
-    const controls = document.createElement("div");
+    controls = document.createElement("div");
     controls.className = "palace-rail-controls";
     previous = document.createElement("button");
     next = document.createElement("button");
     previous.type = next.type = "button";
     previous.setAttribute("aria-label", "Previous products");
     next.setAttribute("aria-label", "Next products");
-    previous.textContent = "?";
-    next.textContent = "?";
+    previous.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>';
+    next.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>';
     controls.append(previous, next);
     rail.after(controls);
-    new ResizeObserver(() => {
-      controls.hidden = rail.scrollWidth <= rail.clientWidth + 1;
-    }).observe(rail);
   }
   const progress = section?.querySelector(".ZoywTq_scrollbarProgress");
   const move = (direction) => {
@@ -36,6 +34,7 @@ for (const rail of document.querySelectorAll(".swiper-horizontal")) {
   };
   const update = () => {
     const max = rail.scrollWidth - rail.clientWidth;
+    if (controls) controls.hidden = max <= 1;
     if (previous) previous.disabled = rail.scrollLeft <= 1;
     if (next) next.disabled = rail.scrollLeft >= max - 1;
     if (progress) {
@@ -49,8 +48,16 @@ for (const rail of document.querySelectorAll(".swiper-horizontal")) {
   previous?.addEventListener("click", () => move(-1));
   next?.addEventListener("click", () => move(1));
   rail.addEventListener("scroll", update, { passive: true });
-  new ResizeObserver(update).observe(rail);
-  update();
+  const fitCards = () => {
+    const width = rail.clientWidth;
+    if (width > 0) {
+      const columns = Math.min(5, Math.max(1, Math.floor((width + 12) / 172)));
+      rail.style.setProperty("--palace-rail-card-width", (width - (columns - 1) * 12) / columns + "px");
+    }
+    update();
+  };
+  new ResizeObserver(fitCards).observe(rail);
+  fitCards();
 }
 
 if (window.frameElement) {

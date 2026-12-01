@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const homepage = "/storefront-reference/home-sections.html?v=12";
+const homepage = "/storefront-reference/home-sections.html?v=20";
 
 export function TemplateHome() {
   const frame = useRef<HTMLIFrameElement>(null);
