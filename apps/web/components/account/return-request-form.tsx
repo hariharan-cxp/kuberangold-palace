@@ -21,29 +21,34 @@ export function ReturnRequestForm({ order, daysLeft }: { order: CustomerOrder; d
   return <form action={action} className="sf-after-sales-form" aria-labelledby="sf-return-title">
     <input type="hidden" name="number" value={order.number} />
     <h2 id="sf-return-title">Return items</h2>
-    <fieldset className="sf-return-lines"><legend>What are you returning?</legend>
+    <fieldset className="sf-return-lines"><legend>Items to return</legend>
       {lines.map((line) => <label key={line.sku} className="sf-return-line">
         <input type="hidden" name="sku" value={line.sku} />
         <span>{line.image ? <img src={line.image} alt="" /> : null}</span>
         <span><strong>{line.name}</strong><br /><span className="sf-muted">Size {line.size} · {formatPrice(line.unitPrice)} each</span></span>
         <select name={"quantity-" + line.sku} value={counts[line.sku] ?? 0} aria-label={"Quantity of " + line.name + " to return"}
           onChange={(e) => setCounts({ ...counts, [line.sku]: Number(e.target.value) })}>
-          {Array.from({ length: (order.returnable[line.sku] ?? 0) + 1 }, (_, n) => <option key={n} value={n}>{n === 0 ? "Keep" : "Return " + n}</option>)}
+          {Array.from({ length: (order.returnable[line.sku] ?? 0) + 1 }, (_, n) => <option key={n} value={n}>{n === 0 ? "Keep item" : `Return ${n} ${n === 1 ? "item" : "items"}`}</option>)}
         </select>
       </label>)}
     </fieldset>
-    <fieldset className="sf-address-type"><legend>Reason</legend>
-      {(Object.keys(returnReasonLabels) as ReturnReason[]).map((key) => <label key={key} className="sf-chip-radio">
-        <input type="radio" name="reason" value={key} required checked={reason === key} onChange={() => setReason(key)} />{returnReasonLabels[key]}</label>)}
+    <fieldset className="sf-return-reasons">
+      <legend>Reason for return</legend>
+      <div className="sf-return-reason-options">
+        {(Object.keys(returnReasonLabels) as ReturnReason[]).map((key) => <label key={key} className="sf-chip-radio">
+          <input type="radio" name="reason" value={key} required checked={reason === key} onChange={() => setReason(key)} />
+          <span>{returnReasonLabels[key]}</span>
+        </label>)}
+      </div>
     </fieldset>
-    <label>Tell us more {reason === "other" ? "" : <span className="sf-muted">(optional)</span>}
+    <label><span>Additional details {reason !== "other" && <span className="sf-muted">(optional)</span>}</span>
       <textarea name="note" rows={3} maxLength={500} required={reason === "other"} /></label>
     {total > 0 && <p>Refund for these items: <strong>{formatPrice(total.toFixed(2))}</strong>, to your original payment method once we&apos;ve checked them.
       The delivery fee isn&apos;t refunded for returns.</p>}
     {state.error && <p className="sf-form-error" role="alert">{state.error}</p>}
     <div className="sf-form-actions">
       <button className="sf-button" disabled={pending || total === 0}>{pending ? "Sending…" : "Request return"}</button>
-      <button type="button" className="sf-button sf-button--outline" onClick={() => setOpen(false)} disabled={pending}>Not now</button>
+      <button type="button" className="sf-button sf-button--outline" onClick={() => setOpen(false)} disabled={pending}>Cancel</button>
     </div>
   </form>;
 }

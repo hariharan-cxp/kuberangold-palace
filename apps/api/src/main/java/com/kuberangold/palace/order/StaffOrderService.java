@@ -14,6 +14,12 @@ public class StaffOrderService {
             and not exists (select 1 from palace.payment p where p.order_id = o.id and p.status = 'pending' and p.hold_until > now())
         then 'expired' else o.status end""";
     private static final String DELAYED = "(o.fulfilment_status in ('dispatched', 'in_transit', 'out_for_delivery') and exists (select 1 from palace.shipment s where s.order_id = o.id and s.expected_by < (now() at time zone 'Asia/Kolkata')::date))";
+    // Stage filters shared by the Orders tabs, their counts and the Overview, so a number always matches its list.
+    // Each is parenthesised: Java text blocks drop trailing spaces, so "where " + filter must still read as valid SQL.
+    private static final String READY = "(o.status = 'paid' and o.released_at is null)";
+    private static final String PACK = "(o.status = 'paid' and o.fulfilment_status = 'packing')";
+    private static final String DISPATCH = "(o.status = 'paid' and o.fulfilment_status = 'packed')";
+    private static final String PROBLEMS = "(o.status = 'paid' and (o.fulfilment_status = 'delivery_failed' or " + DELAYED + "))";
     private final JdbcTemplate db;
     private final OrderService orders;
 
@@ -36,12 +42,12 @@ public class StaffOrderService {
 
     List<StaffOrderRow> list(String stage, String query) {
         String where = switch (stage == null ? "" : stage) {
-            case "ready" -> "o.status = 'paid' and o.released_at is null";
+            case "ready" -> READY;
             case "released" -> "o.released_at is not null";
-            case "pack" -> "o.status = 'paid' and o.fulfilment_status = 'packing'";
-            case "dispatch" -> "o.status = 'paid' and o.fulfilment_status = 'packed'";
+            case "pack" -> PACK;
+            case "dispatch" -> DISPATCH;
             case "transit" -> "o.status = 'paid' and o.fulfilment_status in ('dispatched', 'in_transit', 'out_for_delivery')";
-            case "problems" -> "o.status = 'paid' and (o.fulfilment_status = 'delivery_failed' or " + DELAYED + ")";
+            case "problems" -> PROBLEMS;
             case "delivered" -> "o.fulfilment_status = 'delivered'";
             case "cancelled" -> "o.status = 'cancelled'";
             case "awaiting" -> STATUS + " in ('pending_payment', 'payment_failed')";
@@ -79,14 +85,39 @@ public class StaffOrderService {
 
     /** Stage counts with the same filters as the Orders tabs: ready, pack, dispatch and problems. */
     public java.util.Map<String, Long> counts() {
-        return db.queryForObject("""
-            select count(*) filter (where o.status = 'paid' and o.released_at is null),
-                count(*) filter (where o.status = 'paid' and o.fulfilment_status = 'packing'),
-                count(*) filter (where o.status = 'paid' and o.fulfilment_status = 'packed'),
-                count(*) filter (where o.status = 'paid' and (o.fulfilment_status = 'delivery_failed' or """ + DELAYED + """
-                ))
-            from palace.customer_order o
-            """, (rs, i) -> java.util.Map.of("ready", rs.getLong(1), "pack", rs.getLong(2), "dispatch", rs.getLong(3), "problems", rs.getLong(4)));
+        return db.queryForObject("select count(*) filter (where " + READY + "), count(*) filter (where " + PACK + "), count(*) filter (where "
+                + DISPATCH + "), count(*) filter (where " + PROBLEMS + ") from palace.customer_order o",
+            (rs, i) -> java.util.Map.of("ready", rs.getLong(1), "pack", rs.getLong(2), "dispatch", rs.getLong(3), "problems", rs.getLong(4)));
+    }
+
+    /**
+     * When the longest-waiting order in each stage started waiting: ready since its payment was confirmed, pack since release,
+     * dispatch since packing, and a problem since the delivery failed or, for a late order, since its expected delivery date.
+     * A stage with no orders is left out.
+     */
+    public java.util.Map<String, Instant> oldest() {
+        java.util.Map<String, Instant> oldest = new java.util.HashMap<>();
+        db.query("""
+            select (select min(p.settled_at) from palace.customer_order o join palace.payment p on p.order_id = o.id
+                    where p.status = 'succeeded' and not p.needs_refund and """ + READY + """
+                ),
+                (select min(o.released_at) from palace.customer_order o where """ + PACK + """
+                ),
+                (select min(o.packed_at) from palace.customer_order o where """ + DISPATCH + """
+                ),
+                (select min(coalesce(
+                    (select max(e.created_at) from palace.customer_order_event e where e.order_id = o.id and e.type = 'delivery_failed'),
+                    (select min(s.expected_by)::timestamp at time zone 'Asia/Kolkata' from palace.shipment s where s.order_id = o.id)))
+                    from palace.customer_order o where """ + PROBLEMS + """
+                )
+            """, rs -> {
+                String[] keys = {"ready", "pack", "dispatch", "problems"};
+                for (int i = 0; i < keys.length; i++) {
+                    java.sql.Timestamp at = rs.getTimestamp(i + 1);
+                    if (at != null) oldest.put(keys[i], at.toInstant());
+                }
+            });
+        return oldest;
     }
 
     long readyCount() {

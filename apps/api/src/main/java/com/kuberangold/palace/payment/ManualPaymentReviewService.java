@@ -59,6 +59,12 @@ public class ManualPaymentReviewService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found."));
     }
 
+    /** When the longest-waiting Manual payment was submitted, or null when none is waiting. */
+    public java.time.Instant oldestAwaiting() {
+        java.sql.Timestamp at = db.queryForObject("select min(submitted_at) from palace.manual_payment where decision is null", java.sql.Timestamp.class);
+        return at == null ? null : at.toInstant();
+    }
+
     public long awaitingCount() {
         return db.queryForObject("select count(*) from palace.manual_payment where decision is null", Long.class);
     }

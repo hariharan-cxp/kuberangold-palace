@@ -169,6 +169,17 @@ public class ReturnService {
         return list(where + " and (? = '' or r.reference ilike ? or o.number ilike ? or c.reference ilike ? or c.full_name ilike ?)", List.of(text, like, like, like, like));
     }
 
+    /** When the oldest open request was made, and when the oldest return awaiting inspection was picked up. */
+    public Map<String, java.time.Instant> oldest() {
+        Map<String, java.time.Instant> oldest = new java.util.HashMap<>();
+        db.query("select (select min(requested_at) from palace.order_return where status = 'requested'), "
+                + "(select min(picked_up_at) from palace.order_return where status = 'picked_up')", rs -> {
+            if (rs.getTimestamp(1) != null) oldest.put("requested", rs.getTimestamp(1).toInstant());
+            if (rs.getTimestamp(2) != null) oldest.put("picked_up", rs.getTimestamp(2).toInstant());
+        });
+        return oldest;
+    }
+
     public Map<String, Long> counts() {
         return db.queryForObject("""
             select count(*) filter (where status = 'requested'), count(*) filter (where status = 'approved'), count(*) filter (where status = 'picked_up')

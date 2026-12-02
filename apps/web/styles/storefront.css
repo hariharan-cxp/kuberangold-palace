@@ -666,7 +666,7 @@
 .sf-form { display: grid; gap: 18px; max-width: 720px; }
 .sf-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
 .sf-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
-.sf-form :is(input:not([type=checkbox]), select) { height: 46px; padding: 0 12px; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); background: #fff; color: var(--sf-ink); font: 500 15px var(--sf-body); }
+.sf-form :is(input:not([type=checkbox], [type=radio]), select) { height: 46px; padding: 0 12px; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); background: #fff; color: var(--sf-ink); font: 500 15px var(--sf-body); }
 .sf-form :is(input, select):focus-visible { outline: 2px solid var(--sf-gold); outline-offset: 1px; }
 .sf-form-wide { grid-column: 1 / -1; }
 .sf-form .sf-form-check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
@@ -1054,9 +1054,9 @@
 /* Home / Work address label. */
 .sf-address-type { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; }
 .sf-address-type legend { float: left; margin-right: 6px; font-size: 14px; }
-.sf-chip-radio { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--sf-line); border-radius: 99px; cursor: pointer; font-size: 14px; }
+.sf-form label.sf-chip-radio, .sf-chip-radio { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--sf-line); border-radius: 99px; cursor: pointer; font-size: 14px; }
 .sf-chip-radio:has(input:checked) { border-color: var(--sf-gold); background: #fffaf0; font-weight: 700; }
-.sf-chip-radio input { accent-color: var(--sf-gold); margin: 0; }
+.sf-chip-radio input[type=radio] { flex: none; width: 16px; height: 16px; accent-color: var(--sf-gold); margin: 0; }
 .sf-badge--type { background: #f1ede6; color: #5a4a2c; }
 
 /* Phase 4: shipment, after-sales and order updates. */
@@ -1075,7 +1075,7 @@
 .sf-after-sales-form { display: grid; gap: 14px; margin: 16px 0; padding: 18px; border: 1px solid var(--sf-gold); border-radius: var(--sf-radius); background: #fffcf6; }
 .sf-after-sales-form h2 { margin: 0; font: 600 22px/1.2 var(--sf-heading); }
 .sf-after-sales-form p { margin: 0; }
-.sf-after-sales-form label { display: grid; gap: 6px; font-size: 14px; }
+.sf-after-sales-form label:not(.sf-chip-radio) { display: grid; gap: 6px; font-size: 14px; }
 .sf-after-sales-form input:not([type=radio]), .sf-after-sales-form textarea, .sf-after-sales-form select { padding: 10px 12px; border: 1px solid var(--sf-line); border-radius: 6px; font: inherit; }
 .sf-return-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0; padding: 14px 18px; border-radius: var(--sf-radius); background: var(--sf-tint); }
 .sf-return-offer p { margin: 0; }
@@ -1083,6 +1083,15 @@
 .sf-return-lines legend { margin-bottom: 6px; font-size: 14px; }
 .sf-after-sales-form .sf-return-line { grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px; }
 .sf-return-line img { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; }
+.sf-return-reasons { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sf-return-reasons legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 700; }
+.sf-return-reason-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.sf-return-reason-options .sf-chip-radio { display: inline-flex; min-height: 36px; padding: 5px 10px; }
+.sf-after-sales-form .sf-form-actions { flex-wrap: wrap; }
+@media (max-width: 460px) {
+  .sf-after-sales-form .sf-return-line { grid-template-columns: 56px minmax(0, 1fr); }
+  .sf-return-line select { grid-column: 2; justify-self: start; max-width: 100%; }
+}
 .sf-after-sales { margin: 0 0 20px; }
 .sf-after-sales h2 { margin: 0 0 10px; font: 600 20px/1.2 var(--sf-heading); }
 .sf-return, .sf-refund { margin-bottom: 10px; padding: 14px 16px; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); font-size: 14px; }

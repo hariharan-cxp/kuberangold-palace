@@ -480,178 +480,77 @@
 .ws-find-list small { margin-left: auto; color: var(--ws-faint); font-size: 12px; }
 .ws-find-hint { margin: 0; padding: 10px 16px; border-top: 1px solid var(--ws-border); color: var(--ws-faint); font-size: 12px; }
 
-/* ---------- Overview ---------- */
-.ws-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-.ws-kpi { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--ws-border); border-radius: var(--ws-radius-lg); background: var(--ws-surface); text-decoration: none; }
-a.ws-kpi:hover { border-color: var(--ws-accent-line); box-shadow: 0 0 0 3px var(--ws-accent-soft); }
-.ws-kpi-top { display: flex; align-items: center; justify-content: space-between; color: var(--ws-muted); font-weight: 700; }
-.ws-kpi-top svg { width: 18px; height: 18px; color: var(--ws-faint); }
-/* Values shrink with the card (container query) so a long amount like ₹16,65,450.00 stays on one line. */
-.ws-kpi { container-type: inline-size; }
-.ws-kpi strong { font-size: 28px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
-.ws-kpi strong.ws-kpi-long { font-size: clamp(18px, 12cqi, 28px); }
-.ws-kpi[data-tone="critical"] strong { color: var(--ws-critical); }
-.ws-kpi[data-tone="attention"] strong { color: var(--ws-text); }
-.ws-kpi span.ws-kpi-note { color: var(--ws-faint); font-size: 12px; }
-.ws-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
-.ws-section-title { margin: 8px 0 12px; font-size: 16px; font-weight: 800; }
+/* ---------- Overview (docs/staff-overview-plan.md) ----------
+   Today (four stat cards), To do (four area cards), then equal two-column pairs: recent orders and low stock, recent activity
+   and stock receipts. A role always gets the same cards; only numbers change. The page scrolls normally. */
+.ws-ov { display: flex; flex-direction: column; gap: 24px; }
+.ws-ov > .ws-page-header { margin-bottom: 0; }
+.ws-ov-section-title { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+.ws-ov-section-title span { color: var(--ws-muted); font-size: 13px; font-weight: 600; }
+.ws-ov-section-title span[data-tone="open"] { color: var(--ws-warning); }
+.ws-ov-section-title span[data-tone="clear"] { color: var(--ws-success); }
 
-/* ---------- Sign-in ---------- */
-.ws-auth { display: grid; place-items: center; min-height: 100dvh; padding: 24px 16px; background: var(--ws-canvas); }
-.ws-auth-card { display: grid; gap: 20px; width: min(420px, 100%); padding: 32px; border: 1px solid var(--ws-border); border-radius: 16px; background: var(--ws-surface); box-shadow: 0 1px 2px rgba(31, 27, 24, .04); }
-.ws-auth-brand { display: grid; justify-items: center; gap: 6px; padding-bottom: 4px; }
-.ws-auth-brand span { color: var(--ws-muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.ws-auth-card h1 { font-size: 22px; font-weight: 800; }
-.ws-auth-card > p, .ws-auth-head p { margin: 0; color: var(--ws-muted); }
-.ws-auth-head { display: grid; gap: 4px; }
-.ws-auth-card form { display: grid; gap: 16px; }
-.ws-auth-card .ws-btn { width: 100%; min-height: 44px; }
-.ws-auth-foot { margin: 0; color: var(--ws-muted); font-size: 13px; text-align: center; }
-.ws-password { position: relative; }
-.ws-password input { padding-right: 44px !important; }
-.ws-password button { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); }
-.ws-rules { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ws-muted); }
-.ws-rules li { display: flex; align-items: center; gap: 6px; }
-.ws-rules svg { width: 14px; height: 14px; }
-.ws-rules li[data-ok="true"] { color: var(--ws-success); }
+.ws-ov-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.ws-ov-stat { display: grid; gap: 4px; min-width: 0; padding: 16px 18px; border: 1px solid var(--ws-border); border-radius: var(--ws-radius-lg); background: var(--ws-surface); }
+.ws-ov-stat dt { color: var(--ws-muted); font-size: 13px; font-weight: 700; }
+.ws-ov-stat dd { margin: 0; overflow: hidden; font-size: 26px; font-weight: 800; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- Print and motion ---------- */
-@media print {
-  .ws-app { display: block; background: #fff; }
-  .ws-sidebar, .ws-topbar, .ws-no-print, .ws-toasts { display: none !important; }
-  .ws-main { max-width: none; padding: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ws-app *, .ws-auth * { transition: none !important; animation: none !important; }
-}
+.ws-ov-areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.ws-ov-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 16px; border-bottom: 1px solid var(--ws-border); }
+.ws-ov-head h3 { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 15px; font-weight: 800; white-space: nowrap; }
+.ws-ov-area-icon { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--ws-accent-soft); color: var(--ws-accent); }
+.ws-ov-area-icon svg { width: 15px; height: 15px; }
+.ws-ov-area-state { color: var(--ws-warning); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ws-ov-area-state[data-clear] { color: var(--ws-success); }
+.ws-ov-rows { margin: 0; padding: 6px; list-style: none; }
+.ws-ov-rows a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-radius: var(--ws-radius); color: inherit; text-decoration: none; }
+.ws-ov-rows a:hover { background: var(--ws-subtle); }
+.ws-ov-row-label { display: grid; flex: 1; min-width: 0; font-weight: 600; line-height: 1.25; }
+.ws-ov-row-label small { overflow: hidden; color: var(--ws-faint); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ws-ov-row-count { min-width: 32px; padding: 2px 9px; border-radius: 999px; font-size: 14px; font-weight: 800; text-align: center; }
+.ws-ov-rows svg { width: 16px; height: 16px; flex: none; color: var(--ws-faint); }
+.ws-ov-rows a[data-tone="stage"] .ws-ov-row-count { background: var(--ws-neutral-bg); color: var(--ws-text); }
+.ws-ov-rows a[data-tone="critical"] .ws-ov-row-count { background: var(--ws-critical-bg); color: var(--ws-critical); }
+.ws-ov-rows a[data-tone="warning"] .ws-ov-row-count { background: var(--ws-warning-bg); color: var(--ws-warning); }
+.ws-ov-rows a[data-tone="neutral"] .ws-ov-row-count { background: var(--ws-accent-soft); color: var(--ws-accent); }
+.ws-ov-rows a[data-tone="zero"] .ws-ov-row-label { color: var(--ws-muted); font-weight: 500; }
+.ws-ov-rows a[data-tone="zero"] .ws-ov-row-count, .ws-ov-rows a[data-tone="missing"] .ws-ov-row-count { color: var(--ws-faint); }
+.ws-ov-rows a[data-tone="missing"] small { color: var(--ws-warning); }
 
-/* Hidden attribute wins over component display rules. */
-.ws-bulkbar[hidden], .ws-shell [hidden] { display: none !important; }
-
-/* Ordered pick list (collection products): wraps under the name on phones. */
-.ws-picklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ws-picklist li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border: 1px solid var(--ws-border); border-radius: var(--ws-radius); background: #fff; }
-.ws-picklist-pos { width: 22px; color: var(--ws-faint); font-weight: 700; }
-.ws-picklist-name { flex: 1 1 200px; min-width: 0; }
-.ws-picklist-name small { display: block; color: var(--ws-muted); font-size: 12px; overflow-wrap: anywhere; }
-.ws-picklist-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-
-/* ---------- Tables fit the screen; rows scroll inside ----------
-   A list page (main holds a .ws-list card) is exactly one screen tall: header, tabs and search stay put, rows scroll inside
-   the table with the column headings pinned, and the pager stays at the bottom. Tables inside cards on view pages
-   scroll within their own area. On very short screens the page scrolls instead, so the table never gets too small. */
-.ws-table th { z-index: 2; }
-.ws-main-col:has(> .ws-main > .ws-list) { height: 100dvh; overflow: hidden; }
-.ws-main:has(> .ws-list) { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; padding-bottom: 24px; }
-.ws-main:has(> .ws-list) > * { flex: none; }
-.ws-main > .ws-list { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 340px; overflow: hidden; }
-.ws-list > * { flex: none; }
-.ws-list > .ws-table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.ws-card:not(.ws-list) .ws-table-scroll { max-height: min(60vh, 560px); overflow: auto; overscroll-behavior: contain; }
-.ws-table-scroll { scrollbar-width: thin; }
-@media (max-width: 767px) {
-  .ws-main:has(> .ws-list) { padding-bottom: 16px; }
-  .ws-main > .ws-list { min-height: 300px; }
-}
-@media print {
-  .ws-main-col:has(> .ws-main > .ws-list) { height: auto; overflow: visible; }
-  .ws-list > .ws-table-scroll, .ws-card .ws-table-scroll { max-height: none; overflow: visible; }
-}
-
-/* ---------- Uniform rows ----------
-   Every table row has the same height: a title line plus one small line fits, longer text is cut with an ellipsis
-   (the full text is on the view page). Phone card mode keeps natural heights. */
-@media (min-width: 768px) {
-  .ws-table tbody td { height: 64px; padding-top: 0; padding-bottom: 0; white-space: nowrap; }
-  .ws-table tbody td:not(.ws-td-actions):not(.ws-td-check) { max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
-  .ws-table tbody td small, .ws-primary-cell, .ws-primary-cell > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ws-table tbody td .ws-badges { flex-wrap: nowrap; }
-  .ws-table .ws-with-thumb { min-width: 0; }
-}
-
-/* The storefront reserves room for its phone bottom bar on <body>; the staff workspace has no such bar. */
-body:has(> .ws-app), body:has(> .ws-auth), body:has(.ws-app), body:has(.ws-auth) { padding-bottom: 0; }
-
-/* Row-action tooltips: the last one opens to the left so the table edge never cuts it off. */
-.ws-row-actions > :last-child[data-tip]:hover::after, .ws-row-actions > :last-child[data-tip]:focus-visible::after,
-.ws-row-actions > :last-child [data-tip]:hover::after, .ws-row-actions > :last-child [data-tip]:focus-visible::after { left: auto; right: 0; transform: none; }
-.ws-switch:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
-
-/* Keyboard focus is black in the workspace (the storefront's gold outline is for the shop). */
-:is(.ws-app, .ws-auth) :is(a, button):focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
-
-/* Profile menu shortcuts. */
-.ws-menu-label { margin: 4px 10px 2px; color: var(--ws-faint); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.ws-menu-item .ws-kbd { margin-left: auto; }
-.ws-menu { max-height: calc(100dvh - var(--ws-topbar) - 16px); overflow-y: auto; }
-
-/* ---------- Overview ----------
-   Needs attention (full width), then the order pipeline beside Today, then recent orders beside low stock or receipts. On a
-   laptop it is one screen and the bottom lists scroll inside their cards; on phones it is one column in that same order. */
-.ws-ov { display: flex; flex-direction: column; }
-.ws-ov-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
-.ws-ov-attention { grid-column: 1 / -1; }
-.ws-ov-grid:not(:has(.ws-ov-side)) .ws-ov-recent, .ws-ov-grid:not(:has(.ws-ov-recent)) .ws-ov-side { grid-column: 1 / -1; }
-.ws-ov-grid > .ws-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.ws-ov-grid > .ws-card > .ws-card-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-.ws-ov-grid .ws-card-head { padding: 12px 18px; }
-.ws-ov-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--ws-border); }
-.ws-ov-head h2 { font-size: 16px; font-weight: 800; }
-.ws-ov-note, .ws-ov-clear { color: var(--ws-muted); font-size: 13px; }
-.ws-ov-clear { color: var(--ws-success); font-weight: 700; }
-.ws-ov-missing, .ws-ov-empty { margin: 0; padding: 14px 18px; color: var(--ws-muted); }
+/* Both cards in a pair share one height, and every row in them is 64px like the order table, so the pair lines up. */
+.ws-ov-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.ws-ov-card { display: flex; flex-direction: column; }
+.ws-ov-card > .ws-card-body { flex: 1; }
+.ws-ov-pair:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.ws-ov-card .ws-card-head { padding: 12px 18px; }
+.ws-ov-note { color: var(--ws-muted); font-size: 12px; }
+.ws-ov-missing, .ws-ov-empty { margin: 0; padding: 16px 18px; color: var(--ws-muted); }
 .ws-ov-missing { color: var(--ws-warning); }
-.ws-ov-alerts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 0; padding: 12px; list-style: none; }
-.ws-ov-alerts a { display: flex; align-items: center; gap: 12px; height: 100%; padding: 10px 14px; border: 1px solid var(--ws-border); border-left-width: 4px;
-  border-radius: var(--ws-radius); color: inherit; text-decoration: none; }
-.ws-ov-alerts a:hover { background: var(--ws-subtle); }
-.ws-ov-alerts svg { width: 18px; height: 18px; flex: none; color: var(--ws-muted); }
-.ws-ov-alerts a[data-tone="critical"] { border-left-color: var(--ws-critical); }
-.ws-ov-alerts a[data-tone="critical"] svg { color: var(--ws-critical); }
-.ws-ov-alerts a[data-tone="warning"] { border-left-color: var(--ws-warning); }
-.ws-ov-alerts a[data-tone="neutral"] { border-left-color: var(--ws-border-strong); }
-.ws-ov-alerts a[data-tone="missing"] { border-left-style: dashed; }
-.ws-ov-alert-text { display: grid; flex: 1; min-width: 0; line-height: 1.3; }
-.ws-ov-alert-text small { color: var(--ws-muted); font-size: 12px; }
-.ws-ov-alert-count { font-size: 22px; font-weight: 800; }
-.ws-ov-quiet { margin: 0; padding: 10px 18px 12px; color: var(--ws-muted); font-size: 13px; }
-.ws-ov-quiet > span:first-child { margin-right: 6px; font-weight: 700; }
-.ws-ov-quiet a { color: var(--ws-muted); }
-.ws-ov-alerts + .ws-ov-quiet { border-top: 1px solid var(--ws-border); }
-.ws-ov-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 12px; list-style: none; }
-.ws-ov-stages a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--ws-border); border-radius: var(--ws-radius); color: inherit; text-decoration: none; }
-.ws-ov-stages a:hover { background: var(--ws-subtle); border-color: var(--ws-border-strong); }
-.ws-ov-stage-top { display: flex; align-items: center; gap: 8px; color: var(--ws-muted); font-weight: 700; }
-.ws-ov-stage-top svg { width: 16px; height: 16px; color: var(--ws-accent); }
-.ws-ov-stages strong { color: var(--ws-faint); font-size: 26px; font-weight: 800; line-height: 1.2; }
-.ws-ov-stages a[data-busy] strong { color: var(--ws-text); }
-.ws-ov-stages small { color: var(--ws-faint); font-size: 12px; }
-.ws-ov-numbers { display: grid; gap: 0; margin: 0; padding: 4px 18px 8px; }
-.ws-ov-numbers > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 8px 0; }
-.ws-ov-numbers > div + div { border-top: 1px solid var(--ws-border); }
-.ws-ov-numbers dt { color: var(--ws-muted); font-weight: 600; }
-.ws-ov-numbers dd { margin: 0; font-size: 20px; font-weight: 800; }
-.ws-ov-numbers dd.ws-ov-amount { grid-column: 1 / -1; color: var(--ws-muted); font-size: 12px; font-weight: 600; }
 .ws-ov-list { margin: 0; padding: 0; list-style: none; }
 .ws-ov-list li + li { border-top: 1px solid var(--ws-border); }
-.ws-ov-list a { display: flex; align-items: center; gap: 12px; padding: 10px 18px; color: inherit; text-decoration: none; }
+.ws-ov-list a { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 18px; color: inherit; text-decoration: none; }
 .ws-ov-list a:hover { background: var(--ws-subtle); }
 .ws-ov-list-main { display: grid; flex: 1; min-width: 0; line-height: 1.3; }
 .ws-ov-list-main strong, .ws-ov-list-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-ov-list-main small { color: var(--ws-muted); font-size: 12px; }
 .ws-ov-units { font-weight: 700; white-space: nowrap; }
-@media (min-width: 1024px) and (min-height: 700px) {
-  .ws-main-col:has(> .ws-main > .ws-ov) { height: 100dvh; overflow: hidden; }
-  .ws-main:has(> .ws-ov) { display: flex; flex: 1; flex-direction: column; min-height: 0; padding-bottom: 20px; }
-  .ws-main > .ws-ov { flex: 1; min-height: 0; }
-  .ws-ov-grid { flex: 1; min-height: 0; grid-auto-rows: auto; grid-template-rows: auto auto minmax(0, 1fr); }
-  .ws-ov-grid:not(:has(.ws-ov-pipeline, .ws-ov-today)) { grid-template-rows: auto minmax(0, 1fr); }
+/* Status badges sit in a fixed-width column so amounts and badges line up row to row. */
+.ws-ov-badge { display: flex; flex: none; justify-content: flex-start; width: 150px; }
+@media (max-width: 599px) { .ws-ov-badge { width: auto; } }
+.ws-ov-feed a > svg { width: 16px; height: 16px; flex: none; color: var(--ws-faint); }
+.ws-ov-feed-time { flex: none; width: 72px; color: var(--ws-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ws-ov-change { color: var(--ws-muted); font-weight: 700; }
+
+@media (max-width: 1279px) { .ws-ov-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1023px) { .ws-ov-pair { grid-template-columns: minmax(0, 1fr); } .ws-ov-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) {
+  .ws-ov { gap: 20px; }
+  .ws-ov-areas { grid-template-columns: minmax(0, 1fr); }
+  .ws-ov-stats { gap: 10px; }
+  .ws-ov-stat { padding: 12px 14px; }
+  .ws-ov-stat dd { font-size: 20px; }
+  .ws-ov-feed-time { width: 56px; }
 }
-@media (max-width: 899px) {
-  .ws-ov-grid { grid-template-columns: minmax(0, 1fr); }
-  .ws-ov-grid > * { grid-column: 1 / -1 !important; }
-}
-@media (max-width: 479px) { .ws-ov-stages { grid-template-columns: minmax(0, 1fr); } }
 
 /* Top bar: pill search and profile chip, matching the overview's rounded tiles. */
 .ws-find-trigger { width: min(380px, 34vw); height: 40px; gap: 10px; padding: 0 8px 0 14px; border-color: var(--ws-border); border-radius: 999px;

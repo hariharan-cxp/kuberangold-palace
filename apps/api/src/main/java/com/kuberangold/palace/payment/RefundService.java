@@ -225,6 +225,20 @@ public class RefundService {
                 rs.getBigDecimal(6).toPlainString(), rs.getTimestamp(7) == null ? null : rs.getTimestamp(7).toInstant()));
     }
 
+    /** When the oldest failed refund last failed, and when the oldest payment still needing a refund arrived. */
+    public Map<String, java.time.Instant> oldest() {
+        Map<String, java.time.Instant> oldest = new java.util.HashMap<>();
+        db.query("""
+            select (select min(updated_at) from palace.refund where status = 'failed'),
+                (select min(p.settled_at) from palace.payment p where p.needs_refund
+                    and p.amount > coalesce((select sum(r.amount) from palace.refund r where r.payment_id = p.id), 0))
+            """, rs -> {
+            if (rs.getTimestamp(1) != null) oldest.put("failed", rs.getTimestamp(1).toInstant());
+            if (rs.getTimestamp(2) != null) oldest.put("needed", rs.getTimestamp(2).toInstant());
+        });
+        return oldest;
+    }
+
     public Map<String, Long> counts() {
         return db.queryForObject("""
             select count(*) filter (where status = 'pending'), count(*) filter (where status = 'failed'),

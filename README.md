@@ -113,3 +113,16 @@ Both default to off and the production profile refuses them. `PALACE_WALLET_PAYM
 6. Sign out. The bag shows empty and no account data remains in the header.
 
 **Automated check.** With the API running and the settings above, run `node scripts/phase-2-api-check.mjs .env` from the repository root. It covers all link outcomes, repeat sign-in, address and wishlist isolation, guest-bag merge, unsupported and inactive PIN codes, and stale quotes after fee, price and stock changes. It temporarily changes the sample ring and the 600001 fee and restores them.
+
+### Seed the local Palace demo database
+
+Start the Palace API once to apply Flyway and bootstrap the local Admin. From the repository root, run:
+
+```sh
+docker compose --env-file .env -f infra/docker-compose.yml exec -T postgres \
+  sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < scripts/seed-palace-demo.sql
+```
+
+The seed adds 50 vendors, 60 customers with addresses, 60 designs with 120 SKUs, 60 stock receipts, 150 orders, 100 shipments and invoices, 60 returns, and 50 refunds. It also populates collections, delivery PIN rules, wishlists, bags, checkout quotes, payments and event histories. Dates span several weeks, and open, completed, failed and cancelled workflows make the staff queues useful for review. Unpaid reservations can expire naturally while the API runs.
+
+All records are synthetic. Demo customers use non-dialable numbers and reserved example email addresses. The script creates no credentials or sessions and makes no requests to the payment gateway or KuberanGold. Existing data is preserved. Running the same seed again skips the previously installed batch. Use only with the local Palace database.
