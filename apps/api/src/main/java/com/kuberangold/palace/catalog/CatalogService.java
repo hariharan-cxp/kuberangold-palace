@@ -84,7 +84,7 @@ public class CatalogService {
                 Set<String> submittedSkus = new HashSet<>();
                 product.variants().forEach(variant -> submittedSkus.add(variant.sku()));
                 require(previous.variants().stream().allMatch(variant -> submittedSkus.contains(variant.sku())),
-                    "Existing SKUs must be retained. Set stock to zero for unavailable variants.");
+                    "Existing SKUs must be retained. Use Stock to make a variant unavailable.");
             }
             int position = 0;
             for (Variant variant : product.variants()) {
@@ -92,6 +92,7 @@ public class CatalogService {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "A SKU is already in use.");
                 }
             }
+            repository.openStockHistory(slug, actor);
             Product saved = repository.findProduct(slug);
             repository.recordActivity(slug, actor, change.reason(), previous, saved);
             return saved;

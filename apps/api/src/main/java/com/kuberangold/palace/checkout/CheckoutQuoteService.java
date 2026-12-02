@@ -26,10 +26,10 @@ import org.springframework.web.server.ResponseStatusException;
  * Builds checkout quotes from the customer's bag, a saved address and the delivery rule for its PIN.
  * SKU prices include tax (D11), so the tax total is zero and labelled inclusive. A quote stays valid
  * for {@value #VALID_MINUTES} minutes and only while its fingerprint matches current prices, stock,
- * address and delivery rule. Phase 2 stops here: no order, reservation or payment is created.
+ * address and delivery rule. Placing an order (OrderService) rechecks the quote and reserves the stock.
  */
 @Service
-class CheckoutQuoteService {
+public class CheckoutQuoteService {
     static final int VALID_MINUTES = 15;
     private static final boolean PRICES_INCLUDE_TAX = true;
 
@@ -46,7 +46,7 @@ class CheckoutQuoteService {
     }
 
     /** The result of rechecking a stored quote: stale quotes carry the reasons. */
-    record QuoteCheck(CheckoutQuote quote, boolean stale, List<String> reasons) {}
+    public record QuoteCheck(CheckoutQuote quote, boolean stale, List<String> reasons) {}
 
     private record Priced(CustomerAddress address, List<CheckoutQuote.Line> lines, BigDecimal itemTotal, BigDecimal fee,
             String fingerprint) {}
@@ -83,7 +83,7 @@ class CheckoutQuoteService {
 
     /** Rechecks a stored quote against current data without changing anything. */
     @Transactional(readOnly = true)
-    QuoteCheck check(UUID customerId, UUID quoteId) {
+    public QuoteCheck check(UUID customerId, UUID quoteId) {
         CheckoutQuote quote = findOwned(customerId, quoteId);
         if (quote == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quote not found.");
         if (!quote.expiresAt().isAfter(Instant.now())) return new QuoteCheck(quote, true, List.of("Your total expired. Review the updated total."));
@@ -146,7 +146,7 @@ class CheckoutQuoteService {
                     select * from palace.customer_address where id = ?
                     """, (a, j) -> new CustomerAddress(a.getObject("id", UUID.class), a.getString("full_name"), a.getString("mobile"),
                         a.getString("line1"), a.getString("line2"), a.getString("landmark"), a.getString("city"), a.getString("state"),
-                        a.getString("pin"), a.getBoolean("is_default")), addressId).getFirst();
+                        a.getString("pin"), a.getBoolean("is_default"), a.getString("address_type")), addressId).getFirst();
                 return new CheckoutQuote(rs.getObject(1, UUID.class), rs.getInt(2), address, lines,
                     rs.getBigDecimal(4).toPlainString(), rs.getBigDecimal(5).toPlainString(), rs.getBigDecimal(6).toPlainString(),
                     rs.getBoolean(7), rs.getBigDecimal(8).toPlainString(), rs.getTimestamp(9).toInstant(), changes);

@@ -33,7 +33,8 @@ export function ProductEditor({ product, categories }: { product?: StaffProduct;
       <button type="button" className="palace-secondary" disabled={images.length >= 8}
         onClick={() => { const id = counter.current++; setImages((items) => [...items, { id, url: "", alt: "" }]); }}>Add photo</button>
     </fieldset>
-    <fieldset><legend>Variants, price and stock</legend>
+    <fieldset><legend>Variants and price</legend>
+      <p className="palace-hint">Stock changes through stock receipts and adjustments in <a href="/staff/stock">Stock</a>, so every change is recorded. New SKUs start at zero.</p>
       {variants.map(({ id, variant }, index) => <fieldset key={id}><legend>Variant {index + 1}</legend>
         <div className="palace-fields">
           <label>SKU<input name="sku" defaultValue={variant?.sku} readOnly={!!variant} required maxLength={50} /></label>
@@ -41,7 +42,8 @@ export function ProductEditor({ product, categories }: { product?: StaffProduct;
           <label>Purity<input name="purity" defaultValue={variant?.details.purity} required maxLength={60} /></label>
           <label>Weight in grams<input name="weight" defaultValue={variant?.details.weight} inputMode="decimal" required /></label>
           <label>Selling price (INR)<input name="price" defaultValue={variant?.price} inputMode="decimal" required /></label>
-          <label>Stock units<input name="stock" type="number" min="0" step="1" defaultValue={variant?.stock ?? 0} required /></label>
+          <label>Stock units<input name="stock" defaultValue={variant?.stock ?? 0} readOnly tabIndex={-1} />
+            {variant && <a href={"/staff/stock?sku=" + encodeURIComponent(variant.sku)}>History and adjust</a>}</label>
         </div>
         <details><summary>Optional price breakdown</summary><div className="palace-fields">
           <label>Metal<input name="metalCharge" inputMode="decimal" defaultValue={variant?.details.metalCharge} /></label>

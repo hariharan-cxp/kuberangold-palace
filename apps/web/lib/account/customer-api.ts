@@ -28,7 +28,16 @@ export async function hasCustomerSession() {
 }
 
 /** Only same-site relative paths are allowed as a post-sign-in destination. */
+/** Where a shopper lands after signing in or up. */
+export const afterSignIn = "/account/orders";
+
+/**
+ * The page to return to after sign-in: a shopping page the shopper came from (product, bag, checkout),
+ * otherwise My Orders. The homepage counts as "nowhere in particular".
+ */
 export function safeNext(value: unknown) {
   const next = typeof value === "string" ? value : "";
-  return /^\/(?!\/)[\w\-/?=&.%]*$/.test(next) && !next.startsWith("/staff") ? next : "/account";
+  const safe = /^\/(?!\/)[\w\-/?=&.%]*$/.test(next) && !next.startsWith("/staff") && !next.startsWith("/account/sign")
+    && !next.startsWith("/account/forgot");
+  return safe && next !== "/" ? next : afterSignIn;
 }

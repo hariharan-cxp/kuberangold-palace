@@ -1,5 +1,6 @@
 package com.kuberangold.palace.catalog;
 
+import com.kuberangold.palace.staff.StaffPermission;
 import com.kuberangold.palace.staff.StaffSessionService;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,33 +25,33 @@ class StaffCatalogController {
 
     @GetMapping("/products")
     List<Product> products(@RequestHeader(value = "Authorization", required = false) String authorization) {
-        staff.requireStaff(authorization);
+        staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
         return catalog.allProducts();
     }
 
     @GetMapping("/products/{slug}")
     Product product(@RequestHeader(value = "Authorization", required = false) String authorization, @PathVariable String slug) {
-        staff.requireStaff(authorization);
+        staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
         return catalog.product(slug);
     }
 
     @PutMapping("/products/{slug}")
     Product saveProduct(@RequestHeader(value = "Authorization", required = false) String authorization,
             @PathVariable String slug, @RequestBody ProductChange change) {
-        String actor = staff.requireStaff(authorization);
+        String actor = staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
         return catalog.saveProduct(slug, change, actor);
     }
 
     @GetMapping("/collections")
     List<ProductCollection> collections(@RequestHeader(value = "Authorization", required = false) String authorization) {
-        staff.requireStaff(authorization);
+        staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
         return catalog.allCollections();
     }
 
     @PutMapping("/collections/{slug}")
     ProductCollection saveCollection(@RequestHeader(value = "Authorization", required = false) String authorization,
             @PathVariable String slug, @RequestBody ProductCollection collection) {
-        String actor = staff.requireStaff(authorization);
+        String actor = staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
         return catalog.saveCollection(slug, collection, actor);
     }
 }

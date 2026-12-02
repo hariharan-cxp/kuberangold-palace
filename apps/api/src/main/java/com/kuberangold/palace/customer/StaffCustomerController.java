@@ -1,5 +1,6 @@
 package com.kuberangold.palace.customer;
 
+import com.kuberangold.palace.staff.StaffPermission;
 import com.kuberangold.palace.staff.StaffSessionService;
 import java.time.Instant;
 import java.util.List;
@@ -29,7 +30,7 @@ class StaffCustomerController {
     @GetMapping
     List<CustomerLinkRow> customers(@RequestHeader(value = "Authorization", required = false) String authorization,
             @RequestParam(defaultValue = "") String status) {
-        staff.requireStaff(authorization);
+        staff.requirePermission(authorization, StaffPermission.CUSTOMERS_VIEW);
         return db.query("""
             select c.id, c.mobile, c.created_at, coalesce(l.status, 'not_checked'), l.kuberangold_customer_id, l.conflicting_customer_id,
                 l.attempts, l.last_error, l.checked_at, l.next_check_at

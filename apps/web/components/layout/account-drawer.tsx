@@ -16,7 +16,8 @@ export function AccountDrawer({ greeting }: { greeting: string | null }) {
   const panel = useRef<HTMLElement>(null);
   const path = usePathname();
   const close = () => panel.current?.hidePopover();
-  const next = path.startsWith("/account/sign") ? "" : "?next=" + encodeURIComponent(path);
+  // Only shopping pages are worth returning to; from the homepage or account pages, sign-in goes to My Orders.
+  const next = path === "/" || path.startsWith("/account") ? "" : "?next=" + encodeURIComponent(path);
   return <aside ref={panel} className="sf-panel sf-account-drawer" id="sf-account-panel" popover="auto" aria-labelledby="sf-account-drawer-title">
     <div className="sf-account-drawer-head">
       <button type="button" className="sf-icon-button" popoverTarget="sf-account-panel" popoverTargetAction="hide" aria-label="Close account menu">

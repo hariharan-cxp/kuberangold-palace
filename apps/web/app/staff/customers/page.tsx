@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StaffNav } from "@/components/staff/staff-nav";
 import { fetchPageData } from "@/lib/api/palace-api";
+import { requireStaffPage } from "@/lib/staff/staff-access";
 
 export const metadata = { title: "Customers" };
 
@@ -14,6 +15,7 @@ const when = (value?: string | null) => value ? new Date(value).toLocaleString("
 
 /** Read-only support view of KuberanGold link outcomes. Conflicts need manual resolution before wallet payments launch. */
 export default async function StaffCustomersPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireStaffPage("customers.view");
   const { status = "" } = await searchParams;
   const rows = await fetchPageData<CustomerLinkRow[]>("/staff-api/customers?status=" + encodeURIComponent(status), true);
   return <main className="palace-commerce page-width">

@@ -14,7 +14,7 @@ export async function customerSaveAddress(_: AddressFormState, data: FormData): 
   const address: CustomerAddress = {
     fullName: value("fullName"), mobile: value("mobile"), line1: value("line1"), line2: value("line2"),
     landmark: value("landmark") || null, city: value("city"), state: value("state"), pin: value("pin"),
-    isDefault: data.get("isDefault") === "on",
+    isDefault: data.get("isDefault") === "on", addressType: value("addressType") === "work" ? "work" : "home",
   };
   try {
     await fetchAsCustomer<CustomerAddress>("/customer-api/addresses" + (id ? "/" + encodeURIComponent(id) : ""), {

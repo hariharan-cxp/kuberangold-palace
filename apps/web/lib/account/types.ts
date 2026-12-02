@@ -9,6 +9,7 @@ export type CustomerAccount = {
 };
 export type CustomerAddress = {
   id?: string; fullName: string; mobile: string; line1: string; line2: string; landmark?: string | null;
-  city: string; state: string; pin: string; isDefault: boolean;
+  city: string; state: string; pin: string; isDefault: boolean; addressType?: "home" | "work" | null;
 };
+export const addressTypeLabels = { home: "Home", work: "Work" } as const;
 export type WishlistItem = { slug: string; name: string; product: PublicProduct | null };

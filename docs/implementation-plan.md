@@ -22,7 +22,7 @@ Public sites informed the customer experience. Staff workflows in this plan are 
 | Reference | Public pattern reviewed | Palace application |
 | --- | --- | --- |
 | [Jos Alukkas](https://www.josalukkasonline.com/) · [Rings listing](https://www.josalukkasonline.com/gold-jewellery/ring) | Category browsing, ring purity and weight facets, product counts, and progressive loading | Use category-specific browse pages with data-backed facets. Use a dropdown beneath the nav and distinct, centered sign-in and signup forms |
-| [Tanishq delivery](https://www.tanishq.co.in/delivery-information.html) · [Digital gold FAQ](https://www.tanishq.co.in/digigold/faq?lang=en) | Early PIN checks, order history and tracking, clear presentation of a balance-based payment choice | Check serviceability before checkout, show tracking in My Palace, and show the authorized amount at payment. Palace uses available INR wallet funds. Tanishq documents digital-gold redemption |
+| [Tanishq delivery](https://www.tanishq.co.in/delivery-information.html) · [Digital gold FAQ](https://www.tanishq.co.in/digigold/faq?lang=en) | Early PIN checks, order history and tracking, clear presentation of a balance-based payment choice | Check serviceability before checkout, show tracking in My Palace, and show the authorized amount at payment. Palace uses available KuberanGold Wallet funds. Tanishq documents digital-gold redemption |
 | [Joyalukkas account and delivery FAQ](https://www.joyalukkas.in/contact-us) | Product-page PIN check, account order history and invoice copies, online payment options | Make order, invoice, and tracking actions easy to find, and show eligible payment methods during checkout |
 | [Malabar product pricing](https://malabar191.malabargoldanddiamonds.com/product-detail-pricing.html) · [Track order](https://malabar191.malabargoldanddiamonds.com/checkorderstatus) | Itemized metal, stone, making and tax charges, invoice, tracking by order or shipment | Make approved price components readable and preserve them in the order snapshot. Show tracking details in the customer’s authorized order view |
 | [Kalyan Jewellers and Candere](https://www.kalyanjewellers.net/kw/brands/buy-online-jewellery-candere.php) | Merchandising by occasion and curated bridal collections | Give staff editorial collections alongside product categories. Publish only collections backed by Palace inventory and approved content |
@@ -37,7 +37,7 @@ Use Palace-owned or approved photos, logos, fonts and copy. Keep the storefront 
 | --- | --- | --- |
 | Customer account, verified mobile, Palace addresses, bags, wishlist and orders | Palace | Scope access by the authenticated Palace customer ID |
 | Existing KuberanGold customer and linkage eligibility | KuberanGold | Use an authenticated server-to-server lookup of the Palace-verified mobile. Store the returned stable customer ID and link status in Palace |
-| Digital gold and silver, INR wallet balance and ledger | KuberanGold | Palace requests eligibility and payment status and records the authorized payment reference. KuberanGold posts ledger debits and credits |
+| Digital gold and silver, KuberanGold Wallet balance and ledger | KuberanGold | Palace requests eligibility and payment status and records the authorized payment reference. KuberanGold posts ledger debits and credits |
 | Catalog, stock, retail pricing, shipping, order and fulfillment state | Palace | Compute prices and stock server-side. Snapshot the accepted quote, recipient, address, and money amounts against the Palace order |
 | Gateway transaction and carrier scan | External provider | Authenticate callbacks and reconcile against the corresponding Palace attempt or shipment |
 
@@ -92,6 +92,8 @@ Palace signup creates a Palace account only. Matching is attempted automatically
 **Open decisions.** Gateway, wallet authorization and settlement, payment eligibility, split payment, quote and reservation expiry, debit timing, tax and invoice treatment, and reconciliation ownership.
 
 ## Phase 4 · Fulfillment and after-sales
+
+Status: built for local review on synthetic data (2 December 2026). See the [Phase 4 plan](phase-4-implementation-plan.md) for the decisions, what was built and what the owner and accountant still need to confirm.
 
 1. **Staff workspace.** Add permission-scoped queues for payment exceptions, ready to pack, ready to dispatch, delayed shipments and returns. Provide order detail with payment and stock references, shipment details, and permitted next actions.
 2. **Pack and dispatch.** Define pack checklist, dispatch confirmation, tracking or airway bill, carrier and expected dates. Record ship and delivery events with reliable sources. Support manual fallback and reconcile repeated or out-of-order carrier events. Make shipment and address changes follow the approved lifecycle.

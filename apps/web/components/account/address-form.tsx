@@ -47,6 +47,12 @@ export function AddressForm({ address, states, next, defaultMobile }: {
           {checking ? "Checking delivery…" : pinNote?.text}
         </span>
       </label>
+      <fieldset className="sf-form-wide sf-address-type">
+        <legend>Address type</legend>
+        {(["home", "work"] as const).map((type) => <label key={type} className="sf-chip-radio">
+          <input type="radio" name="addressType" value={type} defaultChecked={(values?.addressType ?? address?.addressType ?? "home") === type} />
+          {type === "home" ? "Home" : "Work"}</label>)}
+      </fieldset>
       <label className="sf-form-check sf-form-wide"><input type="checkbox" name="isDefault"
         defaultChecked={values ? values.isDefault === "on" : address?.isDefault} disabled={address?.isDefault} />
         {address?.isDefault ? "This is your default address" : "Make this my default address"}</label>

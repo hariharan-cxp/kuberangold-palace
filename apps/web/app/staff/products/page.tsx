@@ -2,8 +2,10 @@ import Link from "next/link";
 import { fetchPageData } from "@/lib/api/palace-api";
 import type { Category, StaffProduct } from "@/lib/catalog/types";
 import { StaffNav } from "@/components/staff/staff-nav";
+import { requireStaffPage } from "@/lib/staff/staff-access";
 
 export default async function StaffProductsPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  await requireStaffPage("catalog.manage");
   const [search, products, categories] = await Promise.all([
     searchParams, fetchPageData<StaffProduct[]>("/catalog/staff/products", true), fetchPageData<Category[]>("/catalog/categories"),
   ]);

@@ -71,14 +71,17 @@ class CatalogRepository {
             product.category(), product.status(), toJson(product.details()), product.slug());
     }
 
-    /** Inserts or updates a SKU. Returns false when the SKU already belongs to another product. */
+    /**
+     * Inserts or updates a SKU. Returns false when the SKU already belongs to another product. Stock is never
+     * set here: new SKUs start at zero and stock changes only through receipts and adjustments (the stock ledger).
+     */
     boolean upsertVariant(String productSlug, int position, Variant variant) {
         return db.update("""
             insert into palace.variant values (?, ?, ?, ?, ?, ?::jsonb)
-            on conflict (sku) do update set position = excluded.position, stock = excluded.stock,
+            on conflict (sku) do update set position = excluded.position,
                 price = excluded.price, details = excluded.details
             where palace.variant.product_slug = excluded.product_slug
-            """, variant.sku(), productSlug, position, variant.stock(), new BigDecimal(variant.price()), toJson(variant.details())) > 0;
+            """, variant.sku(), productSlug, position, 0, new BigDecimal(variant.price()), toJson(variant.details())) > 0;
     }
 
     List<String> findCollectionSlugs() {
@@ -113,6 +116,15 @@ class CatalogRepository {
         for (String product : collection.products()) {
             db.update("insert into palace.collection_product values (?, ?, ?)", collection.slug(), product, position++);
         }
+    }
+
+    /** New SKUs start their stock history at zero; stock then changes only through the stock ledger. */
+    void openStockHistory(String productSlug, String actor) {
+        db.update("""
+            insert into palace.stock_movement (sku, change, stock_after, kind, reason, actor)
+            select v.sku, 0, v.stock, 'opening', 'New SKU', ? from palace.variant v
+            where v.product_slug = ? and not exists (select 1 from palace.stock_movement m where m.sku = v.sku)
+            """, actor, productSlug);
     }
 
     void recordActivity(String slug, String actor, String reason, Object previous, Object resulting) {

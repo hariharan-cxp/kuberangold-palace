@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { addressTypeLabels } from "@/lib/account/types";
 import { redirect } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { fetchAsCustomer } from "@/lib/account/customer-api";
@@ -6,9 +7,11 @@ import { customerAccount } from "@/lib/account/customer-session-actions";
 import type { CustomerAddress } from "@/lib/account/types";
 import { fetchPalaceApi } from "@/lib/api/palace-api";
 import { loadBag } from "@/lib/bag/bag-actions";
+import { PlaceOrderForm } from "@/components/checkout/place-order-form";
 import { checkQuote, createQuote } from "@/lib/checkout/checkout-quotes";
 import type { CheckoutQuote } from "@/lib/checkout/types";
 import { formatPrice } from "@/lib/format/currency";
+import type { OrderSummary } from "@/lib/order/types";
 import type { DeliveryCheck } from "@/lib/shipping/types";
 
 export const metadata = { title: "Checkout", robots: { index: false, follow: false } };
@@ -16,15 +19,18 @@ export const metadata = { title: "Checkout", robots: { index: false, follow: fal
 const uuid = /^[0-9a-f-]{36}$/;
 
 /**
- * Checkout review. Every visit rechecks the quote in the URL; a stale quote is replaced by a fresh one
- * whose changes are listed, and the customer accepts the new total before continuing. Phase 2 stops
- * here: Continue to payment stays disabled until Phase 3.
+ * Billing & Shipping. Every visit rechecks the quote in the URL; a stale quote is replaced by a fresh one
+ * whose changes are listed, and the customer accepts the new total before continuing. Continue to payment
+ * places the order, which reserves the items, and opens its payment page.
  */
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ quote?: string; address?: string }> }) {
   const [params, account] = await Promise.all([searchParams, customerAccount()]);
   if (!account) redirect("/account/sign-in?next=/checkout");
-  const [bag, addresses] = await Promise.all([loadBag(), fetchAsCustomer<CustomerAddress[]>("/customer-api/addresses")]);
+  const [bag, addresses, orders] = await Promise.all([loadBag(), fetchAsCustomer<CustomerAddress[]>("/customer-api/addresses"),
+    fetchAsCustomer<OrderSummary[]>("/customer-api/orders")]);
   if (bag.count === 0) redirect("/bag");
+  // An unpaid order still holding items: the customer can return to its payment page instead of starting again.
+  const openOrder = orders.find((o) => o.status === "pending_payment" && o.reservedUntil && new Date(o.reservedUntil).getTime() > Date.now());
   const checks = await Promise.all(addresses.map((address) =>
     fetchPalaceApi<DeliveryCheck>("/catalog/delivery/" + address.pin).catch(() => null)));
   const deliverable = (address: CustomerAddress) => Boolean(checks[addresses.indexOf(address)]?.serviceable);
@@ -61,7 +67,14 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       <Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/bag">Shopping bag</Link>
       <span aria-hidden="true">/</span><span aria-current="page">Checkout</span>
     </nav>
-    <h1 className="sf-page-title">Checkout</h1>
+    <h1 className="sf-page-title">Billing &amp; Shipping</h1>
+
+    {openOrder && <div className="sf-checkout-alert" role="status">
+      <Icon name="lock" size={22} />
+      <div><strong>Order {openOrder.number} is waiting for payment</strong>
+        <p>Its items are reserved for you. Placing a new order releases them.</p>
+        <Link href={"/checkout/pay/" + openOrder.number} className="sf-button sf-button--small">Continue to payment</Link></div>
+    </div>}
 
     {changed && quote && <div className="sf-checkout-alert" role="alert">
       <Icon name="returns" size={22} />
@@ -80,7 +93,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     <div className="sf-checkout-layout">
       <div className="sf-checkout-steps">
         <section className="sf-checkout-step" aria-labelledby="sf-step-address">
-          <h2 id="sf-step-address"><span>1</span>Delivery address</h2>
+          <h2 id="sf-step-address"><span>1</span>Shipping address</h2>
           {addresses.length === 0 ? <div className="sf-empty">
             <p>Add a delivery address</p>
             <p className="sf-muted">We need your address and PIN code to work out the delivery fee.</p>
@@ -91,7 +104,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
               const selected = address.id === selectedAddress;
               const body = <>
                 <span className="sf-radio" aria-hidden="true" />
-                <span><strong>{address.fullName}</strong>{address.isDefault && <span className="sf-badge">Default</span>}<br />
+                <span><strong>{address.fullName}</strong><span className="sf-badge sf-badge--type">{addressTypeLabels[address.addressType ?? "home"]}</span>{address.isDefault && <span className="sf-badge">Default</span>}<br />
                   {address.line1}, {address.line2}, {address.city}, {address.state} {address.pin}
                   {!ok && <span className="sf-pin-result sf-pin-result--no">We don&apos;t deliver to this PIN code yet.</span>}</span>
               </>;
@@ -104,8 +117,14 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           </ul>}
         </section>
 
+        <section className={"sf-checkout-step" + (quote ? "" : " sf-checkout-step--muted")} aria-labelledby="sf-step-billing">
+          <h2 id="sf-step-billing"><span>2</span>Billing address</h2>
+          {quote ? <PlaceOrderForm quoteId={quote.id} addresses={addresses} shippingAddressId={quote.address.id!} />
+            : <p className="sf-muted">Choose a shipping address first.</p>}
+        </section>
+
         <section className="sf-checkout-step" aria-labelledby="sf-step-review">
-          <h2 id="sf-step-review"><span>2</span>Review your order</h2>
+          <h2 id="sf-step-review"><span>3</span>Review your order</h2>
           <ul className="sf-review-lines">
             {(quote?.lines ?? bag.lines.map((line) => ({ ...line, productSlug: line.productSlug }))).map((line) => {
               const image = bag.lines.find((item) => item.sku === line.sku)?.image;
@@ -119,10 +138,6 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           <Link href="/bag" className="sf-text-button">Edit bag</Link>
         </section>
 
-        <section className="sf-checkout-step sf-checkout-step--muted" aria-labelledby="sf-step-payment">
-          <h2 id="sf-step-payment"><span>3</span>Payment</h2>
-          <p className="sf-muted">Online payment opens soon. Your order is not placed and no payment is taken on this page.</p>
-        </section>
       </div>
 
       <aside className="sf-summary sf-checkout-summary" aria-labelledby="sf-checkout-summary-title">
@@ -136,11 +151,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           <p className="sf-muted sf-small">{quote.pricesIncludeTax ? "Inclusive of all taxes. " : ""}Delivering to PIN code {quote.address.pin}.
             {" "}This total is held until {new Date(quote.expiresAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })}.</p>
         </> : <p className="sf-muted">Add a deliverable address to see your total.</p>}
-        <button type="button" className="sf-button sf-button--block" disabled><Icon name="lock" size={18} />Continue to payment</button>
-        <p className="sf-muted sf-small">Online payment opens soon.</p>
-        {quote && <div className="sf-sticky-total" aria-hidden="true">
+        <button form="sf-place-order" className="sf-button sf-button--block" disabled={!quote || changed}><Icon name="lock" size={18} />Continue to payment</button>
+        <p className="sf-muted sf-small">{changed ? "Accept the updated total to continue." : "Your items are reserved for 15 minutes while you pay."}</p>
+        {quote && <div className="sf-sticky-total">
           <span><small>Amount payable</small><strong>{formatPrice(quote.amountPayable)}</strong></span>
-          <span className="sf-button" aria-disabled="true">Continue to payment</span>
+          <button form="sf-place-order" className="sf-button" disabled={changed}>Continue to payment</button>
         </div>}
       </aside>
     </div>

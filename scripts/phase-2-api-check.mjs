@@ -69,7 +69,12 @@ const saveProduct = async (mutate, reason) => {
   const p = (await call("GET", "/catalog/staff/products/" + slug, { staff })).data; mutate(p);
   return call("PUT", "/catalog/staff/products/" + slug, { staff, body: { product: p, reason } });
 };
-await saveProduct((p) => { p.variants[1].stock = 3; }, "Phase 2 review: stock for bag tests");
+// Stock changes only through adjustments with a reason; setStock moves a SKU to an exact count.
+const setStock = async (sku, target, reason) => {
+  const current = (await call("GET", "/catalog/staff/products/" + slug, { staff })).data.variants.find((v) => v.sku === sku).stock;
+  if (current !== target) await call("POST", "/staff-api/stock/" + encodeURIComponent(sku) + "/adjustments", { staff, body: { change: target - current, reason } });
+};
+await setStock(product.variants[1].sku, 3, "Phase 2 review: stock for bag tests");
 
 // 5. Wishlist
 ok((await call("PUT", "/customer-api/wishlist/" + slug, { token: t1 })).status === 204, "wishlist add");
@@ -123,7 +128,7 @@ ok(bagView.lines.find((l) => l.sku === sku12).status === "price_changed", "bag s
 fresh = await call("POST", "/customer-api/checkout/quotes", { token: t1, body: { addressId: created.data.id, previousQuoteId: fresh.data.id } });
 ok(fresh.data.changes.some((c) => /price updated from ₹24,000 to ₹24,500/.test(c)), "new quote explains the price change", JSON.stringify(fresh.data.changes));
 
-await saveProduct((p) => { p.variants[1].stock = 0; }, "Phase 2 review: stock change");
+await setStock(product.variants[1].sku, 0, "Phase 2 review: stock change");
 stale = await call("GET", "/customer-api/checkout/quotes/" + fresh.data.id, { token: t1 });
 ok(stale.status === 409 && /out of stock/.test(stale.data.reasons[0]), "stock change makes the quote stale", stale.data.reasons[0]);
 const noStock = await call("POST", "/customer-api/checkout/quotes", { token: t1, body: { addressId: created.data.id } });
@@ -131,7 +136,8 @@ ok(noStock.status === 409, "an out-of-stock line blocks a new quote");
 ok((await call("GET", "/bag-api/bag", { token: t1 })).data.checkoutReady === false, "bag reports checkout not ready");
 
 // Restore the sample product's price and stock.
-await saveProduct((p) => { p.variants.forEach((v, i) => { v.price = original.variants[i].price; v.stock = original.variants[i].stock; v.details = original.variants[i].details; }); }, "Phase 2 review: restore sample");
+await saveProduct((p) => { p.variants.forEach((v, i) => { v.price = original.variants[i].price; v.details = original.variants[i].details; }); }, "Phase 2 review: restore sample");
+for (const v of original.variants) await setStock(v.sku, v.stock, "Phase 2 review: restore sample stock");
 const staffList = (await call("GET", "/staff-api/customers?status=conflict", { staff })).data;
 ok(staffList.length >= 1 && staffList[0].mobile.includes("•"), "staff customer view lists conflicts with masked mobiles");
 ok((await call("GET", "/staff-api/customers", { token: t1 })).status === 401, "a customer session cannot use the staff view");

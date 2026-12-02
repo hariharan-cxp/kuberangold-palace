@@ -1,0 +1,127 @@
+package com.kuberangold.palace.order;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+/** Staff → Orders: lists by stage and the full history of one order. */
+@Service
+class StaffOrderService {
+    private static final String STATUS = """
+        case when o.status in ('pending_payment', 'payment_failed') and o.reserved_until < now()
+            and not exists (select 1 from palace.payment p where p.order_id = o.id and p.status = 'pending' and p.hold_until > now())
+        then 'expired' else o.status end""";
+    private static final String DELAYED = "(o.fulfilment_status in ('dispatched', 'in_transit', 'out_for_delivery') and exists (select 1 from palace.shipment s where s.order_id = o.id and s.expected_by < (now() at time zone 'Asia/Kolkata')::date))";
+    private final JdbcTemplate db;
+    private final OrderService orders;
+
+    StaffOrderService(JdbcTemplate db, OrderService orders) {
+        this.db = db;
+        this.orders = orders;
+    }
+
+    public record CustomerInfo(String reference, String name, String mobile) {}
+    public record PaymentRow(String reference, String method, String status, String amount, String instrument, String failureReason,
+            Instant createdAt, Instant settledAt, boolean needsRefund, String utr, String decision, String decidedBy, String decisionReason,
+            String providerReference) {}
+    public record MovementRow(String sku, int change, int stockAfter, String kind, String actor, Instant createdAt) {}
+    public record Release(Instant at, String by, String note) {}
+    public record HistoryRow(String type, String detail, String actor, Instant createdAt) {}
+    public record ShipmentEventRow(String status, String customerDetail, String staffNote, String actor, Instant createdAt) {}
+    public record Packing(Instant packedAt, String packedBy, java.util.Map<String, List<String>> huids) {}
+    public record Detail(CustomerOrder order, CustomerInfo customer, List<PaymentRow> payments, List<MovementRow> stock, Release release, List<HistoryRow> history,
+            Packing packing, List<ShipmentEventRow> shipmentEvents, boolean delayed) {}
+
+    List<StaffOrderRow> list(String stage, String query) {
+        String where = switch (stage == null ? "" : stage) {
+            case "ready" -> "o.status = 'paid' and o.released_at is null";
+            case "released" -> "o.released_at is not null";
+            case "pack" -> "o.status = 'paid' and o.fulfilment_status = 'packing'";
+            case "dispatch" -> "o.status = 'paid' and o.fulfilment_status = 'packed'";
+            case "transit" -> "o.status = 'paid' and o.fulfilment_status in ('dispatched', 'in_transit', 'out_for_delivery')";
+            case "problems" -> "o.status = 'paid' and (o.fulfilment_status = 'delivery_failed' or " + DELAYED + ")";
+            case "delivered" -> "o.fulfilment_status = 'delivered'";
+            case "cancelled" -> "o.status = 'cancelled'";
+            case "awaiting" -> STATUS + " in ('pending_payment', 'payment_failed')";
+            case "review" -> "o.status = 'payment_under_review'";
+            case "closed" -> STATUS + " in ('expired', 'payment_rejected', 'cancelled')";
+            case "refund" -> "exists (select 1 from palace.payment p where p.order_id = o.id and p.needs_refund)";
+            default -> "true";
+        };
+        String text = query == null ? "" : query.strip();
+        String like = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        return db.query("select o.number, " + STATUS + """
+                , o.placed_at, c.reference, coalesce(c.full_name, o.shipping_address->>'fullName'), '••••••' || right(c.mobile, 4), o.amount_payable,
+                (select coalesce(sum(quantity), 0) from palace.customer_order_line l where l.order_id = o.id),
+                (select p.method from palace.payment p where p.order_id = o.id order by (p.status = 'succeeded') desc, p.created_at desc limit 1),
+                o.released_at, exists (select 1 from palace.payment p where p.order_id = o.id and p.needs_refund),
+                o.fulfilment_status, """ + DELAYED + """
+            from palace.customer_order o join palace.customer c on c.id = o.customer_id
+            where (""" + where + ")" + """
+             and (? = '' or o.number ilike ? or c.reference ilike ? or c.full_name ilike ? or o.shipping_address->>'fullName' ilike ?
+                or exists (select 1 from palace.customer_order_line l where l.order_id = o.id and l.sku ilike ?))
+            order by case when o.status = 'paid' and o.released_at is null then 0 else 1 end, o.placed_at desc limit 200
+            """, (rs, i) -> new StaffOrderRow(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant(), rs.getString(4), rs.getString(5),
+                rs.getString(6), rs.getBigDecimal(7).toPlainString(), rs.getInt(8), rs.getString(9), instant(rs.getTimestamp(10)), rs.getBoolean(11),
+                rs.getString(12), rs.getBoolean(13)),
+            text, like, like, like, like, like);
+    }
+
+    java.util.Map<String, Long> counts() {
+        return db.queryForObject("""
+            select count(*) filter (where o.status = 'paid' and o.released_at is null),
+                count(*) filter (where o.status = 'paid' and o.fulfilment_status = 'packing'),
+                count(*) filter (where o.status = 'paid' and o.fulfilment_status = 'packed'),
+                count(*) filter (where o.status = 'paid' and (o.fulfilment_status = 'delivery_failed' or """ + DELAYED + """
+                ))
+            from palace.customer_order o
+            """, (rs, i) -> java.util.Map.of("ready", rs.getLong(1), "pack", rs.getLong(2), "dispatch", rs.getLong(3), "problems", rs.getLong(4)));
+    }
+
+    long readyCount() {
+        return db.queryForObject("select count(*) from palace.customer_order where status = 'paid' and released_at is null", Long.class);
+    }
+
+    Detail detail(String number) {
+        CustomerOrder order = orders.forStaff(number);
+        CustomerInfo customer = db.queryForObject("""
+            select c.reference, coalesce(c.full_name, o.shipping_address->>'fullName'), '••••••' || right(c.mobile, 4)
+            from palace.customer_order o join palace.customer c on c.id = o.customer_id where o.number = ?
+            """, (rs, i) -> new CustomerInfo(rs.getString(1), rs.getString(2), rs.getString(3)), order.number());
+        List<PaymentRow> payments = db.query("""
+            select p.reference, p.method, p.status, p.amount, p.instrument, p.failure_reason, p.created_at, p.settled_at, p.needs_refund,
+                m.utr, m.decision, m.decided_by, m.decision_reason, p.provider_reference
+            from palace.payment p join palace.customer_order o on o.id = p.order_id left join palace.manual_payment m on m.payment_id = p.id
+            where o.number = ? order by p.created_at desc
+            """, (rs, i) -> new PaymentRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getBigDecimal(4).toPlainString(), rs.getString(5),
+                rs.getString(6), rs.getTimestamp(7).toInstant(), instant(rs.getTimestamp(8)), rs.getBoolean(9), rs.getString(10), rs.getString(11),
+                rs.getString(12), rs.getString(13), rs.getString(14)), order.number());
+        List<MovementRow> stock = db.query("""
+            select sku, change, stock_after, kind, actor, created_at from palace.stock_movement where reference = ? order by id
+            """, (rs, i) -> new MovementRow(rs.getString(1), rs.getInt(2), rs.getInt(3), rs.getString(4), rs.getString(5), rs.getTimestamp(6).toInstant()),
+            order.number());
+        Release release = db.queryForObject("select released_at, released_by, release_note from palace.customer_order where number = ?",
+            (rs, i) -> rs.getTimestamp(1) == null ? null : new Release(rs.getTimestamp(1).toInstant(), rs.getString(2), rs.getString(3)), order.number());
+        List<HistoryRow> history = db.query("""
+            select e.type, e.detail, e.actor, e.created_at from palace.customer_order_event e join palace.customer_order o on o.id = e.order_id
+            where o.number = ? order by e.id
+            """, (rs, i) -> new HistoryRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getTimestamp(4).toInstant()), order.number());
+        java.util.Map<String, List<String>> huids = new java.util.LinkedHashMap<>();
+        db.query("select l.sku, l.huids from palace.customer_order_line l join palace.customer_order o on o.id = l.order_id where o.number = ? order by l.position",
+            rs -> { huids.put(rs.getString(1), java.util.Arrays.asList((String[]) rs.getArray(2).getArray())); }, order.number());
+        Packing packing = db.queryForObject("select packed_at, packed_by from palace.customer_order where number = ?",
+            (rs, i) -> new Packing(instant(rs.getTimestamp(1)), rs.getString(2), huids), order.number());
+        List<ShipmentEventRow> shipmentEvents = db.query("""
+            select e.status, e.customer_detail, e.staff_note, e.actor, e.created_at from palace.shipment_event e join palace.shipment s on s.id = e.shipment_id
+            join palace.customer_order o on o.id = s.order_id where o.number = ? order by e.id
+            """, (rs, i) -> new ShipmentEventRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getTimestamp(5).toInstant()), order.number());
+        boolean delayed = Boolean.TRUE.equals(db.queryForObject("select " + DELAYED + " from palace.customer_order o where o.number = ?", Boolean.class, order.number()));
+        return new Detail(order, customer, payments, stock, release, history, packing, shipmentEvents, delayed);
+    }
+
+    private static Instant instant(Timestamp value) {
+        return value == null ? null : value.toInstant();
+    }
+}

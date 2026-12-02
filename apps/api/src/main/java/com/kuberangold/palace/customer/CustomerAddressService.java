@@ -18,7 +18,8 @@ public class CustomerAddressService {
     static final int MAX_ADDRESSES = 10;
     private static final RowMapper<CustomerAddress> ROW = (rs, i) -> new CustomerAddress(rs.getObject("id", UUID.class),
         rs.getString("full_name"), rs.getString("mobile"), rs.getString("line1"), rs.getString("line2"), rs.getString("landmark"),
-        rs.getString("city"), rs.getString("state"), rs.getString("pin"), rs.getBoolean("is_default"));
+        rs.getString("city"), rs.getString("state"), rs.getString("pin"), rs.getBoolean("is_default"),
+        rs.getString("address_type"));
 
     private final JdbcTemplate db;
 
@@ -52,10 +53,10 @@ public class CustomerAddressService {
         if (makeDefault) clearDefault(customerId);
         UUID id = UUID.randomUUID();
         db.update("""
-            insert into palace.customer_address (id, customer_id, full_name, mobile, line1, line2, landmark, city, state, pin, is_default)
-            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            insert into palace.customer_address (id, customer_id, full_name, mobile, line1, line2, landmark, city, state, pin, is_default, address_type)
+            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, id, customerId, address.fullName(), address.mobile(), address.line1(), address.line2(), address.landmark(),
-            address.city(), address.state(), address.pin(), makeDefault);
+            address.city(), address.state(), address.pin(), makeDefault, address.addressType());
         return owned(customerId, id);
     }
 
@@ -69,9 +70,9 @@ public class CustomerAddressService {
         if (makeDefault && !current.isDefault()) clearDefault(customerId);
         db.update("""
             update palace.customer_address set full_name = ?, mobile = ?, line1 = ?, line2 = ?, landmark = ?, city = ?, state = ?,
-                pin = ?, is_default = ?, updated_at = now() where id = ? and customer_id = ?
+                pin = ?, is_default = ?, address_type = ?, updated_at = now() where id = ? and customer_id = ?
             """, address.fullName(), address.mobile(), address.line1(), address.line2(), address.landmark(), address.city(),
-            address.state(), address.pin(), makeDefault, addressId, customerId);
+            address.state(), address.pin(), makeDefault, address.addressType(), addressId, customerId);
         return owned(customerId, addressId);
     }
 

@@ -4,6 +4,7 @@ import { StaffNav } from "@/components/staff/staff-nav";
 import { fetchPageData } from "@/lib/api/palace-api";
 import { formatPrice } from "@/lib/format/currency";
 import type { DeliveryPin, DeliveryPinEvent } from "@/lib/shipping/types";
+import { requireStaffPage } from "@/lib/staff/staff-access";
 
 export const metadata = { title: "Delivery PIN codes" };
 
@@ -16,6 +17,7 @@ const pinLabel = (pin: string) => pin === "*" ? "All other PIN codes (*)" : pin;
 export default async function StaffShippingPage({ searchParams }: {
   searchParams: Promise<{ query?: string; status?: string; pin?: string; new?: string; saved?: string }>;
 }) {
+  await requireStaffPage("shipping.manage");
   const view = await searchParams;
   const filter = new URLSearchParams({ query: view.query ?? "", status: view.status ?? "" });
   const pins = await fetchPageData<DeliveryPin[]>("/shipping/staff/pins?" + filter, true);

@@ -3,8 +3,10 @@ import { fetchPageData } from "@/lib/api/palace-api";
 import type { Collection, StaffProduct } from "@/lib/catalog/types";
 import { StaffNav } from "@/components/staff/staff-nav";
 import { CollectionEditor } from "@/components/staff/collection-editor";
+import { requireStaffPage } from "@/lib/staff/staff-access";
 
 export default async function StaffCollectionsPage({ searchParams }: { searchParams: Promise<{ edit?: string; saved?: string }> }) {
+  await requireStaffPage("catalog.manage");
   const [view, collections, products] = await Promise.all([
     searchParams, fetchPageData<Collection[]>("/catalog/staff/collections", true),
     fetchPageData<StaffProduct[]>("/catalog/staff/products", true),

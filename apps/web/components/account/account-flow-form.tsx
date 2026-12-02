@@ -95,7 +95,6 @@ export function AccountFlowForm({ flow, next, mobile, title, intro }: { flow: Au
         <label>Email ID<input name="email" type="email" autoComplete="email" placeholder="Enter your email ID" maxLength={254} defaultValue={state.email}
           aria-invalid={Boolean(errors.email)} className={errors.email ? "palace-invalid" : undefined} onChange={clear("email")} />
           {errors.email && <small className="palace-field-error">{errors.email}</small>}</label>
-        <label>Mobile number<input value={state.mobile ? "+91 " + state.mobile.replace(/\D/g, "").slice(-10) : ""} readOnly aria-readonly="true" /></label>
         <button name="intent" value="profile" disabled={pending}>{pending ? "Saving…" : "Complete profile"}</button>
       </>}
       {optional && <button className="palace-secondary" name="intent" value="skip" formNoValidate disabled={pending}>Skip for now</button>}

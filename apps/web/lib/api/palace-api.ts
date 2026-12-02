@@ -36,6 +36,9 @@ export async function fetchPageData<T>(path: string, staff = false): Promise<T> 
     return await fetchPalaceApi<T>(path, undefined, staff);
   } catch (error) {
     if (error instanceof PalaceApiError && error.status === 401 && staff) redirect("/staff/sign-in");
+    if (error instanceof PalaceApiError && error.status === 403 && staff) {
+      redirect(error.message.startsWith("Set a new password") ? "/staff/password" : "/staff?denied=1");
+    }
     if (error instanceof PalaceApiError && error.status === 404) notFound();
     throw error;
   }

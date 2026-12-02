@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountFlowForm } from "@/components/account/account-flow-form";
 import { PasswordSignInForm } from "@/components/account/password-sign-in-form";
-import { safeNext } from "@/lib/account/customer-api";
+import { afterSignIn, safeNext } from "@/lib/account/customer-api";
 import { customerProfile } from "@/lib/account/customer-session-actions";
 
 type Mode = "signin" | "signin-otp" | "signup" | "reset" | "change";
@@ -21,7 +21,7 @@ export async function CustomerAuthCard({ mode, next: requested }: { mode: Mode; 
   const profile = mode === "reset" ? null : await customerProfile();
   if (mode === "change" && !profile) redirect("/account/sign-in?next=/account/password");
   if (mode !== "change" && profile?.hasPassword && profile.profileComplete) redirect(next);
-  const keep = next === "/account" ? "" : "next=" + encodeURIComponent(next);
+  const keep = next === afterSignIn ? "" : "next=" + encodeURIComponent(next);
   const href = (path: string, extra = "") => path + ([extra, keep].filter(Boolean).length ? "?" + [extra, keep].filter(Boolean).join("&") : "");
   const [title, intro] = copy[mode];
   const footer: [string, string, string] | null =

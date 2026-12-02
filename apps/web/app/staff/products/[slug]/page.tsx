@@ -4,10 +4,12 @@ import { ProductDetails } from "@/components/product/product-details";
 import type { Category, StaffProduct } from "@/lib/catalog/types";
 import { StaffNav } from "@/components/staff/staff-nav";
 import { ProductEditor } from "@/components/staff/product-editor";
+import { requireStaffPage } from "@/lib/staff/staff-access";
 
 export default async function StaffProductEditorPage({ params, searchParams }: {
   params: Promise<{ slug: string }>; searchParams: Promise<{ saved?: string; preview?: string }>;
 }) {
+  await requireStaffPage("catalog.manage");
   const [{ slug }, view] = await Promise.all([params, searchParams]);
   const product = slug === "new" ? undefined : await fetchPageData<StaffProduct>("/catalog/staff/products/" + encodeURIComponent(slug), true);
   if (!product) await fetchPageData<StaffProduct[]>("/catalog/staff/products", true);

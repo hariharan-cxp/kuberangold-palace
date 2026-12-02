@@ -4,7 +4,7 @@ Name a file and its main export after what it does in Palace. Do not name it aft
 
 ## General rules
 
-- Use business terms consistently. In Palace, **stock** means SKU inventory, **product** is a catalog item with one or more **variants** (SKUs), and a **collection** is an editorial grouping of products. Do not reuse these words for anything else.
+- Use business terms consistently. In Palace, **stock** means SKU inventory and changes only through `StockService.move`, which records a stock movement; a **vendor** is a supplier and a **stock receipt** (KP-GRN) is goods received from one; **product** is a catalog item with one or more **variants** (SKUs), and a **collection** is an editorial grouping of products. Do not reuse these words for anything else.
 - Keep one main component, class or record per file, and name the file after it.
 - Do not name files, folders, classes or CSS classes after other jewellers or reference sites. Do not add other companies' images, icons, copy or styles to the repository.
 - Comments explain why a rule exists. Do not use them to record history or changes.
@@ -14,7 +14,7 @@ Name a file and its main export after what it does in Palace. Do not name it aft
 | Folder | Contents | Example |
 | --- | --- | --- |
 | `app/` | Routes only. Next.js fixes the file names `page.tsx`, `layout.tsx`, `manifest.ts`. Name the default export `…Page` or `…Layout` | `app/shop/page.tsx` → `ShopPage` |
-| `components/<feature>/` | React components grouped by feature: `layout`, `home`, `product`, `account`, `bag`, `shipping`, `staff`, `ui` | `components/product/product-card.tsx` → `ProductCard` |
+| `components/<feature>/` | React components grouped by feature: `layout`, `home`, `product`, `account`, `bag`, `checkout`, `order` (invoice and credit note documents), `shipping`, `staff`, `ui` | `components/product/product-card.tsx` → `ProductCard` |
 | `lib/<feature>/` | Server actions, API access, types and helpers | `lib/staff/staff-actions.ts`, `lib/api/palace-api.ts` |
 | `content/` | Static merchandising and navigation data edited by people, not code | `content/home-merchandising.ts` |
 | `styles/` | Global stylesheets: `base.css`, `workspace.css` (staff and shared forms), `storefront.css` (`sf-` prefix) | |
@@ -32,12 +32,18 @@ Packages are split by feature under `com.kuberangold.palace`:
 | Package | Contents |
 | --- | --- |
 | `catalog` | `PublicCatalogController`, `StaffCatalogController`, `CatalogService`, `CatalogRepository`, `CatalogValidator`, and one record per data type |
-| `staff` | `StaffSessionController`, `StaffSessionService`, `StaffAccountBootstrap` |
+| `staff` | Sign-in and permission checks (`StaffSessionController`, `StaffSessionService`, `StaffPermission`, `StaffMember`), roles and team (`StaffAccessController`, `StaffRoleService`, `StaffTeamService`), and `StaffAccountBootstrap` |
 | `customer` | Sign-in (`CustomerSessionController`, `CustomerOtpService`, `CustomerSessionService`), KuberanGold linking (`CustomerLinkService`, `KuberanGoldLookupClient` and its fixture, HTTP and disabled clients), My Palace (`CustomerAccountController`), addresses, wishlist and the staff `StaffCustomerController` |
 | `common` | Helpers shared across features, such as `TokenHashing` |
 | `bag` | `BagController`, `BagService` (guest and customer bags, merge) |
 | `shipping` | `DeliveryService` (the one PIN serviceability rule), `PublicDeliveryController`, `StaffShippingController`, `SyntheticDeliveryPinSeed` |
 | `checkout` | `CheckoutQuoteController`, `CheckoutQuoteService` (versioned server quotes) |
+| `order` | `CustomerOrderController`, `OrderService` (place from a quote, reserve stock, expire, release for packing), `OrderExpiryJob`, `CustomerOrder`, `OrderSummary`; Staff → Orders (`StaffOrderController`, `StaffOrderService`, `StaffOrderRow`); `FulfilmentService` (pack, dispatch, delivery updates), `CancellationService`, `ReturnService` and `StaffReturnController` |
+| `payment` | `CustomerPaymentController`, `PaymentService` (attempts, idempotency, callbacks), `TestGatewayController` and `TestGatewaySettings` (local gateway, signed callbacks), `TestCard`, `NetBankingBank`, `Payment`; Manual payment review (`StaffPaymentController`, `ManualPaymentReviewService`, `ManualPaymentReview`); KuberanGold Wallet (`WalletPaymentService`, `KuberanGoldWalletClient`); refunds (`RefundService`, `Refund`, `StaffRefundController`, `TestGatewayRefunds`) |
+| `invoice` | `InvoiceService`: tax invoices issued at dispatch and credit notes, each a frozen snapshot |
+| `settings` | `StaffSettingsController`, `PalaceSettingsService` (Admin-edited store settings with history, including seller details for invoices), `ManualPaymentDetails` |
+| `vendor` | `StaffVendorController`, `VendorService`, `Vendor` (suppliers; deactivated, never deleted) |
+| `stock` | `StaffStockController`, `StockService` (the stock ledger: receipts, adjustments and, later, order reservations), `StockLevel`, `StockMovement`, `StockReceipt` |
 
 - Use standard suffixes. `…Controller` handles HTTP only. `…Service` holds business rules and transactions. `…Repository` holds SQL. `…Validator` holds input rules.
 - Request and response bodies that belong to one controller are nested records named `…Request` or `…Response`.

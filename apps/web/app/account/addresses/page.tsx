@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { addressTypeLabels } from "@/lib/account/types";
 import { redirect } from "next/navigation";
 import { AccountEmpty } from "@/components/account/account-empty";
 import { AccountNav } from "@/components/account/account-nav";
@@ -45,7 +46,7 @@ export default async function SavedAddressesPage({ searchParams }: {
             {addresses.map((address, index) => {
               const check = delivery[index];
               return <li key={address.id} className="sf-address-card">
-                <p className="sf-address-name"><strong>{address.fullName}</strong>{address.isDefault && <span className="sf-badge">Default</span>}</p>
+                <p className="sf-address-name"><strong>{address.fullName}</strong><span className="sf-badge sf-badge--type">{addressTypeLabels[address.addressType ?? "home"]}</span>{address.isDefault && <span className="sf-badge">Default</span>}</p>
                 <address>
                   {address.line1}<br />{address.line2}{address.landmark ? <>, near {address.landmark}</> : null}<br />
                   {address.city}, {address.state} {address.pin}<br />Mobile {address.mobile}

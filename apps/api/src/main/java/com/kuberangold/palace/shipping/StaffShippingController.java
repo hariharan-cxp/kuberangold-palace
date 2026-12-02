@@ -1,5 +1,6 @@
 package com.kuberangold.palace.shipping;
 
+import com.kuberangold.palace.staff.StaffPermission;
 import com.kuberangold.palace.staff.StaffSessionService;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,20 +30,20 @@ class StaffShippingController {
     @GetMapping
     List<DeliveryPin> list(@RequestHeader(value = "Authorization", required = false) String authorization,
             @RequestParam(defaultValue = "") String query, @RequestParam(defaultValue = "") String status) {
-        staff.requireStaff(authorization);
+        staff.requirePermission(authorization, StaffPermission.SHIPPING_MANAGE);
         return delivery.list(query, status);
     }
 
     @PostMapping
     DeliveryPin create(@RequestHeader(value = "Authorization", required = false) String authorization, @RequestBody PinRequest request) {
-        String actor = staff.requireStaff(authorization);
+        String actor = staff.requirePermission(authorization, StaffPermission.SHIPPING_MANAGE);
         return delivery.save(request.pin(), request.fee(), request.active(), request.reason(), 0, actor);
     }
 
     @PutMapping("/{pin}")
     DeliveryPin update(@RequestHeader(value = "Authorization", required = false) String authorization,
             @PathVariable String pin, @RequestBody PinRequest request) {
-        String actor = staff.requireStaff(authorization);
+        String actor = staff.requirePermission(authorization, StaffPermission.SHIPPING_MANAGE);
         if (request.version() < 1) throw new org.springframework.web.server.ResponseStatusException(
             org.springframework.http.HttpStatus.BAD_REQUEST, "Reload the PIN code before saving.");
         return delivery.save(pin, request.fee(), request.active(), request.reason(), request.version(), actor);
@@ -50,7 +51,7 @@ class StaffShippingController {
 
     @GetMapping("/{pin}/events")
     List<DeliveryPinEvent> events(@RequestHeader(value = "Authorization", required = false) String authorization, @PathVariable String pin) {
-        staff.requireStaff(authorization);
+        staff.requirePermission(authorization, StaffPermission.SHIPPING_MANAGE);
         return delivery.events(pin);
     }
 }
