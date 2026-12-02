@@ -1,24 +1,27 @@
 import Link from "next/link";
-import { api, ApiError, pageData } from "../../catalog/api";
-import { ProductGrid } from "../../catalog/product-grid";
-import type { Collection, PublicProduct } from "../../catalog/types";
+import { fetchPalaceApi, PalaceApiError, fetchPageData } from "@/lib/api/palace-api";
+import { ProductGrid } from "@/components/product/product-grid";
+import { PageBanner } from "@/components/layout/page-banner";
+import { storefrontImage } from "@/content/home-merchandising";
+import { shopBanner } from "@/content/shop-banners";
+import type { Collection, PublicProduct } from "@/lib/catalog/types";
 
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const collection = await pageData<Collection>("/catalog/collections/" + encodeURIComponent(slug));
+  const collection = await fetchPageData<Collection>("/catalog/collections/" + encodeURIComponent(slug));
   const products = (await Promise.all(collection.products.map(async (product) => {
     try {
-      return await api<PublicProduct>("/catalog/products/" + encodeURIComponent(product));
+      return await fetchPalaceApi<PublicProduct>("/catalog/products/" + encodeURIComponent(product));
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) return null;
+      if (error instanceof PalaceApiError && error.status === 404) return null;
       throw error;
     }
   }))).filter((product) => product !== null);
 
   return <main className="sf-main sf-listing">
-    {collection.image && <div className="sf-collection-banner">
-      <img src={collection.image} alt={collection.imageAlt} />
-    </div>}
+    {collection.image
+      ? <PageBanner image={collection.image} alt={collection.imageAlt} />
+      : <PageBanner image={storefrontImage(shopBanner("").image)} alt={shopBanner("").alt} position={shopBanner("").position} />}
     <div className="sf-listing-head">
       <div className="sf-width">
         <nav className="sf-breadcrumb" aria-label="Breadcrumb">

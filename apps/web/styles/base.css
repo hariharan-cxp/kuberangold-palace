@@ -1,0 +1,24 @@
+@font-face { font-family: "Nunito Sans"; src: url("/fonts/nunito-sans.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
+:root { --palace-body-font: "Nunito Sans", system-ui, sans-serif; --palace-heading-font: "Cormorant Garamond", Georgia, serif; }
+
+/* Base tokens shared by the storefront and the staff workspace. */
+:root {
+  color-scheme: light;
+  --ivory: #faf7f2;
+  --paper: #ffffff;
+  --ink: #1f1b18;
+  --muted: #6b635c;
+  --wine: #2a2420;
+  --gold: #a5813f;
+  --line: #e7e1d8;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; margin: 0; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--palace-body-font); }
+img { max-width: 100%; }
+a { color: inherit; text-underline-offset: 4px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.page-width { width: min(calc(100% - 40px), 1200px); margin-inline: auto; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

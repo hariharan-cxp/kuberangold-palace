@@ -1,7 +1,7 @@
-import { CustomerAuthScreen } from "../auth-screen";
+import { CustomerAuthCard } from "@/components/account/customer-auth-card";
 
 export const metadata = { title: "Sign in to My Palace" };
 
-export default function SignIn() {
-  return <CustomerAuthScreen />;
+export default function CustomerSignInPage() {
+  return <CustomerAuthCard />;
 }

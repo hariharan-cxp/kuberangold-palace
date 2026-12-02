@@ -1,9 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { api, ApiError } from "../catalog/api";
-import { ProductGrid } from "../catalog/product-grid";
-import { Icon } from "../storefront/icons";
-import type { Category, Collection, PublicProduct } from "../catalog/types";
+import { fetchPalaceApi, PalaceApiError } from "@/lib/api/palace-api";
+import { ProductGrid } from "@/components/product/product-grid";
+import { Icon } from "@/components/ui/icon";
+import { PageBanner } from "@/components/layout/page-banner";
+import { storefrontImage } from "@/content/home-merchandising";
+import { shopBanner } from "@/content/shop-banners";
+import type { Category, Collection, PublicProduct } from "@/lib/catalog/types";
 
 export const metadata = { title: "Shop jewellery" };
 
@@ -13,7 +16,7 @@ const prices = [
   { value: "30000-up", name: "₹30,000 and above", min: 30000, max: Infinity },
 ];
 
-export default async function Shop({ searchParams }: { searchParams: Promise<Record<string, string | string[]>> }) {
+export default async function ShopPage({ searchParams }: { searchParams: Promise<Record<string, string | string[]>> }) {
   const search = await searchParams;
   const value = (key: string) => typeof search[key] === "string" ? search[key] as string : "";
   const category = value("category");
@@ -28,9 +31,9 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
 
   try {
     const [products, categories, collections] = await Promise.all([
-      api<PublicProduct[]>("/catalog/products?" + query),
-      api<Category[]>("/catalog/categories"),
-      api<Collection[]>("/catalog/collections"),
+      fetchPalaceApi<PublicProduct[]>("/catalog/products?" + query),
+      fetchPalaceApi<Category[]>("/catalog/categories"),
+      fetchPalaceApi<Collection[]>("/catalog/collections"),
     ]);
     const purities = [...new Set(products.flatMap((product) => product.variants.map((variant) => variant.details.purity)))].sort();
     const purity = isRings && purities.includes(value("purity")) ? value("purity") : "";
@@ -65,7 +68,9 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
     const filterGroup = (legend: string, children: ReactNode, open = true) =>
       <details className="sf-filter" open={open}><summary>{legend}<Icon name="chevronDown" size={16} /></summary><fieldset><legend className="visually-hidden">{legend}</legend>{children}</fieldset></details>;
 
+    const banner = shopBanner(category);
     return <main className="sf-main sf-listing">
+      <PageBanner image={storefrontImage(banner.image)} alt={banner.alt} position={banner.position} />
       <div className="sf-listing-head">
         <div className="sf-width">
           <nav className="sf-breadcrumb" aria-label="Breadcrumb">
@@ -77,8 +82,9 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
         </div>
       </div>
       <section className="sf-width sf-listing-body" id="catalog-results" aria-labelledby="catalog-heading">
-        <aside className="sf-filters" aria-labelledby="filter-heading">
-          <div className="sf-filters-title"><h2 id="filter-heading">Filter by</h2><Link href={isRings ? "/shop?category=rings#catalog-results" : "/shop#catalog-results"}>Clear all</Link></div>
+        <aside className="sf-filters" id="sf-filters" popover="auto" aria-labelledby="filter-heading">
+          <div className="sf-filters-title"><h2 id="filter-heading">Filter by</h2><Link href={isRings ? "/shop?category=rings#catalog-results" : "/shop#catalog-results"}>Clear all</Link>
+            <button type="button" className="sf-icon-button sf-filters-close" popoverTarget="sf-filters" popoverTargetAction="hide" aria-label="Close filters"><Icon name="close" /></button></div>
           <form action="/shop#catalog-results" id="palace-shop-filters">
             {value("q") && <input type="hidden" name="q" value={value("q")} />}
             {isRings ? <input type="hidden" name="category" value="rings" /> : filterGroup("Category",
@@ -114,6 +120,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
         </aside>
         <div className="sf-results">
           <div className="sf-toolbar">
+            <button type="button" className="sf-filter-open" popoverTarget="sf-filters"><Icon name="filter" size={18} />Filter</button>
             <p>{value("q") ? <>Results for <strong>&ldquo;{value("q")}&rdquo;</strong></> : <>Showing {displayed.length} of {visible.length}</>}</p>
             <label className="sf-sort">Sort by
               <select name="sort" form="palace-shop-filters" defaultValue={sort}>
@@ -131,7 +138,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
       </section>
     </main>;
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 503) throw error;
+    if (!(error instanceof PalaceApiError) || error.status !== 503) throw error;
     return <main className="sf-main sf-width sf-message"><h1>{title}</h1><p>{error.message}</p><Link href="/" className="sf-button">Back to home</Link></main>;
   }
 }

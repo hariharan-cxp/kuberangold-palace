@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Icon } from "../storefront/icons";
-import { customerProfile, customerSignOut } from "./actions";
+import { Icon } from "@/components/ui/icon";
+import { customerProfile, customerSignOut } from "@/lib/account/customer-session-actions";
 
 export const metadata = { title: "My Palace", robots: { index: false, follow: false } };
 
@@ -11,7 +11,7 @@ const upcoming = [
   ["pin", "Saved addresses", "Add delivery addresses when checkout opens."],
 ] as const;
 
-export default async function MyPalace() {
+export default async function MyPalacePage() {
   const profile = await customerProfile();
   if (!profile) redirect("/account/sign-in");
   return <main className="sf-main sf-width sf-account">

@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
-import { SiteHeader } from "./site-header";
-import { SiteFooter } from "./site-footer";
-import { StorefrontChrome } from "./storefront-chrome";
+import type { Metadata, Viewport } from "next";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { StorefrontOnly } from "@/components/layout/storefront-only";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import type { ReactNode } from "react";
-import "./palace.css";
-import "./storefront.css";
+import "@/styles/base.css";
+import "@/styles/workspace.css";
+import "@/styles/storefront.css";
 
 const siteUrl = process.env.PALACE_SITE_URL ?? "http://127.0.0.1:3001";
 
@@ -15,13 +17,15 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 
-export default function Layout({ children }: { children: ReactNode }) {
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <StorefrontChrome><SiteHeader /></StorefrontChrome>
+        <StorefrontOnly><SiteHeader /></StorefrontOnly>
         {children}
-        <StorefrontChrome><SiteFooter /></StorefrontChrome>
+        <StorefrontOnly><SiteFooter /><MobileTabBar /></StorefrontOnly>
       </body>
     </html>
   );

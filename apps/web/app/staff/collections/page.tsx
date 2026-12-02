@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { pageData } from "../../catalog/api";
-import type { Collection, StaffProduct } from "../../catalog/types";
-import { StaffNav } from "../ui";
-import { CollectionEditor } from "./editor";
+import { fetchPageData } from "@/lib/api/palace-api";
+import type { Collection, StaffProduct } from "@/lib/catalog/types";
+import { StaffNav } from "@/components/staff/staff-nav";
+import { CollectionEditor } from "@/components/staff/collection-editor";
 
-export default async function StaffCollections({ searchParams }: { searchParams: Promise<{ edit?: string; saved?: string }> }) {
+export default async function StaffCollectionsPage({ searchParams }: { searchParams: Promise<{ edit?: string; saved?: string }> }) {
   const [view, collections, products] = await Promise.all([
-    searchParams, pageData<Collection[]>("/catalog/staff/collections", true),
-    pageData<StaffProduct[]>("/catalog/staff/products", true),
+    searchParams, fetchPageData<Collection[]>("/catalog/staff/collections", true),
+    fetchPageData<StaffProduct[]>("/catalog/staff/products", true),
   ]);
   const selected = collections.find((collection) => collection.slug === view.edit);
   return <main className="palace-commerce page-width">

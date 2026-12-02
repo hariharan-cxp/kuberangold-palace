@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { pageData } from "../catalog/api";
-import type { StaffProduct } from "../catalog/types";
-import { StaffNav } from "./ui";
+import { fetchPageData } from "@/lib/api/palace-api";
+import type { StaffProduct } from "@/lib/catalog/types";
+import { StaffNav } from "@/components/staff/staff-nav";
 
-export default async function StaffDashboard() {
-  const products = await pageData<StaffProduct[]>("/catalog/staff/products", true);
+export default async function StaffDashboardPage() {
+  const products = await fetchPageData<StaffProduct[]>("/catalog/staff/products", true);
   const queues = [
     { title: "Draft products", href: "status=draft", size: products.filter((p) => p.status === "draft").length },
     { title: "Published products", href: "status=published", size: products.filter((p) => p.status === "published").length },

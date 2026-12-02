@@ -1,19 +1,25 @@
-import { Hero } from "./home/hero";
-import { NewArrivals } from "./home/new-arrivals";
-import { AboutAndFaq, BudgetRail, CategoryCircles, Gifting, HeritageGrid, MetalTiles, StoryBanner } from "./home/sections";
+import { BudgetPicks } from "@/components/home/budget-picks";
+import { CategoryShowcase } from "@/components/home/category-showcase";
+import { FaqSection } from "@/components/home/faq-section";
+import { GiftingOccasions } from "@/components/home/gifting-occasions";
+import { HeirloomGrid } from "@/components/home/heirloom-grid";
+import { HeroCarousel } from "@/components/home/hero-carousel";
+import { MetalCollections } from "@/components/home/metal-collections";
+import { NewArrivals } from "@/components/home/new-arrivals";
+import { StoryBanner } from "@/components/home/story-banner";
 
-export default function Home() {
+export default function HomePage() {
   return (
     <main className="sf-main">
-      <Hero />
-      <CategoryCircles />
+      <HeroCarousel />
+      <CategoryShowcase />
       <NewArrivals />
-      <MetalTiles />
+      <MetalCollections />
       <StoryBanner />
-      <BudgetRail />
-      <HeritageGrid />
-      <Gifting />
-      <AboutAndFaq />
+      <BudgetPicks />
+      <HeirloomGrid />
+      <GiftingOccasions />
+      <FaqSection />
     </main>
   );
 }

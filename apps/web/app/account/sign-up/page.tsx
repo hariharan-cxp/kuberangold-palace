@@ -1,7 +1,7 @@
-import { CustomerAuthScreen } from "../auth-screen";
+import { CustomerAuthCard } from "@/components/account/customer-auth-card";
 
 export const metadata = { title: "Create a Palace account" };
 
-export default function SignUp() {
-  return <CustomerAuthScreen signUp />;
+export default function CustomerSignUpPage() {
+  return <CustomerAuthCard signUp />;
 }

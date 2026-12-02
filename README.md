@@ -54,7 +54,7 @@ On macOS or Linux, start PostgreSQL from the repository root with `docker compos
 
 For a local production build over HTTP, start the web server with `PALACE_INSECURE_LOCAL_STAFF_COOKIE=true npm start`. Use HTTPS and the default secure cookie for a deployed environment.
 
-Open **Staff sign-in**, choose **Products**, and create a draft with a name, category, and sample specifications. Add the photo `/palace/gold-band.jpg` with descriptive alt text and create two distinct SKUs with different fixed prices and stock. Save the draft, use **Preview saved product**, then change the status to Published and add a reason. Use **Collections** to group and order published products. Customer accounts, the bag, shipping and payments are scheduled in later phases.
+Open **Staff sign-in**, choose **Products**, and create a draft with a name, category, and sample specifications. Add the photo `/images/samples/gold-band.jpg` with descriptive alt text and create two distinct SKUs with different fixed prices and stock. Save the draft, use **Preview saved product**, then change the status to Published and add a reason. Use **Collections** to group and order published products. Customer accounts, the bag, shipping and payments are scheduled in later phases.
 
 ### Local customer OTP preview
 

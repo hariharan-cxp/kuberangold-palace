@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { pageData } from "../../catalog/api";
-import { ProductView } from "../../catalog/product-view";
-import type { PublicProduct } from "../../catalog/types";
+import { fetchPageData } from "@/lib/api/palace-api";
+import { ProductDetails } from "@/components/product/product-details";
+import type { PublicProduct } from "@/lib/catalog/types";
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await pageData<PublicProduct>("/catalog/products/" + encodeURIComponent(slug));
+  const product = await fetchPageData<PublicProduct>("/catalog/products/" + encodeURIComponent(slug));
   return <main className="sf-main sf-width sf-product-page">
     <nav className="sf-breadcrumb" aria-label="Breadcrumb">
       <Link href="/">Home</Link><span aria-hidden="true">/</span>
@@ -13,6 +13,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <Link href={"/shop?category=" + encodeURIComponent(product.category)}>{product.category}</Link><span aria-hidden="true">/</span>
       <span aria-current="page">{product.details.name}</span>
     </nav>
-    <ProductView product={product} />
+    <ProductDetails product={product} />
   </main>;
 }

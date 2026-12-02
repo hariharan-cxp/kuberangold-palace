@@ -45,7 +45,7 @@ Palace signup creates a Palace account only. Matching is attempted automatically
 
 ## Phase 0 · Foundation
 
-**Current baseline.** React and Next.js web app, JDK 25 Spring Boot API, independent PostgreSQL initialized with Flyway, Palace brand kit, and a documented homepage. Local endpoints are web port 3001, API port 8081 and PostgreSQL port 5434. [Local setup](../README.md) · [Homepage baseline](homepage-react-refactor-plan.md)
+**Current baseline.** React and Next.js web app, JDK 25 Spring Boot API, independent PostgreSQL initialized with Flyway, Palace brand kit, and a storefront homepage. Local endpoints are web port 3001, API port 8081 and PostgreSQL port 5434. [Local setup](../README.md) · [Naming and code conventions](conventions.md)
 
 1. Maintain one documented startup path for local development. Validate that a fresh Palace database migrates to the current schema and an existing database upgrades without modifying applied migrations.
 2. Define staging and production configuration for secrets, public origin, callback URLs, health checks, logs, backups, API binding and service accounts. Keep the production OTP posture separate from local preview settings.

@@ -1,0 +1,128 @@
+package com.kuberangold.palace.catalog;
+
+import java.math.BigDecimal;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** SQL access to the palace catalog tables. */
+@Repository
+class CatalogRepository {
+    private final JdbcTemplate db;
+    private final ObjectMapper json;
+
+    CatalogRepository(JdbcTemplate db, ObjectMapper json) {
+        this.db = db;
+        this.json = json;
+    }
+
+    static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Catalog record not found.");
+    }
+
+    List<Category> findCategories() {
+        return db.query("select slug, name from palace.category order by name",
+            (row, index) -> new Category(row.getString(1), row.getString(2)));
+    }
+
+    List<String> findPublishedProductSlugs(String query, String category, String metal) {
+        return db.queryForList("""
+            select slug from palace.product where status = 'published'
+            and (? = '' or category = ?) and (? = '' or details->>'metal' = ?)
+            and (strpos(lower(details->>'name'), lower(?)) > 0 or ? = '')
+            order by details->>'name', slug
+            """, String.class, category, category, metal, metal, query, query);
+    }
+
+    List<String> findAllProductSlugs() {
+        return db.queryForList("select slug from palace.product order by details->>'name', slug", String.class);
+    }
+
+    /** Loads a product with its variants in display order, or throws 404. */
+    Product findProduct(String slug) {
+        JsonNode snapshot = db.query("""
+            select jsonb_build_object('slug', p.slug, 'category', p.category, 'status', p.status,
+                'revision', p.revision, 'details', p.details, 'variants', coalesce((
+                    select jsonb_agg(jsonb_build_object('sku', v.sku, 'stock', v.stock,
+                      'price', v.price::text, 'details', v.details) order by v.position)
+                    from palace.variant v where v.product_slug = p.slug), '[]'::jsonb))::text
+            from palace.product p where p.slug = ?
+            """, (row, index) -> json.readTree(row.getString(1)), slug).stream().findFirst().orElseThrow(CatalogRepository::notFound);
+        return json.treeToValue(snapshot, Product.class);
+    }
+
+    void insertProduct(Product product) {
+        db.update("insert into palace.product values (?, ?, ?, 1, ?::jsonb)",
+            product.slug(), product.category(), product.status(), toJson(product.details()));
+    }
+
+    /** Locks the product row and returns its current revision, or null when it does not exist. */
+    Integer lockProductRevision(String slug) {
+        var revisions = db.queryForList("select revision from palace.product where slug = ? for update", Integer.class, slug);
+        return revisions.isEmpty() ? null : revisions.getFirst();
+    }
+
+    void updateProduct(Product product) {
+        db.update("update palace.product set category = ?, status = ?, revision = revision + 1, details = ?::jsonb where slug = ?",
+            product.category(), product.status(), toJson(product.details()), product.slug());
+    }
+
+    /** Inserts or updates a SKU. Returns false when the SKU already belongs to another product. */
+    boolean upsertVariant(String productSlug, int position, Variant variant) {
+        return db.update("""
+            insert into palace.variant values (?, ?, ?, ?, ?, ?::jsonb)
+            on conflict (sku) do update set position = excluded.position, stock = excluded.stock,
+                price = excluded.price, details = excluded.details
+            where palace.variant.product_slug = excluded.product_slug
+            """, variant.sku(), productSlug, position, variant.stock(), new BigDecimal(variant.price()), toJson(variant.details())) > 0;
+    }
+
+    List<String> findCollectionSlugs() {
+        return db.queryForList("select slug from palace.collection order by name, slug", String.class);
+    }
+
+    /** Loads a collection; with publishedOnly, unpublished products are left out of its list. Throws 404 when missing. */
+    ProductCollection findCollection(String slug, boolean publishedOnly) {
+        List<String> products = db.queryForList("""
+            select p.slug from palace.collection_product cp join palace.product p on p.slug = cp.product_slug
+            where cp.collection_slug = ? and (not ? or p.status = 'published')
+            order by cp.position
+            """, String.class, slug, publishedOnly);
+        return db.query("""
+            select name, image, image_alt from palace.collection where slug = ?
+            """, (row, index) -> new ProductCollection(slug, row.getString(1), row.getString(2), row.getString(3), products), slug)
+            .stream().findFirst().orElseThrow(CatalogRepository::notFound);
+    }
+
+    /** Creates the collection if new, then locks its row for the rest of the transaction. */
+    void insertAndLockCollection(ProductCollection collection) {
+        db.update("insert into palace.collection values (?, ?, ?, ?) on conflict do nothing",
+            collection.slug(), collection.name(), collection.image(), collection.imageAlt());
+        db.queryForList("select slug from palace.collection where slug = ? for update", String.class, collection.slug());
+    }
+
+    void replaceCollection(ProductCollection collection) {
+        db.update("update palace.collection set name = ?, image = ?, image_alt = ? where slug = ?",
+            collection.name(), collection.image(), collection.imageAlt(), collection.slug());
+        db.update("delete from palace.collection_product where collection_slug = ?", collection.slug());
+        int position = 0;
+        for (String product : collection.products()) {
+            db.update("insert into palace.collection_product values (?, ?, ?)", collection.slug(), product, position++);
+        }
+    }
+
+    void recordActivity(String slug, String actor, String reason, Object previous, Object resulting) {
+        db.update("""
+            insert into palace.catalog_activity (record_slug, actor, reason, previous, resulting)
+            values (?, ?, ?, ?::jsonb, ?::jsonb)
+            """, slug, actor, reason, toJson(previous), toJson(resulting));
+    }
+
+    private String toJson(Object value) {
+        return value == null ? null : json.writeValueAsString(value);
+    }
+}

@@ -20,12 +20,12 @@ After Palace verifies a mobile number by OTP, automatically link an eligible mat
 
 The storefront follows Jos Alukkas for page hierarchy and shopping interactions only. It uses Palace's logo, copy and its own neutral palette: white, warm greys and one gold accent, with Cormorant Garamond headings and Nunito Sans body text, both OFL. Do not copy another jeweller's photos, product names, icons, copy or brand identity. In December 2026 the owner had the scraped reference assets removed.
 
-- Storefront styles are in `apps/web/app/storefront.css` with the `sf-` prefix. `palace.css` holds base tokens and the staff workspace rules.
+- Follow [the naming and code conventions](docs/conventions.md). Routes are in `apps/web/app`, components in `components/<feature>`, data access and actions in `lib/`, editable merchandising in `content/`, and styles in `styles/` (`storefront.css` uses the `sf-` prefix). The API is split into `catalog`, `staff`, `customer` and `common` packages.
 - The header has a top service bar, a logo with full-width search, and Stores, Wishlist, Bag and Account actions. Below that is a category bar whose mega menu opens directly under the navigation, with a slide-in drawer on mobile. Keep the footer light.
-- Homepage photos are openly licensed Wikimedia Commons images in `public/stock/`, assigned in `app/storefront/stock.ts` so that no photo repeats. Credits are in `public/stock/credits.json` and shown on `/credits`. Add a credit for every new photo. Replace these with Palace product photography before launch.
-- Homepage products and prices in `stock.ts` are synthetic, for local review. Listing and product pages use the Palace catalog API.
+- Homepage hero and shop banner photos are from Unsplash (owner-supplied); other homepage photos are openly licensed Wikimedia Commons images. All are in `public/images/storefront/`, assigned in `content/home-merchandising.ts` so that no photo repeats. Credits are in `public/images/storefront/credits.json` and shown on `/credits`. Add a credit for every new photo. Replace these with Palace product photography before launch.
+- Homepage products and prices in `home-merchandising.ts` are synthetic, for local review. Listing and product pages use the Palace catalog API.
 - Sign-in and signup use one compact centered card with Sign in and Create account tabs on a light background, using the existing mobile OTP flow. Keep product images and split layouts out of the auth screens.
-- The owner must confirm the service statements in `serviceHighlights` (`app/site-header.tsx`) before launch.
+- The owner must confirm the service statements in `content/service-highlights.ts` before launch.
 - See the [Phase 1 plan](docs/phase-1-implementation-plan.md) and [account and checkout wireframes](docs/phase-1-account-checkout-wireframes.md).
 
 ## Local setup and verification

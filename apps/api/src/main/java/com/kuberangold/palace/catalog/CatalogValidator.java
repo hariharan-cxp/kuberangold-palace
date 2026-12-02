@@ -1,0 +1,82 @@
+package com.kuberangold.palace.catalog;
+
+import java.math.BigDecimal;
+import java.net.URI;
+import java.util.HashSet;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Validation rules for staff catalog edits. Each failure becomes a 400 with a message staff can act on. */
+final class CatalogValidator {
+    private static final Set<String> STATUSES = Set.of("draft", "published", "archived");
+    private static final Set<String> METALS = Set.of("gold", "silver");
+    /** Images served by the storefront itself, under apps/web/public/images/. */
+    private static final String LOCAL_IMAGE = "/images/[a-zA-Z0-9/_-]+\\.(jpg|jpeg|png|webp|avif)";
+
+    private CatalogValidator() {}
+
+    static void validateProduct(Product product, Set<String> categorySlugs) {
+        require(isSlug(product.slug()) && !"new".equals(product.slug()) && product.status() != null && STATUSES.contains(product.status()), "Enter a valid slug and status.");
+        require(categorySlugs.contains(product.category()), "Choose a category.");
+        ProductDetails details = product.details();
+        require(details != null && isText(details.name(), 120) && details.metal() != null && METALS.contains(details.metal()), "Enter the product name and metal.");
+        require(details.description() == null || details.description().length() <= 3000, "Description must be 3,000 characters or fewer.");
+        require(details.media() != null && details.media().size() <= 8 && details.media().stream().allMatch(CatalogValidator::isValidMedia), "Provide valid image URLs and alt text.");
+        require(product.variants() != null && product.variants().size() <= 30, "Enter up to 30 variants.");
+        if ("published".equals(product.status())) {
+            require(isText(details.description(), 3000) && !details.media().isEmpty() && !product.variants().isEmpty(),
+                "Publishing requires a description, photo, and at least one variant.");
+        }
+        Set<String> skus = new HashSet<>();
+        for (Variant variant : product.variants()) {
+            require(variant != null && variant.sku() != null && variant.sku().matches("[A-Z0-9][A-Z0-9-]{1,49}")
+                && skus.add(variant.sku()), "Enter a unique SKU using uppercase letters, numbers and hyphens.");
+            require(variant.stock() >= 0, "Stock cannot be negative.");
+            BigDecimal price = decimal(variant.price(), 12, 2);
+            require(price.signum() > 0, "Price must be greater than zero.");
+            VariantDetails spec = variant.details();
+            require(spec != null && isText(spec.size(), 60) && isText(spec.purity(), 60), "Enter a size and purity for each variant.");
+            require(decimal(spec.weight(), 7, 3).signum() > 0, "Weight must be greater than zero.");
+            if (spec.metalCharge() != null || spec.makingCharge() != null || spec.stoneCharge() != null || spec.tax() != null) {
+                BigDecimal total = decimal(spec.metalCharge(), 12, 2).add(decimal(spec.makingCharge(), 12, 2))
+                    .add(decimal(spec.stoneCharge(), 12, 2)).add(decimal(spec.tax(), 12, 2));
+                require(total.compareTo(price) == 0, "Price components must add up to the selling price.");
+            }
+        }
+    }
+
+    static void validateCollection(String slug, ProductCollection collection) {
+        require(slug.equals(collection.slug()) && isSlug(slug), "Enter a valid collection slug.");
+        require(isText(collection.name(), 120) && isValidMedia(new Media(collection.image(), collection.imageAlt())), "Enter a name and a valid image with alt text.");
+        require(collection.products() != null && collection.products().size() <= 100, "Select up to 100 products.");
+    }
+
+    static boolean isValidMedia(Media media) {
+        if (media == null || !isText(media.alt(), 180) || !isText(media.url(), 1000)) return false;
+        if (media.url().matches(LOCAL_IMAGE)) return true;
+        try {
+            URI uri = URI.create(media.url());
+            return "https".equals(uri.getScheme()) && uri.getHost() != null && uri.getUserInfo() == null;
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
+    }
+
+    static boolean isText(String value, int max) {
+        return value != null && !value.isBlank() && value.length() <= max;
+    }
+
+    static boolean isSlug(String value) {
+        return value != null && value.length() <= 100 && value.matches("[a-z0-9]+(-[a-z0-9]+)*");
+    }
+
+    static void require(boolean condition, String message) {
+        if (!condition) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+    }
+
+    private static BigDecimal decimal(String input, int digits, int scale) {
+        require(input != null && input.matches("[0-9]{1," + digits + "}(\\.[0-9]{1," + scale + "})?"), "Enter a valid non-negative decimal amount.");
+        return new BigDecimal(input);
+    }
+}

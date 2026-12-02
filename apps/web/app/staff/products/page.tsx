@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { pageData } from "../../catalog/api";
-import type { Category, StaffProduct } from "../../catalog/types";
-import { StaffNav } from "../ui";
+import { fetchPageData } from "@/lib/api/palace-api";
+import type { Category, StaffProduct } from "@/lib/catalog/types";
+import { StaffNav } from "@/components/staff/staff-nav";
 
-export default async function StaffProducts({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+export default async function StaffProductsPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const [search, products, categories] = await Promise.all([
-    searchParams, pageData<StaffProduct[]>("/catalog/staff/products", true), pageData<Category[]>("/catalog/categories"),
+    searchParams, fetchPageData<StaffProduct[]>("/catalog/staff/products", true), fetchPageData<Category[]>("/catalog/categories"),
   ]);
   const query = typeof search.q === "string" ? search.q.trim().toLowerCase() : "";
   const filtered = products.filter((p) =>
