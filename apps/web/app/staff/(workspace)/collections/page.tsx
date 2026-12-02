@@ -46,6 +46,8 @@ export default async function StaffCollectionsPage({ searchParams }: { searchPar
           { key: "products", header: "Products", align: "end", sort: (c) => c.products.length, cell: (c) => c.products.length },
           { key: "published", header: "Published", align: "end", hide: "md", sort: (c) => c.products.filter((s) => published.has(s)).length,
             cell: (c) => c.products.filter((s) => published.has(s)).length },
+          { key: "homepage", header: "Homepage", hide: "md", sort: (c) => c.homepagePosition ?? 100,
+            cell: (c) => c.homepagePosition != null ? "Row " + c.homepagePosition : <span className="ws-muted">—</span> },
           { key: "status", header: "Status", sort: (c) => (c.active ? 0 : 1), cell: (c) => <StatusBadge status={activeStatus(c.active)} /> },
         ]}
         actions={(c) => <RowActions>

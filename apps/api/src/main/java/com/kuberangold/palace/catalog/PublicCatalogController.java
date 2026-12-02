@@ -12,9 +12,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/catalog")
 class PublicCatalogController {
     private final CatalogService catalog;
+    private final StorefrontSummaryService storefront;
 
-    PublicCatalogController(CatalogService catalog) {
+    PublicCatalogController(CatalogService catalog, StorefrontSummaryService storefront) {
         this.catalog = catalog;
+        this.storefront = storefront;
+    }
+
+    /** Header menus and homepage in one call: categories, metals and collections that have published products. */
+    @GetMapping("/storefront")
+    StorefrontSummary storefront() {
+        return storefront.summary();
     }
 
     @GetMapping("/categories")

@@ -96,21 +96,22 @@ class CatalogRepository {
             order by cp.position
             """, String.class, slug, publishedOnly);
         return db.query("""
-            select name, image, image_alt, active from palace.collection where slug = ?
-            """, (row, index) -> new ProductCollection(slug, row.getString(1), row.getString(2), row.getString(3), products, row.getBoolean(4)), slug)
+            select name, image, image_alt, active, homepage_position from palace.collection where slug = ?
+            """, (row, index) -> new ProductCollection(slug, row.getString(1), row.getString(2), row.getString(3), products, row.getBoolean(4),
+                row.getObject(5, Integer.class)), slug)
             .stream().findFirst().orElseThrow(CatalogRepository::notFound);
     }
 
     /** Creates the collection if new, then locks its row for the rest of the transaction. */
     void insertAndLockCollection(ProductCollection collection) {
-        db.update("insert into palace.collection (slug, name, image, image_alt, active) values (?, ?, ?, ?, ?) on conflict do nothing",
-            collection.slug(), collection.name(), collection.image(), collection.imageAlt(), collection.active());
+        db.update("insert into palace.collection (slug, name, image, image_alt, active, homepage_position) values (?, ?, ?, ?, ?, ?) on conflict do nothing",
+            collection.slug(), collection.name(), collection.image(), collection.imageAlt(), collection.active(), collection.homepagePosition());
         db.queryForList("select slug from palace.collection where slug = ? for update", String.class, collection.slug());
     }
 
     void replaceCollection(ProductCollection collection) {
-        db.update("update palace.collection set name = ?, image = ?, image_alt = ?, active = ? where slug = ?",
-            collection.name(), collection.image(), collection.imageAlt(), collection.active(), collection.slug());
+        db.update("update palace.collection set name = ?, image = ?, image_alt = ?, active = ?, homepage_position = ? where slug = ?",
+            collection.name(), collection.image(), collection.imageAlt(), collection.active(), collection.homepagePosition(), collection.slug());
         db.update("delete from palace.collection_product where collection_slug = ?", collection.slug());
         int position = 0;
         for (String product : collection.products()) {

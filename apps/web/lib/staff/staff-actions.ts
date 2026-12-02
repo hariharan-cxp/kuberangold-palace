@@ -74,6 +74,8 @@ export async function saveCollection(_: StaffFormState, data: FormData): Promise
   const collection: Collection = {
     slug: value(data, "slug"), name: value(data, "name"), image: value(data, "image"), active: value(data, "active") !== "false",
     imageAlt: value(data, "imageAlt"), products: value(data, "products").split(/[,\n]/).map((item) => item.trim()).filter(Boolean),
+    // Shown on the homepage only when ticked; the API checks the position is 1 to 99.
+    homepagePosition: data.get("onHomepage") ? Number(value(data, "homepagePosition")) : null,
   };
   const isNew = value(data, "isNew") === "true";
   try {

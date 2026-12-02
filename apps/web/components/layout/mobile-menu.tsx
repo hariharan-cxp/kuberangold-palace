@@ -1,10 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import { storefrontImage } from "@/content/home-merchandising";
-import { navigation } from "@/content/navigation";
+import type { MenuItem } from "@/lib/catalog/navigation";
 
-export function MobileMenu() {
+export function MobileMenu({ items }: { items: MenuItem[] }) {
   return (
     <aside id="sf-drawer" popover="auto" className="sf-drawer" aria-label="Menu">
       <div className="sf-drawer-head">
@@ -14,14 +12,14 @@ export function MobileMenu() {
         </button>
       </div>
       <nav aria-label="Mobile categories">
-        {navigation.map((item) => item.mega
+        {items.map((item) => item.mega
           ? <details key={item.label} className="sf-drawer-group">
               <summary>{item.label}<Icon name="chevronDown" size={16} /></summary>
               <ul>
                 <li><Link href={item.href}>View all</Link></li>
                 {item.mega.categories.map((category) => <li key={category.label}>
                   <Link href={category.href}>
-                    <Image src={storefrontImage(category.image)} alt="" width={36} height={36} />{category.label}
+                    <img src={category.image} alt="" width={36} height={36} loading="lazy" />{category.label}
                   </Link>
                 </li>)}
               </ul>

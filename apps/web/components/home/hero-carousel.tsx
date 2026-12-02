@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
-import { heroSlides, storefrontImage } from "@/content/home-merchandising";
+import { storefrontImage, type HeroSlide } from "@/content/home-merchandising";
 
-export function HeroCarousel() {
+/** slides: the hero photos with each button already pointed at a category that has designs (see resolveLink). */
+export function HeroCarousel({ slides: heroSlides }: { slides: (HeroSlide & { href: string })[] }) {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const count = heroSlides.length;

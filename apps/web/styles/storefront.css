@@ -108,11 +108,10 @@
 .sf-mega-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.4fr); gap: clamp(24px, 3vw, 48px); padding-block: 32px 36px; }
 .sf-mega-title { display: inline-block; margin: 0 0 18px; padding-bottom: 6px; border-bottom: 2px solid var(--sf-gold); color: var(--sf-ink); font: 700 13px/1.3 var(--sf-body); letter-spacing: .08em; text-transform: uppercase; }
 .sf-mega-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
-.sf-mega-categories a, .sf-mega-occasions a { display: flex; align-items: center; gap: 14px; padding: 6px; border-radius: 8px; color: var(--sf-ink); font-size: 14px; text-decoration: none; }
-.sf-mega-categories a:hover, .sf-mega-occasions a:hover { background: var(--sf-soft); color: var(--sf-gold-text); }
+.sf-mega-categories a { display: flex; align-items: center; gap: 14px; padding: 6px; border-radius: 8px; color: var(--sf-ink); font-size: 14px; text-decoration: none; }
+.sf-mega-categories a:hover { background: var(--sf-soft); color: var(--sf-gold-text); }
 .sf-mega-categories img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: var(--sf-soft); }
-.sf-mega-occasions { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.sf-mega-occasions a > span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; background: var(--sf-tint); color: var(--sf-gold-text); }
+.sf-mega-empty { margin: 0; color: var(--sf-muted); font-size: 14px; }
 .sf-mega-links { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .sf-mega-links a { color: var(--sf-text); text-decoration: none; }
 .sf-mega-links a:hover { color: var(--sf-gold-text); text-decoration: underline; }
@@ -306,12 +305,25 @@
 .sf-filter-collections { display: grid; gap: 8px; margin-top: 28px; font-size: 14px; }
 .sf-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--sf-line); }
 .sf-toolbar p { margin: 0; color: var(--sf-muted); font-size: 14px; }
+/* Filters apply as soon as an option is picked: the results fade slightly while the new list loads. */
+.sf-results { transition: opacity .2s ease; }
+body:has(#palace-shop-filters[data-pending]) .sf-results { opacity: .5; pointer-events: none; }
 .sf-sort { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
 .sf-sort select { min-height: 36px; padding: 4px 30px 4px 12px; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); background: #fff; color: var(--sf-ink); font: inherit; font-weight: 500; }
 .sf-empty { padding: 64px 20px; border: 1px dashed var(--sf-line); border-radius: var(--sf-radius); text-align: center; }
 .sf-empty p { margin: 0 0 6px; font-weight: 700; }
 .sf-empty .sf-muted { font-weight: 400; }
 .sf-message { padding-block: 64px; }
+/* "Unavailable for a moment": shown when a page needs the Palace API and it can't be reached. */
+.sf-unavailable { display: grid; justify-items: center; gap: 12px; max-width: 560px; text-align: center; }
+.sf-unavailable h1 { margin: 0; font-size: clamp(28px, 4vw, 36px); }
+.sf-unavailable p { margin: 0; color: var(--sf-muted); }
+.sf-unavailable-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--sf-soft); color: var(--sf-gold-text); }
+.sf-unavailable-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+/* Collections page: every collection as a photo tile. */
+.sf-collections { padding-block: 24px 64px; }
+.sf-collections h1 { margin: 8px 0 24px; font: 500 clamp(30px, 4vw, 40px)/1.1 var(--sf-heading); }
+.sf-tiles.sf-tiles--grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); overflow: visible; scroll-snap-type: none; }
 .sf-message h1 { font: 500 40px/1.1 var(--sf-heading); }
 .sf-page-banner { position: relative; height: clamp(180px, 21vw, 420px); overflow: hidden; background: #2a221c; }
 .sf-page-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -399,6 +411,9 @@
 
 /* Mobile-only pieces, hidden on laptop and wider */
 .sf-search-toggle, .sf-tabbar, .sf-filter-open, .sf-filters-close { display: none; }
+/* Shown only while the catalog API is unreachable and the storefront is browsing from its saved copy. */
+.sf-offline-note { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 8px 16px; background: #fbf3e2; color: #6b4e16; font-size: 13px; font-weight: 600; text-align: center; }
+.sf-offline-note svg { flex: none; }
 .sf-trustbar { height: 44px; overflow: hidden; background: #14110f; color: #f3ede4; }
 .sf-trustbar-track { display: flex; width: max-content; height: 100%; margin: 0; padding: 0; list-style: none; animation: sf-ticker 30s linear infinite; }
 .sf-trustbar li { display: inline-flex; align-items: center; gap: 8px; padding-inline: 24px; font-size: 14px; font-weight: 600; white-space: nowrap; }

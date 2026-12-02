@@ -6,10 +6,15 @@ import { SearchOverlay } from "@/components/layout/search-overlay";
 import { SearchTrigger } from "@/components/layout/search-trigger";
 import { ShoppingActions } from "@/components/layout/shopping-actions";
 import { Icon } from "@/components/ui/icon";
-import { navigation } from "@/content/navigation";
 import { serviceHighlights } from "@/content/service-highlights";
+import { buildNavigation } from "@/lib/catalog/navigation";
+import { categoryHref, categoryImage, storefrontSummary } from "@/lib/catalog/storefront";
 
-export function SiteHeader() {
+/** The storefront header. Its menus come from the catalog; when the API is off they come from the saved copy or snapshot. */
+export async function SiteHeader() {
+  const { summary, source } = await storefrontSummary();
+  const navigation = buildNavigation(summary);
+  const trending = summary.categories.map((item) => ({ name: item.name, href: categoryHref(item.slug), image: categoryImage(item).url }));
   return (
     <>
       <header className="sf-header">
@@ -43,9 +48,13 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <MobileMenu />
-        <SearchOverlay />
+        <MobileMenu items={navigation} />
+        <SearchOverlay categories={trending} />
       </header>
+
+      {source !== "live" && <p className="sf-offline-note" role="status">
+        <Icon name="help" size={16} />Showing saved designs and prices while we reconnect. Prices are confirmed at checkout.
+      </p>}
 
       <div className="sf-trustbar">
         <ul className="sf-trustbar-track" aria-label="Palace services">

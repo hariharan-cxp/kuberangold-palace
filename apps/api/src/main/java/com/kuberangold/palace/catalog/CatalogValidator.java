@@ -50,6 +50,8 @@ final class CatalogValidator {
         require(slug.equals(collection.slug()) && isSlug(slug), "Enter a valid collection slug.");
         require(isText(collection.name(), 120) && isValidMedia(new Media(collection.image(), collection.imageAlt())), "Enter a name and a valid image with alt text.");
         require(collection.products() != null && collection.products().size() <= 100, "Select up to 100 products.");
+        require(collection.homepagePosition() == null || (collection.homepagePosition() >= 1 && collection.homepagePosition() <= 99),
+            "Enter a homepage position from 1 to 99.");
     }
 
     static boolean isValidMedia(Media media) {

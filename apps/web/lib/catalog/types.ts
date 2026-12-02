@@ -13,4 +13,11 @@ type Product<V> = {
 };
 export type StaffProduct = Product<StaffVariant> & { status: string; revision: number };
 export type PublicProduct = Product<PublicVariant>;
-export type Collection = { slug: string; name: string; image: string; imageAlt: string; products: string[]; active: boolean };
+export type Collection = { slug: string; name: string; image: string; imageAlt: string; products: string[]; active: boolean; homepagePosition?: number | null };
+
+/** GET /catalog/storefront: what the header and homepage show. Only categories, metals and collections with published products. */
+export type StorefrontCategory = { slug: string; name: string; products: number; metals: string[]; cover: Media | null };
+export type StorefrontCollection = { slug: string; name: string; image: string; imageAlt: string; products: number };
+export type StorefrontCard = { slug: string; name: string; category: string; metal: string; image: Media | null; price: string; available: boolean };
+export type StorefrontRow = { slug: string; name: string; products: StorefrontCard[] };
+export type StorefrontSummary = { categories: StorefrontCategory[]; metals: string[]; collections: StorefrontCollection[]; homepage: StorefrontRow[] };

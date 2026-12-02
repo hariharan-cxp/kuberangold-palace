@@ -15,6 +15,7 @@ export function CollectionForm({ collection, products }: { collection?: Collecti
   const [adding, setAdding] = useState("");
   const [image, setImage] = useState(collection?.image ?? "");
   const [active, setActive] = useState(collection?.active ?? true);
+  const [onHomepage, setOnHomepage] = useState(collection?.homepagePosition != null);
   const bySlug = new Map(products.map((p) => [p.slug, p]));
   const move = (index: number, by: number) => setChosen((list) => {
     const next = [...list];
@@ -67,6 +68,13 @@ export function CollectionForm({ collection, products }: { collection?: Collecti
         <Choice type="radio" name="visibility" checked={active} onChange={() => setActive(true)} hint="Shown on the storefront when it has a published product.">Active</Choice>
         <Choice type="radio" name="visibility" checked={!active} onChange={() => setActive(false)} hint="Hidden from the storefront; kept with its products.">Inactive</Choice>
       </div>
+    </Section>
+    <Section title="Homepage" description="Collections shown on the homepage each get a row of their first 8 published products, in position order.">
+      <Choice type="checkbox" name="onHomepage" checked={onHomepage} onChange={() => setOnHomepage((on) => !on)}
+        hint="Only while the collection is active and has a published product.">Show on homepage</Choice>
+      {onHomepage && <Field label="Position" required hint="1 is the first row on the homepage. Collections with the same number are sorted by name.">
+        <input name="homepagePosition" type="number" min={1} max={99} step={1} required inputMode="numeric"
+          defaultValue={collection?.homepagePosition ?? 1} style={{ maxWidth: 120 }} /></Field>}
     </Section>
     <FormActions cancelHref={collection ? "/staff/collections/" + collection.slug : "/staff/collections"} submitLabel={collection ? "Save collection" : "Create collection"} pending={pending} />
   </form>;

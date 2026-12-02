@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { fetchPalaceApi, PalaceApiError } from "@/lib/api/palace-api";
+import { UnavailablePanel } from "@/components/layout/unavailable-panel";
+import { CatalogUnavailableError, fetchCatalog } from "@/lib/catalog/saved-catalog";
+import { metalNames, storefrontSummary } from "@/lib/catalog/storefront";
 import { ProductGrid } from "@/components/product/product-grid";
+import { FilterForm, SortSelect } from "@/components/shop/filter-form";
 import { Icon } from "@/components/ui/icon";
 import { PageBanner } from "@/components/layout/page-banner";
 import { storefrontImage } from "@/content/home-merchandising";
@@ -31,9 +34,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   try {
     const [products, categories, collections] = await Promise.all([
-      fetchPalaceApi<PublicProduct[]>("/catalog/products?" + query),
-      fetchPalaceApi<Category[]>("/catalog/categories"),
-      fetchPalaceApi<Collection[]>("/catalog/collections"),
+      fetchCatalog<PublicProduct[]>("/catalog/products?" + query).then((result) => result.data),
+      // Categories with designs only, so no filter option leads to an empty page.
+      storefrontSummary().then(({ summary }): Category[] => summary.categories),
+      fetchCatalog<Collection[]>("/catalog/collections").then((result) => result.data),
     ]);
     const purities = [...new Set(products.flatMap((product) => product.variants.map((variant) => variant.details.purity)))].sort();
     const purity = isRings && purities.includes(value("purity")) ? value("purity") : "";
@@ -64,7 +68,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     if (sort === "low" || sort === "high") more.set("sort", sort);
     more.set("shown", String(displayed.length + 24));
 
-    const heading = isRings ? title : (categories.find((item) => item.slug === category)?.name ?? title);
+    // Every category gets its own heading, with the metal when one is chosen: "Rings", "Gold earrings".
+    const categoryName = categories.find((item) => item.slug === category)?.name;
+    const heading = categoryName ? (metal ? `${metalNames[metal]} ${categoryName.toLowerCase()}` : categoryName) : title;
     const filterGroup = (legend: string, children: ReactNode, open = true) =>
       <details className="sf-filter" open={open}><summary>{legend}<Icon name="chevronDown" size={16} /></summary><fieldset><legend className="visually-hidden">{legend}</legend>{children}</fieldset></details>;
 
@@ -85,7 +91,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <aside className="sf-filters" id="sf-filters" popover="auto" aria-labelledby="filter-heading">
           <div className="sf-filters-title"><h2 id="filter-heading">Filter by</h2><Link href={isRings ? "/shop?category=rings#catalog-results" : "/shop#catalog-results"}>Clear all</Link>
             <button type="button" className="sf-icon-button sf-filters-close" popoverTarget="sf-filters" popoverTargetAction="hide" aria-label="Close filters"><Icon name="close" /></button></div>
-          <form action="/shop#catalog-results" id="palace-shop-filters">
+          <FilterForm id="palace-shop-filters">
             {value("q") && <input type="hidden" name="q" value={value("q")} />}
             {isRings ? <input type="hidden" name="category" value="rings" /> : filterGroup("Category",
               [{ slug: "", name: "All categories" }, ...categories].map((item) => <label key={item.slug}>
@@ -111,8 +117,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
                 </label>)}
               </>, false)}
             </>}
-            <button className="sf-button sf-button--block">Apply filters</button>
-          </form>
+          </FilterForm>
           {collections.length > 0 && <nav aria-label="Collections" className="sf-filter-collections">
             <h2>Collections</h2>
             {collections.map((item) => <Link key={item.slug} href={"/collections/" + item.slug}>{item.name}</Link>)}
@@ -123,10 +128,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             <button type="button" className="sf-filter-open" popoverTarget="sf-filters"><Icon name="filter" size={18} />Filter</button>
             <p>{value("q") ? <>Results for <strong>&ldquo;{value("q")}&rdquo;</strong></> : <>Showing {displayed.length} of {visible.length}</>}</p>
             <label className="sf-sort">Sort by
-              <select name="sort" form="palace-shop-filters" defaultValue={sort}>
+              <SortSelect form="palace-shop-filters" value={sort}>
                 <option value="">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
-              </select>
-              <button type="submit" form="palace-shop-filters" className="sf-button sf-button--small">Go</button>
+              </SortSelect>
             </label>
           </div>
           <ProductGrid products={displayed} />
@@ -138,7 +142,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       </section>
     </main>;
   } catch (error) {
-    if (!(error instanceof PalaceApiError) || error.status !== 503) throw error;
-    return <main className="sf-main sf-width sf-message"><h1>{title}</h1><p>{error.message}</p><Link href="/" className="sf-button">Back to home</Link></main>;
+    if (!(error instanceof CatalogUnavailableError)) throw error;
+    return <UnavailablePanel title="Jewellery is unavailable for a moment" />;
   }
 }

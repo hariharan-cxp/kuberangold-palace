@@ -1,15 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { useTypingPlaceholder } from "@/components/layout/use-typing-placeholder";
-import { shopCategories, storefrontImage } from "@/content/home-merchandising";
 import { findSearchSuggestions, type SearchSuggestion } from "@/lib/catalog/search-actions";
 
 // Full-width search panel opened from the header: trending categories and live product suggestions.
-export function SearchOverlay() {
+/** categories: the catalog's categories (from the header), shown as "Trending categories". */
+export function SearchOverlay({ categories }: { categories: { name: string; href: string; image: string }[] }) {
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
@@ -56,10 +55,10 @@ export function SearchOverlay() {
           <section aria-labelledby="sf-search-trending">
             <h2 id="sf-search-trending"><Icon name="gem" size={16} />Trending categories</h2>
             <ul className="sf-search-trending">
-              {shopCategories.slice(0, 6).map((category) => (
-                <li key={category.slug}>
-                  <Link href={`/shop?category=${category.slug}`} onClick={close}>
-                    <Image src={storefrontImage(category.image)} alt="" width={84} height={84} />
+              {categories.slice(0, 6).map((category) => (
+                <li key={category.href}>
+                  <Link href={category.href} onClick={close}>
+                    <img src={category.image} alt="" width={84} height={84} loading="lazy" />
                     <span>{category.name}</span>
                   </Link>
                 </li>
