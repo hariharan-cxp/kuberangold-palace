@@ -212,13 +212,10 @@
 .sf-editorial-copy strong { font: 500 clamp(26px, 2.6vw, 38px)/1.1 var(--sf-heading); }
 .sf-editorial-action { margin-top: 8px; padding-bottom: 2px; border-bottom: 1px solid currentColor; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 
-/* Shop by budget */
-.sf-budgets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin: 0; padding: 0; list-style: none; }
-.sf-budgets a { display: grid; justify-items: center; gap: 6px; padding: clamp(24px, 3vw, 40px) 16px; border: 1px solid #e3d3b4; border-radius: var(--sf-radius); background: linear-gradient(135deg, #fbf6ec, #f1e4c9); color: var(--sf-ink); text-align: center; text-decoration: none; transition: box-shadow .2s, border-color .2s; }
-.sf-budgets a:hover { border-color: var(--sf-gold); box-shadow: var(--sf-shadow); }
-.sf-budgets a > span:first-child { color: var(--sf-gold-text); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.sf-budgets strong { font: 500 clamp(24px, 2.4vw, 34px)/1.15 var(--sf-heading); }
-.sf-budgets-action { margin-top: 6px; color: var(--sf-text); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+/* Shop by budget reuses the occasion cards */
+/* The heading font has only old-style figures, so prices use the body font. */
+.sf-occasions.sf-occasions--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sf-occasions .sf-price-title { font: 700 clamp(19px, 1.6vw, 22px)/1.2 var(--sf-body); white-space: nowrap; }
 
 /* Reverse story and popular searches */
 .sf-story--reverse { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); background: var(--sf-soft); }
@@ -454,7 +451,7 @@
   .sf-count { right: 2px; }
   .sf-nav { display: none; }
 
-  .sf-chips { display: flex; gap: 8px; padding: 6px max(14px, calc((100% - 960px) / 2)) 8px; background: #fff; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .sf-chips { display: flex; gap: 8px; padding: 6px max(14px, calc((100% - 960px) / 2)) 8px; background: #fff; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 14px; }
   .sf-chips::-webkit-scrollbar { display: none; }
   .sf-chips a { flex: none; padding: 7px 14px; border: 1px solid var(--sf-line); border-radius: 999px; background: var(--sf-soft); color: var(--sf-ink); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; scroll-snap-align: start; }
   .sf-chips a:active { border-color: var(--sf-gold); background: var(--sf-tint); }
@@ -475,10 +472,7 @@
   .sf-tile { scroll-snap-align: start; }
   .sf-story, .sf-story--reverse { grid-template-columns: 1fr; }
   .sf-story--reverse img { order: 0; }
-  .sf-budgets { grid-template-columns: 1fr; }
-  .sf-budgets a { grid-template-columns: 1fr auto; justify-items: start; padding: 18px 20px; text-align: left; }
-  .sf-budgets a > span:first-child { grid-column: 1 / -1; }
-  .sf-budgets-action { grid-column: 2; grid-row: 2; }
+  .sf-occasions.sf-occasions--3 { grid-template-columns: 1fr; }
   .sf-story img { max-height: 380px; }
   .sf-occasions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sf-about { grid-template-columns: 1fr; }
