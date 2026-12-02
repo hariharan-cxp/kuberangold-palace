@@ -81,7 +81,7 @@ export async function customerAccountStep(previous: AuthState, data: FormData): 
   try {
     switch (intent) {
       case "edit":
-        return { ...base, stage: "mobile" };
+        return { ...base, stage: "mobile", mobile: previous.mobile };
       case "skip":
         break;
       case "request":

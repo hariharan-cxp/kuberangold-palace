@@ -378,27 +378,6 @@
 .sf-promises svg { color: var(--sf-gold); }
 
 /* Auth */
-.sf-auth { display: grid; place-items: start center; padding: clamp(16px, 3vh, 36px) 16px clamp(24px, 4vh, 48px); background: var(--sf-soft); }
-.sf-auth-card { width: min(100%, 440px); padding: clamp(20px, 3vw, 30px) clamp(20px, 3vw, 34px); border: 1px solid var(--sf-line); border-radius: 10px; background: #fff; box-shadow: var(--sf-shadow); }
-.sf-auth-tabs { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 18px; border-bottom: 1px solid var(--sf-line); }
-.sf-auth-tabs a { padding: 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--sf-muted); font-weight: 700; font-size: 14px; text-align: center; text-decoration: none; }
-.sf-auth-tabs a[aria-current="page"] { border-color: var(--sf-dark); color: var(--sf-ink); }
-.sf-auth-card h1 { margin: 0; font: 500 27px/1.15 var(--sf-heading); text-align: center; }
-.sf-auth-intro { margin: 6px 0 16px; color: var(--sf-muted); font-size: 14px; text-align: center; }
-.sf-auth-card .palace-editor { display: grid; gap: 12px; }
-.sf-auth-card .palace-editor > p { margin: 0; font-size: 14px; }
-.sf-auth-card label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
-.sf-auth-card input { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); background: #fff; color: var(--sf-ink); font: 500 16px var(--sf-body); }
-.sf-auth-card input:focus { border-color: var(--sf-dark); outline: 0; box-shadow: 0 0 0 3px #a5813f33; }
-.sf-auth-card .palace-editor > button { width: 100%; min-height: 46px; border: 1px solid var(--sf-dark); border-radius: var(--sf-radius); background: var(--sf-dark); color: #fff; font: 700 13px/1 var(--sf-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
-.sf-auth-card .palace-editor > button:hover { background: #000; }
-.sf-auth-card .palace-editor button:disabled { opacity: .5; cursor: default; }
-.sf-auth-card .palace-inline { display: flex; justify-content: space-between; gap: 8px; }
-.sf-auth-card .palace-secondary { padding: 6px 0; border: 0; background: transparent; color: var(--sf-gold-text); font: 700 13px var(--sf-body); text-decoration: underline; cursor: pointer; }
-.sf-auth-card [role="alert"] { margin: 0; padding: 10px 12px; border-radius: var(--sf-radius); background: #f8e9e7; color: var(--sf-sale); font-size: 14px; }
-.sf-auth-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; color: var(--sf-muted); font-size: 12px; }
-.sf-auth-switch { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--sf-line); font-size: 14px; text-align: center; }
-.sf-auth-switch a { color: var(--sf-gold-text); font-weight: 700; }
 .palace-otp-toast { border-color: var(--sf-line); background: #fff; color: var(--sf-ink); }
 .palace-otp-toast button { min-height: 32px; padding: 4px 12px; border: 1px solid var(--sf-dark); border-radius: var(--sf-radius); background: var(--sf-dark); color: #fff; font: 700 12px var(--sf-body); cursor: pointer; }
 
@@ -593,7 +572,6 @@
   .sf-buy h1 { font-size: 28px; }
   .sf-promises { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sf-promises li { padding: 10px 4px; font-size: 11px; }
-  .sf-auth { padding-top: 20px; align-items: start; }
   .sf-credits ul { grid-template-columns: 1fr; }
 }
 
@@ -820,19 +798,6 @@
 /* "Hi, name" tooltip under the Account icon. */
 .sf-action[data-tip]:hover::after, .sf-action[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; top: calc(100% + 4px); right: 0; z-index: 60; padding: 5px 9px; border-radius: 4px; background: #2a2420; color: #fff; font: 600 12px var(--sf-body); white-space: nowrap; }
 
-/* Step-by-step account creation and password sign-in. */
-.sf-auth .palace-steps { display: grid; gap: 2px; margin: 0 0 14px; color: var(--sf-muted); font: 600 12px var(--sf-body); letter-spacing: .06em; text-transform: uppercase; }
-.sf-auth .palace-steps strong { color: var(--sf-ink); font: 600 17px var(--sf-body); letter-spacing: 0; text-transform: none; }
-.sf-auth .palace-password { position: relative; display: block; }
-.sf-auth .palace-password input { width: 100%; padding-right: 64px; }
-.sf-auth .palace-password-toggle { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: auto; min-height: 0; padding: 6px 10px; border: 0; background: none; color: var(--sf-gold-text); font: 700 12px var(--sf-body); cursor: pointer; }
-.sf-auth .palace-hint { display: block; margin-top: 6px; color: var(--sf-muted); font-size: 12px; font-weight: 400; }
-.sf-auth .palace-forgot { justify-self: end; margin-top: -6px; color: var(--sf-gold-text); font-size: 13px; font-weight: 600; text-decoration: none; }
-.sf-auth .palace-or { display: flex; align-items: center; gap: 12px; margin: 4px 0; color: var(--sf-muted); font-size: 12px; text-transform: uppercase; }
-.sf-auth .palace-or::before, .sf-auth .palace-or::after { content: ""; flex: 1; border-top: 1px solid var(--sf-line); }
-.sf-auth .palace-otp-link { display: block; text-align: center; text-decoration: none; }
-.sf-auth-card .palace-editor > .palace-secondary { justify-self: center; width: auto; min-height: 0; border: 0; background: none; color: var(--sf-gold-text); letter-spacing: 0; text-transform: none; }
-.sf-auth-card .palace-editor > .palace-otp-link { justify-self: stretch; padding: 12px; border: 1px solid var(--sf-dark); border-radius: var(--sf-radius); color: var(--sf-ink); font: 700 13px var(--sf-body); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
 
 /* Account Settings: profile and password. */
 .sf-profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; max-width: 640px; margin: 6px 0 26px; }
@@ -844,12 +809,57 @@
 .sf-profile-form [role="alert"] { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: var(--sf-radius); background: #f8e9e7; color: var(--sf-sale); font-size: 14px; }
 .sf-account-password { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 640px; margin: 6px 0 28px; padding: 16px 18px; border-radius: var(--sf-radius); background: var(--sf-soft); }
 .sf-account-password p { margin: 0; color: var(--sf-muted); font-size: 14px; }
-.sf-auth-card input[readonly] { background: var(--sf-soft); color: var(--sf-muted); }
 @media (max-width: 640px) {
   .sf-profile-form { grid-template-columns: 1fr; }
   .sf-account-password { flex-direction: column; align-items: flex-start; }
 }
-.sf-auth-gap { height: 16px; }
-/* The sign-in area fills the screen under the header, so the footer starts below the fold. */
-.sf-auth { min-height: calc(100svh - 166px); place-items: center; }
-@media (max-width: 760px) { .sf-auth { min-height: calc(100svh - 58px); } }
+
+/* Customer sign-in and signup: one centred card on a warm band, a thin gold strip on top, no tabs. */
+.sf-auth { display: grid; place-items: start center; min-height: calc(100svh - 166px); padding: clamp(24px, 4vh, 48px) 16px clamp(32px, 6vh, 72px); background: var(--sf-soft); }
+.sf-auth-card { position: relative; width: min(100%, 460px); padding: clamp(32px, 4vw, 44px) clamp(22px, 4vw, 44px) clamp(28px, 3.5vw, 40px); overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 12px 40px #6b4f2a17; }
+.sf-auth-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, #d9bd84, var(--sf-gold) 55%, #7c5f28); }
+.sf-auth-card h1 { margin: 0; font: 800 28px/1.2 var(--sf-body); letter-spacing: -.01em; text-align: center; }
+.sf-auth-intro { margin: 10px 0 28px; color: var(--sf-muted); font-size: 15px; text-align: center; }
+.sf-auth-card .palace-editor { display: grid; gap: 18px; }
+.sf-auth-card .palace-editor > p { margin: 0; font-size: 14px; }
+.sf-auth-card label, .sf-auth .palace-otp legend { display: grid; gap: 8px; color: #6f6458; font: 700 12px var(--sf-body); letter-spacing: .07em; text-transform: uppercase; }
+.sf-auth-card input { width: 100%; min-height: 50px; padding: 12px 16px; border: 1.5px solid #e6dccb; border-radius: 10px; background: #fcfaf7; color: var(--sf-ink); font: 500 15px var(--sf-body); letter-spacing: 0; text-transform: none; }
+.sf-auth-card input::placeholder { color: #ab9f90; }
+.sf-auth-card input:focus { border-color: var(--sf-gold); outline: 0; background: #fff; box-shadow: 0 0 0 3px #a5813f26; }
+.sf-auth-card input[readonly] { background: var(--sf-soft); color: var(--sf-muted); }
+.sf-auth-card .palace-editor > button:not(.palace-secondary) { width: 100%; min-height: 52px; border: 0; border-radius: 10px; background: linear-gradient(100deg, #d9bd84 0%, var(--sf-gold) 50%, #7c5f28 100%); box-shadow: 0 8px 20px #7c5f2833; color: #fff; font: 800 14px/1 var(--sf-body); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.sf-auth-card .palace-editor > button:not(.palace-secondary):hover { filter: brightness(1.05); }
+.sf-auth-card .palace-editor button:disabled { opacity: .55; cursor: default; }
+.sf-auth-card .palace-secondary { justify-self: center; padding: 4px 0; border: 0; background: none; color: var(--sf-gold-text); font: 700 14px var(--sf-body); cursor: pointer; }
+.sf-auth-card .palace-secondary:disabled { color: var(--sf-muted); }
+.sf-auth-card [role="alert"] { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f8e9e7; color: var(--sf-sale); font-size: 14px; }
+.sf-auth .palace-password { position: relative; display: block; }
+.sf-auth .palace-password input { padding-right: 52px; }
+.sf-auth .palace-password-toggle { position: absolute; top: 50%; right: 8px; display: grid; place-items: center; width: 38px; height: 38px; transform: translateY(-50%); border: 0; background: none; color: #8a7d6d; cursor: pointer; }
+.sf-auth .palace-hint { color: var(--sf-muted); font: 400 12px var(--sf-body); letter-spacing: 0; text-transform: none; }
+.sf-auth-links { display: flex; justify-content: space-between; gap: 12px; margin-top: -4px; }
+.sf-auth-links a { color: var(--sf-gold-text); font-size: 14px; font-weight: 600; text-decoration: none; }
+.sf-auth-links a:hover { text-decoration: underline; }
+.sf-auth-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -4px 0 0; color: #9a8d7d; font-size: 12.5px; text-align: center; }
+.sf-auth-or { display: flex; align-items: center; gap: 14px; margin: 26px 0 22px; color: #9a8d7d; font-size: 13px; }
+.sf-auth-or::before, .sf-auth-or::after { content: ""; flex: 1; border-top: 1px solid #e6dccb; }
+.sf-auth-switch { margin: 0; color: #6f6458; font-size: 15px; text-align: center; }
+.sf-auth-switch a { color: var(--sf-gold-text); font-weight: 800; text-decoration: none; }
+.sf-auth-card .palace-back-form { margin: -12px 0 10px; }
+.sf-auth-card .palace-back { padding: 4px 0; border: 0; background: none; color: var(--sf-ink); font: 600 14px var(--sf-body); cursor: pointer; }
+.sf-auth .palace-otp { margin: 0; padding: 0; border: 0; }
+.sf-auth .palace-otp-boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.sf-auth-card .palace-otp-boxes input { min-height: 52px; padding: 0; text-align: center; font: 700 20px var(--sf-body); }
+.sf-auth-card .palace-editor > .palace-resend { justify-self: end; margin-top: -6px; }
+@media (max-width: 760px) { .sf-auth { min-height: calc(100svh - 58px); padding-top: 20px; } }
+.sf-auth-switch--second { margin-top: 10px; }
+/* Field errors in the card instead of the browser's bubble; +91 prefix on mobile fields. */
+.sf-auth .palace-field-error { color: var(--sf-sale); font: 600 12.5px var(--sf-body); letter-spacing: 0; text-transform: none; }
+.sf-auth-card input.palace-invalid, .sf-auth .palace-invalid input { border-color: var(--sf-sale); background: #fff; }
+.sf-auth .palace-mobile { position: relative; display: block; }
+.sf-auth .palace-mobile-code { position: absolute; top: 50%; left: 16px; transform: translateY(-50%); padding-right: 12px; border-right: 1px solid #e6dccb; color: var(--sf-ink); font: 600 15px var(--sf-body); letter-spacing: 0; }
+.sf-auth .palace-mobile input { padding-left: 66px; letter-spacing: .04em; }
+.sf-auth-note { display: block; line-height: 1.5; }
+.sf-auth-note svg { display: inline-block; margin-right: 2px; vertical-align: -1px; }
+/* Once signup is under way the shopper is signed in, so the "or / Sign in" footer only shows on the first step. */
+.sf-auth-card:has(h1[data-stage]:not([data-stage="mobile"])) :is(.sf-auth-or, .sf-auth-switch) { display: none; }
