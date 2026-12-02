@@ -2,10 +2,11 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
 import { fetchPalaceApi, PalaceApiError, staffSessionCookie } from "@/lib/api/palace-api";
 import type { Collection, StaffProduct } from "@/lib/catalog/types";
 
-export type StaffFormState = { error?: string };
+export type StaffFormState = { error?: string; saved?: string };
 const value = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
 const errorState = (error: unknown): StaffFormState => ({
   error: error instanceof PalaceApiError ? error.message : "Palace could not save this request.",
@@ -71,9 +72,10 @@ export async function saveProduct(previous: StaffFormState, data: FormData): Pro
 
 export async function saveCollection(_: StaffFormState, data: FormData): Promise<StaffFormState> {
   const collection: Collection = {
-    slug: value(data, "slug"), name: value(data, "name"), image: value(data, "image"),
+    slug: value(data, "slug"), name: value(data, "name"), image: value(data, "image"), active: value(data, "active") !== "false",
     imageAlt: value(data, "imageAlt"), products: value(data, "products").split(/[,\n]/).map((item) => item.trim()).filter(Boolean),
   };
+  const isNew = value(data, "isNew") === "true";
   try {
     await fetchPalaceApi("/catalog/staff/collections/" + encodeURIComponent(collection.slug), {
       method: "PUT", body: JSON.stringify(collection),
@@ -81,5 +83,62 @@ export async function saveCollection(_: StaffFormState, data: FormData): Promise
   } catch (error) {
     return errorState(error);
   }
-  redirect("/staff/collections?edit=" + encodeURIComponent(collection.slug) + "&saved=1");
+  redirect(`/staff/collections/${encodeURIComponent(collection.slug)}?saved=${isNew ? "added" : "updated"}`);
+}
+
+/** A collection's Active switch: an inactive collection is hidden from the storefront but kept with its products. */
+export async function staffSetCollectionActive(_: StaffFormState, data: FormData): Promise<StaffFormState> {
+  const slug = value(data, "slug");
+  const active = value(data, "active") === "true";
+  try {
+    const collection = (await fetchPalaceApi<Collection[]>("/catalog/staff/collections", undefined, true)).find((c) => c.slug === slug);
+    if (!collection) return { error: "That collection no longer exists." };
+    await fetchPalaceApi("/catalog/staff/collections/" + encodeURIComponent(slug), { method: "PUT", body: JSON.stringify({ ...collection, active }) }, true);
+  } catch (error) {
+    return errorState(error);
+  }
+  refresh();
+  return { saved: `${value(data, "name") || slug} ${active ? "activated" : "deactivated"}.` };
+}
+
+const statusWords: Record<string, string> = { published: "published", draft: "moved to draft", archived: "archived" };
+
+async function setProductStatus(slug: string, status: string) {
+  const product = await fetchPalaceApi<StaffProduct>("/catalog/staff/products/" + encodeURIComponent(slug), undefined, true);
+  if (product.status === status) return;
+  await fetchPalaceApi("/catalog/staff/products/" + encodeURIComponent(slug), {
+    method: "PUT", body: JSON.stringify({ product: { ...product, status }, reason: `Status changed to ${status} from the product list` }),
+  }, true);
+}
+
+/** Publish, move to draft or archive one product. Publishing still runs every catalog check (price, photos, stock). */
+export async function staffSetProductStatus(_: StaffFormState, data: FormData): Promise<StaffFormState> {
+  const slug = value(data, "slug"), status = value(data, "status");
+  if (!statusWords[status]) return { error: "Choose a status." };
+  try {
+    await setProductStatus(slug, status);
+  } catch (error) {
+    return errorState(error);
+  }
+  refresh();
+  return { saved: `${value(data, "name") || slug} ${statusWords[status]}.` };
+}
+
+/** The same change for every selected product. Products that fail a check are left as they were and named in the message. */
+export async function staffBulkProductStatus(_: StaffFormState, data: FormData): Promise<StaffFormState> {
+  const status = value(data, "bulk");
+  const slugs = data.getAll("product").map(String);
+  if (!statusWords[status] || slugs.length === 0) return { error: "Select products and an action." };
+  const failed: string[] = [];
+  for (const slug of slugs) {
+    try {
+      await setProductStatus(slug, status);
+    } catch (error) {
+      failed.push(`${slug}: ${error instanceof PalaceApiError ? error.message : "not saved"}`);
+    }
+  }
+  refresh();
+  const done = slugs.length - failed.length;
+  if (failed.length) return { error: `${done} of ${slugs.length} ${statusWords[status]}. Not changed: ${failed.join("; ")}` };
+  return { saved: `${done} product${done === 1 ? "" : "s"} ${statusWords[status]}.` };
 }

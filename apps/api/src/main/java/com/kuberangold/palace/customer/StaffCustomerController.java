@@ -25,7 +25,8 @@ class StaffCustomerController {
     }
 
     record CustomerLinkRow(UUID customerId, String mobile, Instant joinedAt, String status, UUID kuberangoldCustomerId,
-            UUID conflictingCustomerId, Integer attempts, String lastError, Instant checkedAt, Instant nextCheckAt) {}
+            UUID conflictingCustomerId, Integer attempts, String lastError, Instant checkedAt, Instant nextCheckAt,
+            String reference, String fullName, long orderCount) {}
 
     @GetMapping
     List<CustomerLinkRow> customers(@RequestHeader(value = "Authorization", required = false) String authorization,
@@ -33,13 +34,15 @@ class StaffCustomerController {
         staff.requirePermission(authorization, StaffPermission.CUSTOMERS_VIEW);
         return db.query("""
             select c.id, c.mobile, c.created_at, coalesce(l.status, 'not_checked'), l.kuberangold_customer_id, l.conflicting_customer_id,
-                l.attempts, l.last_error, l.checked_at, l.next_check_at
+                l.attempts, l.last_error, l.checked_at, l.next_check_at, c.reference, c.full_name,
+                (select count(*) from palace.customer_order o where o.customer_id = c.id)
             from palace.customer c left join palace.customer_link l on l.customer_id = c.id
             where ? = '' or coalesce(l.status, 'not_checked') = ? order by c.created_at desc limit 200
             """, (rs, i) -> new CustomerLinkRow(rs.getObject(1, UUID.class), mask(rs.getString(2)), rs.getTimestamp(3).toInstant(),
                 rs.getString(4), rs.getObject(5, UUID.class), rs.getObject(6, UUID.class), (Integer) rs.getObject(7), rs.getString(8),
                 rs.getTimestamp(9) == null ? null : rs.getTimestamp(9).toInstant(),
-                rs.getTimestamp(10) == null ? null : rs.getTimestamp(10).toInstant()), status, status);
+                rs.getTimestamp(10) == null ? null : rs.getTimestamp(10).toInstant(), rs.getString(11), rs.getString(12), rs.getLong(13)),
+                status, status);
     }
 
     static String mask(String mobile) {

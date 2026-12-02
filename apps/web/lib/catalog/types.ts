@@ -13,4 +13,4 @@ type Product<V> = {
 };
 export type StaffProduct = Product<StaffVariant> & { status: string; revision: number };
 export type PublicProduct = Product<PublicVariant>;
-export type Collection = { slug: string; name: string; image: string; imageAlt: string; products: string[] };
+export type Collection = { slug: string; name: string; image: string; imageAlt: string; products: string[]; active: boolean };

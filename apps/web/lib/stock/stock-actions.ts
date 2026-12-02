@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
 import { fetchPalaceApi, PalaceApiError } from "@/lib/api/palace-api";
 import type { StockReceipt, Vendor } from "@/lib/stock/types";
 
@@ -21,18 +22,20 @@ export async function staffSaveVendor(_: StockFormState, data: FormData): Promis
   } catch (error) {
     return failure(error);
   }
-  redirect("/staff/vendors?vendor=" + saved.reference + "&saved=1");
+  redirect(`/staff/vendors/${saved.reference}?saved=${reference ? "updated" : "added"}`);
 }
 
+/** The vendor's Active switch, from the list or the vendor's page. */
 export async function staffSetVendorActive(_: StockFormState, data: FormData): Promise<StockFormState> {
   const reference = text(data, "reference");
+  const active = text(data, "active") === "true";
   try {
-    await fetchPalaceApi(`/staff-api/vendors/${encodeURIComponent(reference)}/active`,
-      { method: "PUT", body: JSON.stringify({ active: text(data, "active") === "true" }) }, true);
+    await fetchPalaceApi(`/staff-api/vendors/${encodeURIComponent(reference)}/active`, { method: "PUT", body: JSON.stringify({ active }) }, true);
   } catch (error) {
     return failure(error);
   }
-  redirect("/staff/vendors?vendor=" + reference);
+  refresh();
+  return { saved: `${text(data, "name") || reference} ${active ? "activated" : "deactivated"}.` };
 }
 
 /** Records a stock receipt. Lines arrive as parallel sku / quantity / unitCost fields; blank rows are skipped. */
@@ -65,5 +68,5 @@ export async function staffAdjustStock(_: StockFormState, data: FormData): Promi
   } catch (error) {
     return failure(error);
   }
-  redirect("/staff/stock?sku=" + encodeURIComponent(sku) + "&adjusted=1");
+  redirect("/staff/stock/" + encodeURIComponent(sku) + "?adjusted=1");
 }

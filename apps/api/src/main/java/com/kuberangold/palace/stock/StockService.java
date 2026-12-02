@@ -133,6 +133,11 @@ public class StockService {
     }
 
     public List<ReceiptSummary> receipts(String query) {
+        return receipts(query, 200);
+    }
+
+    /** Receipts newest first, at most limit of them. */
+    public List<ReceiptSummary> receipts(String query, int limit) {
         String text = query == null ? "" : query.strip();
         String like = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         return db.query("""
@@ -143,10 +148,10 @@ public class StockService {
             from palace.stock_receipt r join palace.vendor v on v.id = r.vendor_id
             where ? = '' or r.reference ilike ? or r.supplier_reference ilike ? or v.name ilike ?
                 or exists (select 1 from palace.stock_receipt_line l where l.receipt_id = r.id and l.sku ilike ?)
-            order by r.created_at desc limit 200
+            order by r.created_at desc, r.reference desc limit ?
             """, (rs, i) -> new ReceiptSummary(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                 rs.getObject(5, LocalDate.class), rs.getInt(6), rs.getInt(7), rs.getString(8), rs.getTimestamp(9).toInstant()),
-            text, like, like, like, like);
+            text, like, like, like, like, limit);
     }
 
     public StockReceipt receipt(String reference, boolean showCost) {

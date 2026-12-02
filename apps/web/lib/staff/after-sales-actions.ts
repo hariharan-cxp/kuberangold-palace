@@ -36,14 +36,14 @@ export async function staffInspectReturn(_: AfterSalesFormState, data: FormData)
   redirect(returnPage(reference, "inspected"));
 }
 
-const refundsPage = (state: string, reference: string, done: string) => `/staff/refunds?state=${state}&query=${encodeURIComponent(reference)}&done=${done}`;
+const refundPage = (reference: string, done: string) => `/staff/refunds/${encodeURIComponent(reference)}?done=${done}`;
 
 /** Retry a failed gateway or wallet refund with the same KP-REF. Needs refunds.issue. */
 export async function staffRetryRefund(_: AfterSalesFormState, data: FormData): Promise<AfterSalesFormState> {
   const reference = String(data.get("reference") ?? "");
   const failed = await post(`/staff-api/refunds/${encodeURIComponent(reference)}/retry`);
   if (failed) return failed;
-  redirect(refundsPage("done", reference, "retried"));
+  redirect(refundPage(reference, "retried"));
 }
 
 /** Record the bank transfer that refunded a Manual payment. */
@@ -52,7 +52,7 @@ export async function staffRecordBankTransfer(_: AfterSalesFormState, data: Form
   const failed = await post(`/staff-api/refunds/${encodeURIComponent(reference)}/bank-transfer`,
     { utr: String(data.get("utr") ?? ""), paidOn: String(data.get("paidOn") ?? "") || null });
   if (failed) return failed;
-  redirect(refundsPage("done", reference, "recorded"));
+  redirect(refundPage(reference, "recorded"));
 }
 
 /** Refund what's left of a payment flagged Refund needed. */
@@ -60,11 +60,5 @@ export async function staffRefundLatePayment(_: AfterSalesFormState, data: FormD
   const payment = String(data.get("payment") ?? "");
   const failed = await post(`/staff-api/refunds/late-payments/${encodeURIComponent(payment)}`);
   if (failed) return failed;
-  redirect(refundsPage("pending", payment, "created"));
-}
-
-/** Local test gateway only: make gateway refunds fail, to rehearse retries. */
-export async function staffSetTestRefundFailure(data: FormData) {
-  await post("/staff-api/refunds/test-gateway-mode", { failing: data.get("failing") === "true" });
-  redirect("/staff/refunds?state=failed");
+  redirect(`/staff/refunds?tab=pending&done=created`);
 }

@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import "@/styles/base.css";
 import "@/styles/workspace.css";
 import "@/styles/storefront.css";
+import "@/styles/staff.css";
 
 const siteUrl = process.env.PALACE_SITE_URL ?? "http://127.0.0.1:3001";
 

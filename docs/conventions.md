@@ -13,17 +13,19 @@ Name a file and its main export after what it does in Palace. Do not name it aft
 
 | Folder | Contents | Example |
 | --- | --- | --- |
-| `app/` | Routes only. Next.js fixes the file names `page.tsx`, `layout.tsx`, `manifest.ts`. Name the default export `…Page` or `…Layout` | `app/shop/page.tsx` → `ShopPage` |
-| `components/<feature>/` | React components grouped by feature: `layout`, `home`, `product`, `account`, `bag`, `checkout`, `order` (invoice and credit note documents), `shipping`, `staff`, `ui` | `components/product/product-card.tsx` → `ProductCard` |
+| `app/` | Routes only. Next.js fixes the file names `page.tsx`, `layout.tsx`, `manifest.ts`. Name the default export `…Page` or `…Layout`. Staff routes sit in two route groups: `app/staff/(workspace)` (the shell with sidebar) and `app/staff/(auth)` (sign-in and password, centred card) | `app/shop/page.tsx` → `ShopPage` |
+| `components/<feature>/` | React components grouped by feature: `layout`, `home`, `product`, `account`, `bag`, `checkout`, `order` (invoice and credit note documents), `shipping`, `staff` (module forms), `workspace` (the staff design system: shell, data table, filters, forms, dialogs, toasts, Active switch), `ui` | `components/product/product-card.tsx` → `ProductCard` |
 | `lib/<feature>/` | Server actions, API access, types and helpers | `lib/staff/staff-actions.ts`, `lib/api/palace-api.ts` |
 | `content/` | Static merchandising and navigation data edited by people, not code | `content/home-merchandising.ts` |
-| `styles/` | Global stylesheets: `base.css`, `workspace.css` (staff and shared forms), `storefront.css` (`sf-` prefix) | |
+| `styles/` | Global stylesheets: `base.css`, `workspace.css` (customer account forms), `staff.css` (staff workspace, `ws-` prefix), `storefront.css` (`sf-` prefix) | |
 | `public/images/` | `storefront/` for homepage photos with `credits.json`, `samples/` for local sample-catalog photos | |
 
 - Files and folders use `kebab-case`. Components and types use `PascalCase`. Functions and variables use `camelCase`.
 - Import through the `@/` alias, for example `@/components/ui/icon`, and do not use deep relative paths.
 - Server actions are prefixed with their audience: `staffSignIn`, `customerSignIn`.
 - Every photo in `public/images/storefront/` needs an entry in its `credits.json`.
+- Every staff module uses the four page patterns in [the workspace redesign plan](staff-workspace-redesign-plan.md): `page.tsx` (list), `new/`, `[id]/` (view) and `[id]/edit/`. Build them from `components/workspace/` rather than new markup, and put status labels and tones in `lib/staff/status.ts`.
+- Staff icons come from `lucide-react`.
 
 ## API (`apps/api`)
 

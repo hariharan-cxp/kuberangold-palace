@@ -1,50 +1,49 @@
 "use client";
 
 import { useActionState } from "react";
+import { Choice, Field, FormActions, FormError, RequiredLegend, Row, Section } from "@/components/workspace/form";
 import { staffSaveSettings } from "@/lib/staff/payment-review-actions";
 
-const fields: [string, string, string][] = [
-  ["manual_payment.account_name", "Account name", "As the bank shows it"],
-  ["manual_payment.account_number", "Account number", ""],
-  ["manual_payment.ifsc", "IFSC", "11 characters, for example SBIN0001234"],
-  ["manual_payment.bank_name", "Bank", ""],
-  ["manual_payment.branch", "Branch (optional)", ""],
-  ["manual_payment.upi_id", "UPI ID", "For example palace@bank"],
-];
+const input = (key: string, values: Record<string, string>, max = 80) =>
+  <input name={key} defaultValue={values[key] ?? ""} maxLength={max} autoComplete="off" spellCheck={false} />;
 
-/** The bank details customers pay into for Manual payment. Every change needs a reason and is recorded. */
-const sellerFields: [string, string, string][] = [
-  ["seller.legal_name", "Legal name", "As registered for GST"],
-  ["seller.address", "Registered address", "Printed on every invoice"],
-  ["seller.gstin", "GSTIN", "15 characters, for example 33ABCDE1234F1Z5"],
-  ["seller.pan", "PAN (optional)", ""],
-];
-
+/** Manual payment bank details and the seller details printed on invoices. Every change needs a reason and is recorded. */
 export function SettingsForm({ values, states }: { values: Record<string, string>; states: string[] }) {
   const [state, action, pending] = useActionState(staffSaveSettings, {});
-  return <form action={action} className="palace-editor">
-    <fieldset>
-      <legend>Manual payment</legend>
-      <label className="palace-inline"><input type="checkbox" name="manual_payment.enabled" defaultChecked={values["manual_payment.enabled"] === "true"} />
-        Offer Manual payment at checkout</label>
-      <small>Customers see these details on the payment page. Manual payment can be switched on only when every detail except the branch is filled in.</small>
-      <div className="palace-fields">
-        {fields.map(([key, label, hint]) => <label key={key}>{label}<input name={key} defaultValue={values[key] ?? ""} maxLength={80} autoComplete="off" spellCheck={false} />
-          {hint && <small>{hint}</small>}</label>)}
+  return <form action={action} className="ws-form">
+    <RequiredLegend />
+    <FormError error={state.error} />
+    <Section title="Manual payment" description="Customers see these details on the payment page. It can be switched on only when every detail except the branch is filled in.">
+      <div className="ws-choices">
+        <Choice type="checkbox" name="manual_payment.enabled" defaultChecked={values["manual_payment.enabled"] === "true"}
+          hint="Customers pay by bank transfer or UPI and staff verify each payment.">Offer Manual payment at checkout</Choice>
       </div>
-    </fieldset>
-    <fieldset>
-      <legend>Seller details for invoices</legend>
-      <small>Tax invoices are issued at dispatch. GST is split CGST + SGST when the billing state matches the seller&apos;s state, otherwise IGST.</small>
-      <div className="palace-fields">
-        {sellerFields.map(([key, label, hint]) => <label key={key}>{label}<input name={key} defaultValue={values[key] ?? ""} maxLength={key === "seller.address" ? 250 : 80}
-          autoComplete="off" spellCheck={false} />{hint && <small>{hint}</small>}</label>)}
-        <label>State<select name="seller.state" defaultValue={values["seller.state"] ?? ""}>
-          <option value="">Choose a state</option>{states.map((s) => <option key={s}>{s}</option>)}</select></label>
-      </div>
-    </fieldset>
-    <label>Reason<input name="reason" required minLength={3} maxLength={200} placeholder="For example: new current account" /></label>
-    {state.error && <p role="alert">{state.error}</p>}
-    <button disabled={pending}>{pending ? "Saving…" : "Save settings"}</button>
+      <Row>
+        <Field label="Account name" hint="As the bank shows it.">{input("manual_payment.account_name", values)}</Field>
+        <Field label="Account number">{input("manual_payment.account_number", values)}</Field>
+      </Row>
+      <Row>
+        <Field label="IFSC" hint="11 characters, for example SBIN0001234.">{input("manual_payment.ifsc", values)}</Field>
+        <Field label="UPI ID" hint="For example palace@bank.">{input("manual_payment.upi_id", values)}</Field>
+      </Row>
+      <Row>
+        <Field label="Bank">{input("manual_payment.bank_name", values)}</Field>
+        <Field label="Branch" optional>{input("manual_payment.branch", values)}</Field>
+      </Row>
+    </Section>
+    <Section title="Seller details for invoices" description="Tax invoices are issued at dispatch. GST is CGST + SGST when the billing state matches the seller's state, otherwise IGST.">
+      <Field label="Legal name" hint="As registered for GST.">{input("seller.legal_name", values)}</Field>
+      <Field label="Registered address" hint="Printed on every invoice.">{input("seller.address", values, 250)}</Field>
+      <Row>
+        <Field label="State"><select name="seller.state" defaultValue={values["seller.state"] ?? ""}>
+          <option value="">Choose a state</option>{states.map((s) => <option key={s}>{s}</option>)}</select></Field>
+        <Field label="GSTIN" hint="15 characters, for example 33ABCDE1234F1Z5.">{input("seller.gstin", values)}</Field>
+      </Row>
+      <Field label="PAN" optional>{input("seller.pan", values)}</Field>
+    </Section>
+    <Section title="Reason">
+      <Field label="Reason for this change" required hint="Kept in the settings history."><input name="reason" required minLength={3} maxLength={200} placeholder="For example: new current account" /></Field>
+    </Section>
+    <FormActions cancelHref="/staff/settings" submitLabel="Save settings" pending={pending} />
   </form>;
 }

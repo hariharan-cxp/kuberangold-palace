@@ -8,8 +8,8 @@ import { fetchPalaceApi, PalaceApiError, staffSessionCookie } from "@/lib/api/pa
 export type AccessFormState = { error?: string; saved?: string };
 const text = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
 const failure = (error: unknown): AccessFormState => ({ error: error instanceof PalaceApiError ? error.message : "Palace could not save this change." });
-const staffCall = (path: string, method: string, body?: unknown) =>
-  fetchPalaceApi(path, { method, body: body === undefined ? undefined : JSON.stringify(body) }, true);
+const staffCall = <T = unknown>(path: string, method: string, body?: unknown) =>
+  fetchPalaceApi<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) }, true);
 
 /** Replaces the signed-in staff member's password; a temporary password must be replaced before anything else. */
 export async function staffChangePassword(_: AccessFormState, data: FormData): Promise<AccessFormState> {
@@ -60,15 +60,16 @@ export async function staffDeleteRole(_: AccessFormState, data: FormData): Promi
 }
 
 export async function staffAddMember(_: AccessFormState, data: FormData): Promise<AccessFormState> {
+  let added: { reference: string };
   try {
-    await staffCall("/staff-api/team", "POST", {
+    added = await staffCall<{ reference: string }>("/staff-api/team", "POST", {
       email: text(data, "email"), fullName: text(data, "fullName"), roleId: text(data, "roleId") || null,
       temporaryPassword: String(data.get("temporaryPassword") ?? ""),
     });
   } catch (error) {
     return failure(error);
   }
-  redirect("/staff/team?added=" + encodeURIComponent(text(data, "email")));
+  redirect(`/staff/team/${added.reference}?added=1`);
 }
 
 /** Row actions on Staff → Team: change role, deactivate or reactivate, reset password. */
@@ -86,4 +87,27 @@ export async function staffUpdateMember(_: AccessFormState, data: FormData): Pro
   refresh();
   return { saved: intent === "role" ? "Role changed." : intent === "password" ? "Temporary password set. Their sessions have ended."
     : intent === "deactivate" ? "Deactivated. Their sessions have ended." : "Reactivated." };
+}
+
+/** A staff member's Active switch. Deactivating signs them out everywhere; Palace always keeps one active Admin. */
+export async function staffSetMemberActive(_: AccessFormState, data: FormData): Promise<AccessFormState> {
+  const reference = text(data, "reference");
+  const active = text(data, "active") === "true";
+  try {
+    await staffCall(`/staff-api/team/${reference}/active`, "PUT", { active });
+  } catch (error) {
+    return failure(error);
+  }
+  refresh();
+  return { saved: `${text(data, "name") || reference} ${active ? "reactivated" : "deactivated. Their sessions have ended"}.` };
+}
+
+export async function staffChangeMemberRole(_: AccessFormState, data: FormData): Promise<AccessFormState> {
+  const reference = text(data, "reference");
+  try {
+    await staffCall(`/staff-api/team/${reference}/role`, "PUT", { roleId: text(data, "roleId") });
+  } catch (error) {
+    return failure(error);
+  }
+  redirect(`/staff/team/${reference}?saved=role`);
 }

@@ -15,7 +15,7 @@ export async function staffApproveManualPayment(_: ReviewFormState, data: FormDa
   } catch (error) {
     return failure(error);
   }
-  redirect(`/staff/payments?payment=${encodeURIComponent(reference)}&decided=approved`);
+  redirect(`/staff/payments/${encodeURIComponent(reference)}?decided=approved`);
 }
 
 export async function staffRejectManualPayment(_: ReviewFormState, data: FormData): Promise<ReviewFormState> {
@@ -26,7 +26,7 @@ export async function staffRejectManualPayment(_: ReviewFormState, data: FormDat
   } catch (error) {
     return failure(error);
   }
-  redirect(`/staff/payments?payment=${encodeURIComponent(reference)}&decided=rejected`);
+  redirect(`/staff/payments/${encodeURIComponent(reference)}?decided=rejected`);
 }
 
 export async function staffSaveSettings(_: ReviewFormState, data: FormData): Promise<ReviewFormState> {

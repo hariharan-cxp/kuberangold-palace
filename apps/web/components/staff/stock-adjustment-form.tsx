@@ -1,23 +1,40 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { ConfirmSubmit } from "@/components/workspace/dialog";
+import { Choice, Field, FormActions, FormError, RequiredLegend, Section } from "@/components/workspace/form";
 import { staffAdjustStock } from "@/lib/stock/stock-actions";
 
 const reasons = ["Stock count correction", "Damaged", "Lost or missing", "Returned to vendor", "Correcting a stock receipt"];
 
 /** Adds or removes units of one SKU. Every adjustment needs a reason and appears in the SKU's stock history. */
-export function StockAdjustmentForm({ sku, stock }: { sku: string; stock: number }) {
+export function StockAdjustmentForm({ sku, stock, name }: { sku: string; stock: number; name: string }) {
   const [state, action, pending] = useActionState(staffAdjustStock, {});
-  return <form action={action} className="palace-editor">
+  const [direction, setDirection] = useState("add");
+  const [amount, setAmount] = useState("");
+  const units = /^\d+$/.test(amount) ? Number(amount) : 0;
+  const after = direction === "remove" ? stock - units : stock + units;
+  return <form action={action} className="ws-form">
+    <RequiredLegend />
+    <FormError error={state.error} />
     <input type="hidden" name="sku" value={sku} />
-    <div className="palace-fields">
-      <label>Change<select name="direction" defaultValue="add"><option value="add">Add units</option><option value="remove">Remove units</option></select></label>
-      <label>Units<input name="amount" required inputMode="numeric" pattern="[1-9][0-9]*" maxLength={6} /></label>
-      <label>Reason<input name="reason" required minLength={3} maxLength={250} list="stock-reasons" placeholder="For example: stock count correction" /></label>
-    </div>
-    <datalist id="stock-reasons">{reasons.map((r) => <option key={r} value={r} />)}</datalist>
-    <small>Now in stock: {stock}. Stock can&apos;t go below zero.</small>
-    {state.error && <p role="alert">{state.error}</p>}
-    <button disabled={pending}>{pending ? "Saving…" : "Record adjustment"}</button>
+    <Section title="Change" description={`${name} has ${stock} unit${stock === 1 ? "" : "s"} in stock now. Stock can't go below zero.`}>
+      <fieldset className="ws-field" style={{ border: 0, padding: 0 }}>
+        <legend className="ws-label">Direction<span className="ws-required" aria-hidden>*</span></legend>
+        <div className="ws-choices ws-choices--grid">
+          <Choice type="radio" name="direction" value="add" checked={direction === "add"} onChange={() => setDirection("add")} hint="Found in a count, or a receipt was short">Add units</Choice>
+          <Choice type="radio" name="direction" value="remove" checked={direction === "remove"} onChange={() => setDirection("remove")} hint="Damaged, lost or returned to the vendor">Remove units</Choice>
+        </div>
+      </fieldset>
+      <Field label="Units" required hint={units ? `Stock after this change: ${after}` : undefined}>
+        <input name="amount" required inputMode="numeric" pattern="[1-9][0-9]*" maxLength={6} value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+      <Field label="Reason" required hint="Shown in the SKU's stock history.">
+        <input name="reason" required minLength={3} maxLength={250} list="stock-reasons" placeholder="For example: stock count correction" /></Field>
+      <datalist id="stock-reasons">{reasons.map((r) => <option key={r} value={r} />)}</datalist>
+    </Section>
+    <FormActions cancelHref={"/staff/stock/" + encodeURIComponent(sku)} submitLabel="Record adjustment" submit={
+      <ConfirmSubmit variant="primary" tone="primary" label="Record adjustment" pending={pending} title="Record this adjustment?"
+        message={`${direction === "remove" ? "Remove" : "Add"} ${units || "these"} unit${units === 1 ? "" : "s"} ${direction === "remove" ? "from" : "to"} ${sku}. Adjustments are permanent records; a mistake is corrected with another adjustment.`}
+        confirmLabel="Record adjustment" />} />
   </form>;
 }

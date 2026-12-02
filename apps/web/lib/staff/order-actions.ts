@@ -14,5 +14,5 @@ export async function staffReleaseOrder(_: ReleaseFormState, data: FormData): Pr
   } catch (error) {
     return { error: error instanceof PalaceApiError ? error.message : "Palace could not release this order." };
   }
-  redirect(`/staff/orders/${encodeURIComponent(number)}?released=1`);
+  redirect(`/staff/orders/${encodeURIComponent(number)}?done=released`);
 }

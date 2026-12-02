@@ -121,7 +121,8 @@ public class StaffSessionService {
         }
     }
 
-    private StaffMember ready(String authorization) {
+    /** Any active staff member who has set their own password. */
+    StaffMember ready(String authorization) {
         StaffMember member = current(authorization);
         if (member.mustChangePassword()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Set a new password before continuing.");

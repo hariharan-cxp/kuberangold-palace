@@ -21,7 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Waiting longer than {@value #OVERDUE_HOURS} hours is flagged overdue; nothing happens automatically.
  */
 @Service
-class ManualPaymentReviewService {
+public class ManualPaymentReviewService {
     static final int OVERDUE_HOURS = 48;
     private static final String SELECT = """
         select p.reference, o.number, c.reference, coalesce(c.full_name, o.shipping_address->>'fullName'), '••••••' || right(c.mobile, 4),
@@ -59,7 +59,7 @@ class ManualPaymentReviewService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found."));
     }
 
-    long awaitingCount() {
+    public long awaitingCount() {
         return db.queryForObject("select count(*) from palace.manual_payment where decision is null", Long.class);
     }
 

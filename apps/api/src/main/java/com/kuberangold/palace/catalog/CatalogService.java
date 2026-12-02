@@ -39,14 +39,14 @@ public class CatalogService {
         return PublicProduct.from(product);
     }
 
-    /** Collections that contain at least one published product, listing only their published products. */
+    /** Active collections that contain at least one published product, listing only their published products. */
     public List<ProductCollection> publishedCollections() {
         return listCollections(true);
     }
 
     public ProductCollection publishedCollection(String slug) {
         ProductCollection collection = repository.findCollection(slug, true);
-        if (collection.products().isEmpty()) throw CatalogRepository.notFound();
+        if (!collection.active() || collection.products().isEmpty()) throw CatalogRepository.notFound();
         return collection;
     }
 
@@ -119,6 +119,6 @@ public class CatalogService {
     private List<ProductCollection> listCollections(boolean publishedOnly) {
         return repository.findCollectionSlugs().stream()
             .map(slug -> repository.findCollection(slug, publishedOnly))
-            .filter(collection -> !publishedOnly || !collection.products().isEmpty()).toList();
+            .filter(collection -> !publishedOnly || (collection.active() && !collection.products().isEmpty())).toList();
     }
 }

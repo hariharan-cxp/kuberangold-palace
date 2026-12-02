@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 /** Staff → Orders: lists by stage and the full history of one order. */
 @Service
-class StaffOrderService {
+public class StaffOrderService {
     private static final String STATUS = """
         case when o.status in ('pending_payment', 'payment_failed') and o.reserved_until < now()
             and not exists (select 1 from palace.payment p where p.order_id = o.id and p.status = 'pending' and p.hold_until > now())
@@ -50,6 +50,15 @@ class StaffOrderService {
             case "refund" -> "exists (select 1 from palace.payment p where p.order_id = o.id and p.needs_refund)";
             default -> "true";
         };
+        return rows(where, "case when o.status = 'paid' and o.released_at is null then 0 else 1 end, o.placed_at desc", 200, query);
+    }
+
+    /** The latest orders by placed time, newest first (number breaks ties), for the staff Overview. */
+    public List<StaffOrderRow> recent(int limit) {
+        return rows("true", "o.placed_at desc, o.number desc", limit, "");
+    }
+
+    private List<StaffOrderRow> rows(String where, String order, int limit, String query) {
         String text = query == null ? "" : query.strip();
         String like = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         return db.query("select o.number, " + STATUS + """
@@ -62,14 +71,14 @@ class StaffOrderService {
             where (""" + where + ")" + """
              and (? = '' or o.number ilike ? or c.reference ilike ? or c.full_name ilike ? or o.shipping_address->>'fullName' ilike ?
                 or exists (select 1 from palace.customer_order_line l where l.order_id = o.id and l.sku ilike ?))
-            order by case when o.status = 'paid' and o.released_at is null then 0 else 1 end, o.placed_at desc limit 200
-            """, (rs, i) -> new StaffOrderRow(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant(), rs.getString(4), rs.getString(5),
+            """ + " order by " + order + " limit " + limit, (rs, i) -> new StaffOrderRow(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant(), rs.getString(4), rs.getString(5),
                 rs.getString(6), rs.getBigDecimal(7).toPlainString(), rs.getInt(8), rs.getString(9), instant(rs.getTimestamp(10)), rs.getBoolean(11),
                 rs.getString(12), rs.getBoolean(13)),
             text, like, like, like, like, like);
     }
 
-    java.util.Map<String, Long> counts() {
+    /** Stage counts with the same filters as the Orders tabs: ready, pack, dispatch and problems. */
+    public java.util.Map<String, Long> counts() {
         return db.queryForObject("""
             select count(*) filter (where o.status = 'paid' and o.released_at is null),
                 count(*) filter (where o.status = 'paid' and o.fulfilment_status = 'packing'),
