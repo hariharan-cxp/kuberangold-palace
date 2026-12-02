@@ -1,6 +1,11 @@
 # Staff Overview redesign plan
 
-Status: **proposed, waiting for the owner's approval**. Nothing in this plan is built yet.
+Status: **built** (2 December 2026). The owner approved O1–O3 and left out O4. Differences from the plan:
+
+- Recent activity shows the latest **5** events, not 10, so it lines up row for row with Recent stock receipts. Automatic events (expired orders, replaced checkouts, payment started) are left out of it.
+- Recent orders is a list like the other three cards (order number, customer and time, total, status) instead of a table, so both cards in each pair have equal height and their rows line up. Every row is 64 px.
+- Low stock and Recent stock receipts are both shown to roles that can see them; neither replaces the other.
+- `scripts/overview-check.mjs` covers the counts, waiting times, activity, roles, midnight IST cases and a failed section. It uses local `psql` with the `.env` connection when available, so a stuck Docker CLI can't hang it.
 
 The Overview at `/staff` is the first page every staff member sees. It should answer three questions in this order: *what needs me now*, *how is today going*, and *what just happened*. The page may scroll. An Admin sees everything; other roles see only their own areas, always in the same places.
 
@@ -57,7 +62,7 @@ To do                                                                    12 open
 ┌ Recent activity ────────────────────────┐┌ Recent stock receipts ──────── View all ┐   ← D. two equal columns
 │ 6:02 pm  KP-ORD-000150 dispatched · Ravi ││ KP-GRN-000004 · Chennai Gold · 8 units  │
 │ 5:58 pm  KP-ORD-000149 payment confirmed ││ … 5 receipts                            │
-│ … 10 events                              ││                                         │
+│ … 5 events                               ││                                         │
 └──────────────────────────────────────────┘└─────────────────────────────────────────┘
 ```
 
@@ -104,7 +109,7 @@ Each row: label, count pill, chevron, and a small **"oldest …"** age when the 
 
 ### D. Recent activity and Recent stock receipts (new)
 
-- **Recent activity** (`orders.view`): the latest 10 order events from the order history Palace already records (`customer_order_event`): placed, payment confirmed, released, packed, dispatched, delivered, delivery failed, cancelled, return requested, refunded. Each shows time, order number (link), event in plain words and who did it ("Customer" or the staff name). Staff with stock but not order permission see the latest 10 stock movements instead, with reason and who made them.
+- **Recent activity** (`orders.view`): the latest 5 order events from the order history Palace already records (`customer_order_event`): placed, payment confirmed, released, packed, dispatched, delivered, delivery failed, cancelled, return requested, refunded. Each shows time, order number (link), event in plain words and who did it ("Customer" or the staff name). Staff with stock but not order permission see the latest 5 stock movements instead, with reason and who made them.
 - **Recent stock receipts** (`stock.receive` or `vendors.manage`): latest 5 receipts with reference, vendor, received date and units. No supplier invoice number or cost.
 
 ### What stays off Overview
@@ -116,7 +121,7 @@ Charts, comparisons with earlier days, top products, sales by channel or method,
 `GET /staff-api/overview` gains:
 
 1. `oldest` timestamps per To do row, computed in the same query as each count (for example `min(released_at)` for Ready to pack).
-2. `activity`: the latest 10 order events, or the latest 10 stock movements for stock-only roles, permission-checked on the server.
+2. `activity`: the latest 5 order events, or the latest 5 stock movements for stock-only roles, permission-checked on the server.
 3. Today's four numbers stay as they are.
 
 No new tables or migrations. Each section still fails on its own and is listed in `unavailable`.

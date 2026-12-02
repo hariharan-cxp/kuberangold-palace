@@ -9,8 +9,14 @@ import { readFileSync } from "node:fs";
 const env = Object.fromEntries(readFileSync(process.argv[2] ?? ".env", "utf8").split("\n").filter((l) => l.includes("="))
   .map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
 const base = "http://127.0.0.1:8081";
+// Database access for fixtures: local psql with the .env connection when available, otherwise psql inside the Docker container.
+// Each statement times out after 30 s so a stuck database or Docker never hangs the check.
 const container = process.env.PALACE_DB_CONTAINER ?? "kuberangold-palace-postgres-1";
-const sql = (statement) => execFileSync("docker", ["exec", container, "psql", "-U", "palace", "-d", "palace", "-tAc", statement], { encoding: "utf8" }).trim();
+const localPsql = (() => { try { execFileSync("psql", ["--version"], { stdio: "ignore" }); return Boolean(env.PALACE_DB_USER); } catch { return false; } })();
+const sql = (statement) => (localPsql
+  ? execFileSync("psql", ["-h", "127.0.0.1", "-p", env.PALACE_DB_PORT || "5434", "-U", env.PALACE_DB_USER, "-d", "palace", "-tAc", statement],
+    { encoding: "utf8", timeout: 30_000, env: { ...process.env, PGPASSWORD: env.PALACE_DB_PASSWORD } })
+  : execFileSync("docker", ["exec", container, "psql", "-U", "palace", "-d", "palace", "-tAc", statement], { encoding: "utf8", timeout: 30_000 })).trim();
 const call = async (method, path, body, token) => {
   const r = await fetch(base + path, { method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
     body: body && JSON.stringify(body) });

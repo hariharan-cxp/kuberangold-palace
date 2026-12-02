@@ -305,6 +305,8 @@ Old staff URLs redirect: `?edit=`, `?vendor=`, `?sku=`, `?payment=`, `?pin=`, `?
 
 ### Staff Overview
 
+The Overview was redesigned again after owner feedback; [the Overview plan](staff-overview-plan.md) describes the current page (Today, To do by area, recent orders and low stock, recent activity and stock receipts). The paragraphs below describe the earlier version and its checks.
+
 Overview at `/staff` is an operational page. It shows role-aware shortcuts, actionable exceptions, the three order stages, today's placement, payment confirmation and delivery numbers, the five latest orders, and low-stock SKUs or recent stock receipts. Analytics owns charts and comparisons. Each activity number uses its own event timestamp and the Asia/Kolkata day boundary. Payment confirmations exclude late payments flagged for refund.
 
 `GET /staff-api/overview` reuses the queue definitions and checks permissions before reading each section. A section failure has an unavailable state. The published out-of-stock SKU count opens Stock with both the stock level and product status applied. The secondary panel can show a receipts failure when it would otherwise fall back to the receipts view.
