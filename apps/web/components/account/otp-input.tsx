@@ -2,8 +2,8 @@
 
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 
-/** Six single-digit boxes posted as one `code` field. Typing moves forward, Backspace moves back, paste fills all. */
-export function OtpInput({ length = 6 }: { length?: number }) {
+/** Four single-digit boxes posted as one `code` field. Typing moves forward, Backspace moves back, paste fills all. */
+export function OtpInput({ length = 4 }: { length?: number }) {
   const [digits, setDigits] = useState<string[]>(Array(length).fill(""));
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const focus = (i: number) => boxes.current[Math.max(0, Math.min(length - 1, i))]?.focus();

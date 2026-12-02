@@ -65,7 +65,7 @@ public class CustomerOtpService {
         requireConsoleDelivery();
         String mobile = normalizeIndianMobile(rawMobile);
         UUID challengeId = UUID.randomUUID();
-        String code = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));
+        String code = String.format(Locale.ROOT, "%04d", random.nextInt(10_000));
         int inserted = db.update("""
             insert into palace.customer_otp (mobile, challenge_id, code_hash, expires_at, resend_at)
             values (?, ?, ?, now() + make_interval(secs => ?), now() + make_interval(secs => ?))
@@ -84,7 +84,7 @@ public class CustomerOtpService {
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public SignedIn verifyCode(UUID challengeId, String code) {
         requireConsoleDelivery();
-        if (challengeId == null || code == null || !code.matches("[0-9]{6}")) throw invalidCode();
+        if (challengeId == null || code == null || !code.matches("[0-9]{4}")) throw invalidCode();
         OtpChallenge challenge = db.query("""
             select mobile, code_hash, expires_at > now(), attempts, used from palace.customer_otp where challenge_id = ? for update
             """, (row, index) -> new OtpChallenge(row.getString(1), row.getString(2),

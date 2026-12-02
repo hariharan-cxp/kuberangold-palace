@@ -11,7 +11,7 @@ import { customerAccountStep, type AuthFlow, type AuthStage } from "@/lib/accoun
 
 /** Heading and subtitle for each step after the first; the card supplies the first step's copy. */
 function stepCopy(flow: AuthFlow, stage: AuthStage, mobile?: string): [string, string] {
-  if (stage === "otp") return ["Verify OTP", `Enter the OTP sent to ${mobile ?? "your mobile number"}`];
+  if (stage === "otp") return ["Verify OTP", `Enter the 4-digit OTP sent to ${mobile ?? "your mobile number"}`];
   if (stage === "password") {
     if (flow === "signin") return ["Create password", "Set a password so you can sign in faster next time."];
     return ["Create password", "Enter your new password below."];
@@ -34,7 +34,7 @@ export function AccountFlowForm({ flow, next, mobile, title, intro }: { flow: Au
     const get = (key: string) => String(data.get(key) ?? "").trim();
     const found: Record<string, string | undefined> = {};
     if (intent === "request") found.mobile = mobileError(get("mobile"));
-    if (intent === "verify" && !/^\d{6}$/.test(get("code"))) found.code = "Enter the 6-digit OTP.";
+    if (intent === "verify" && !/^\d{4}$/.test(get("code"))) found.code = "Enter the 4-digit OTP.";
     if (intent === "password") {
       found.password = newPasswordError(String(data.get("password") ?? ""));
       if (!found.password && data.get("password") !== data.get("confirm")) found.confirm = "Passwords don't match.";

@@ -480,6 +480,99 @@
 .ws-find-list small { margin-left: auto; color: var(--ws-faint); font-size: 12px; }
 .ws-find-hint { margin: 0; padding: 10px 16px; border-top: 1px solid var(--ws-border); color: var(--ws-faint); font-size: 12px; }
 
+/* ---------- Shared two-column grid ---------- */
+.ws-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
+.ws-section-title { margin: 8px 0 12px; font-size: 16px; font-weight: 800; }
+
+/* ---------- Sign-in ---------- */
+.ws-auth { display: grid; place-items: center; min-height: 100dvh; padding: 24px 16px; background: var(--ws-canvas); }
+.ws-auth-card { display: grid; gap: 20px; width: min(420px, 100%); padding: 32px; border: 1px solid var(--ws-border); border-radius: 16px; background: var(--ws-surface); box-shadow: 0 1px 2px rgba(31, 27, 24, .04); }
+.ws-auth-brand { display: grid; justify-items: center; gap: 6px; padding-bottom: 4px; }
+.ws-auth-brand span { color: var(--ws-muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.ws-auth-card h1 { font-size: 22px; font-weight: 800; }
+.ws-auth-card > p, .ws-auth-head p { margin: 0; color: var(--ws-muted); }
+.ws-auth-head { display: grid; gap: 4px; }
+.ws-auth-card form { display: grid; gap: 16px; }
+.ws-auth-card .ws-btn { width: 100%; min-height: 44px; }
+.ws-auth-foot { margin: 0; color: var(--ws-muted); font-size: 13px; text-align: center; }
+.ws-password { position: relative; }
+.ws-password input { padding-right: 44px !important; }
+.ws-password button { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); }
+.ws-rules { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ws-muted); }
+.ws-rules li { display: flex; align-items: center; gap: 6px; }
+.ws-rules svg { width: 14px; height: 14px; }
+.ws-rules li[data-ok="true"] { color: var(--ws-success); }
+
+/* ---------- Print and motion ---------- */
+@media print {
+  .ws-app { display: block; background: #fff; }
+  .ws-sidebar, .ws-topbar, .ws-no-print, .ws-toasts { display: none !important; }
+  .ws-main { max-width: none; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-app *, .ws-auth * { transition: none !important; animation: none !important; }
+}
+
+/* Hidden attribute wins over component display rules. */
+.ws-bulkbar[hidden], .ws-shell [hidden] { display: none !important; }
+
+/* Ordered pick list (collection products): wraps under the name on phones. */
+.ws-picklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ws-picklist li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border: 1px solid var(--ws-border); border-radius: var(--ws-radius); background: #fff; }
+.ws-picklist-pos { width: 22px; color: var(--ws-faint); font-weight: 700; }
+.ws-picklist-name { flex: 1 1 200px; min-width: 0; }
+.ws-picklist-name small { display: block; color: var(--ws-muted); font-size: 12px; overflow-wrap: anywhere; }
+.ws-picklist-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+
+/* ---------- Tables fit the screen; rows scroll inside ----------
+   A list page (main holds a .ws-list card) is exactly one screen tall: header, tabs and search stay put, rows scroll inside
+   the table with the column headings pinned, and the pager stays at the bottom. Tables inside cards on view pages
+   scroll within their own area. On very short screens the page scrolls instead, so the table never gets too small. */
+.ws-table th { z-index: 2; }
+.ws-main-col:has(> .ws-main > .ws-list) { height: 100dvh; overflow: hidden; }
+.ws-main:has(> .ws-list) { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; padding-bottom: 24px; }
+.ws-main:has(> .ws-list) > * { flex: none; }
+.ws-main > .ws-list { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 340px; overflow: hidden; }
+.ws-list > * { flex: none; }
+.ws-list > .ws-table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.ws-card:not(.ws-list) .ws-table-scroll { max-height: min(60vh, 560px); overflow: auto; overscroll-behavior: contain; }
+.ws-table-scroll { scrollbar-width: thin; }
+@media (max-width: 767px) {
+  .ws-main:has(> .ws-list) { padding-bottom: 16px; }
+  .ws-main > .ws-list { min-height: 300px; }
+}
+@media print {
+  .ws-main-col:has(> .ws-main > .ws-list) { height: auto; overflow: visible; }
+  .ws-list > .ws-table-scroll, .ws-card .ws-table-scroll { max-height: none; overflow: visible; }
+}
+
+/* ---------- Uniform rows ----------
+   Every table row has the same height: a title line plus one small line fits, longer text is cut with an ellipsis
+   (the full text is on the view page). Phone card mode keeps natural heights. */
+@media (min-width: 768px) {
+  .ws-table tbody td { height: 64px; padding-top: 0; padding-bottom: 0; white-space: nowrap; }
+  .ws-table tbody td:not(.ws-td-actions):not(.ws-td-check) { max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+  .ws-table tbody td small, .ws-primary-cell, .ws-primary-cell > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ws-table tbody td .ws-badges { flex-wrap: nowrap; }
+  .ws-table .ws-with-thumb { min-width: 0; }
+}
+
+/* The storefront reserves room for its phone bottom bar on <body>; the staff workspace has no such bar. */
+body:has(> .ws-app), body:has(> .ws-auth), body:has(.ws-app), body:has(.ws-auth) { padding-bottom: 0; }
+
+/* Row-action tooltips: the last one opens to the left so the table edge never cuts it off. */
+.ws-row-actions > :last-child[data-tip]:hover::after, .ws-row-actions > :last-child[data-tip]:focus-visible::after,
+.ws-row-actions > :last-child [data-tip]:hover::after, .ws-row-actions > :last-child [data-tip]:focus-visible::after { left: auto; right: 0; transform: none; }
+.ws-switch:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
+
+/* Keyboard focus is black in the workspace (the storefront's gold outline is for the shop). */
+:is(.ws-app, .ws-auth) :is(a, button):focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
+
+/* Profile menu shortcuts. */
+.ws-menu-label { margin: 4px 10px 2px; color: var(--ws-faint); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.ws-menu-item .ws-kbd { margin-left: auto; }
+.ws-menu { max-height: calc(100dvh - var(--ws-topbar) - 16px); overflow-y: auto; }
+
 /* ---------- Overview (docs/staff-overview-plan.md) ----------
    Today (four stat cards), To do (four area cards), then equal two-column pairs: recent orders and low stock, recent activity
    and stock receipts. A role always gets the same cards; only numbers change. The page scrolls normally. */
