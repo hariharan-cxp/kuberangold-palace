@@ -23,8 +23,8 @@ git clone https://github.com/hariharan-cxp/kuberangold-palace.git /apps/kuberang
 chown -R kuberangold-palace:kuberangold-palace /apps/kuberangold-palace
 
 cd /apps/kuberangold-palace/apps/web
-test -f public/storefront-reference/home-sections.html
-test -f public/storefront-reference/hero-slides.js
+test -f public/stock/credits.json
+test -f public/stock/pendant-diamond-heart.webp
 
 palace_node_path=/opt/node-v26.13.1-linux-x64/bin
 test -x "$palace_node_path/node"
@@ -106,12 +106,12 @@ If `certbot` is missing, install `python3-certbot-nginx` through apt first. The 
 ```bash
 curl -sSI http://kuberangoldpalace.com/
 curl -fsS -o /dev/null https://kuberangoldpalace.com/
-curl -fsS -o /dev/null https://kuberangoldpalace.com/storefront-reference/home-sections.html
-curl -fsS -o /dev/null https://kuberangoldpalace.com/storefront-reference/hero-slides.js
-curl -fsS -o /dev/null 'https://kuberangoldpalace.com/collections?q=Gold'
+curl -fsS -o /dev/null https://kuberangoldpalace.com/stock/pendant-diamond-heart.webp
+curl -fsS -o /dev/null https://kuberangoldpalace.com/credits
+curl -fsS -o /dev/null 'https://kuberangoldpalace.com/shop?metal=gold'
 ```
 
-Expect the HTTP request to redirect to HTTPS. In a browser, open the homepage, wait for the hero to advance, and check the photo, caption, and collection link. If the homepage returns 502, check `systemctl status kuberangold-palace-web.service --no-pager` and `journalctl -u kuberangold-palace-web.service -n 50 --no-pager`.
+Expect the HTTP request to redirect to HTTPS. In a browser, open the homepage, wait for the hero to advance, and check the photo, caption, and shop link. If the homepage returns 502, check `systemctl status kuberangold-palace-web.service --no-pager` and `journalctl -u kuberangold-palace-web.service -n 50 --no-pager`.
 
 For later updates, fetch and check out the intended revision with your GitHub-authenticated account, rerun the dependency install and build above, then restart `kuberangold-palace-web.service` and repeat the HTTPS checks.
 

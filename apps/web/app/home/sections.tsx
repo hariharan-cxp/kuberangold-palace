@@ -1,172 +1,141 @@
-import { CampaignCarousel } from "./campaign-carousel";
-import { bestPicks, bestPicksMobile, collection, curated, media, trending, type Product } from "./content";
+import Link from "next/link";
+import { Icon, type IconName } from "../storefront/icons";
+import { ProductCard } from "../storefront/product-card";
+import { categories, heritage, metals, stock, storyBanner, toCard, underBudget } from "../storefront/stock";
 import { Rail } from "./rail";
-import styles from "./home.module.css";
 
-const categories = ["Chains", "Nosepins", "Necklaces", "Earrings", "Rings", "Bangles", "Pendants"] as const;
-
-export function CategoryShowcase() {
+function Heading({ id, eyebrow, title, text }: { id: string; eyebrow?: string; title: string; text?: string }) {
   return (
-    <section className={styles.categories} id="collections" aria-labelledby="category-heading">
-      <div className={styles.categoryContent}>
-        <h2 id="category-heading">Jewellery categories</h2>
-        <div className={styles.mosaic}>
-          {categories.map(category => (
-            <div key={category} id={category.toLowerCase()}>
-              <img src={media(`${category}.jpeg`)} width={526} height={638} alt="" loading="lazy" />
-              <span>{category}</span>
-            </div>
-          ))}
-        </div>
+    <header className="sf-heading">
+      {eyebrow && <p className="sf-eyebrow">{eyebrow}</p>}
+      <h2 id={id}>{title}</h2>
+      {text && <p>{text}</p>}
+    </header>
+  );
+}
+
+export function CategoryCircles() {
+  return (
+    <section className="sf-section sf-width" aria-labelledby="sf-cat-title">
+      <Heading id="sf-cat-title" title="Shop by Category" text="Find the piece you are looking for." />
+      <ul className="sf-circles">
+        {categories.map((category) => (
+          <li key={category.slug}>
+            <Link href={`/shop?category=${category.slug}`}>
+              <span className="sf-circle"><img src={stock(category.image)} alt="" loading="lazy" /></span>
+              <span>{category.name}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function MetalTiles() {
+  return (
+    <section className="sf-section sf-width" aria-labelledby="sf-metal-title">
+      <Heading id="sf-metal-title" eyebrow="Collections" title="Shop by Metal" />
+      <div className="sf-tiles">
+        {metals.map((metal) => (
+          <Link key={metal.name} href={metal.href} className="sf-tile">
+            <img src={stock(metal.image)} alt="" loading="lazy" />
+            <span className="sf-tile-copy"><strong>{metal.name}</strong><span>{metal.text}</span></span>
+          </Link>
+        ))}
       </div>
     </section>
   );
 }
 
-type Campaign = { title: string; subtitle: string; image: string; mobile?: string };
-const madeForYou: Campaign = { title: "Made For You", subtitle: "Minimal", image: "demifine-v2.jpeg", mobile: "demifineRes-v2.jpeg" };
-const yetStriking: Campaign = { title: "Yet Striking", subtitle: "Subtle", image: "palace-demi-fine-chain.webp" };
-
-function CampaignPanel({ campaign }: { campaign: Campaign }) {
+export function StoryBanner() {
   return (
-    <section className={styles.banner} id={campaign === madeForYou ? "gold-jewellery" : undefined} aria-label={campaign.title}>
-      <picture>
-        {campaign.mobile && <source media="(max-width: 575px)" srcSet={media(campaign.mobile)} />}
-        <img src={media(campaign.image)} alt="" width={3840} height={1580} loading="lazy" />
-      </picture>
-      <div className={styles.bannerCopy}>
-        <p>{campaign.subtitle}</p>
-        <h2>{campaign.title}</h2>
-        <a className={styles.cta} href={collection()}>Explore gold jewellery</a>
+    <section className="sf-story" aria-labelledby="sf-story-title">
+      <img src={stock(storyBanner.image)} alt={storyBanner.alt} loading="lazy" />
+      <div className="sf-story-copy">
+        <p className="sf-eyebrow">The Heritage Edit</p>
+        <h2 id="sf-story-title">Craft that carries a story</h2>
+        <p>Collar, fringe and link necklaces that draw on temple-jewellery traditions, finished for today.</p>
+        <Link href="/shop?category=necklaces" className="sf-button">Shop necklaces</Link>
       </div>
     </section>
   );
 }
 
-function ProductCard({ product, isNew }: { product: Product; isNew?: boolean }) {
-  const [name, image, query, price, originalPrice] = product;
+export function BudgetRail() {
   return (
-    <article className={styles.product}>
-      <a href={collection(query)}>
-        <img src={media(image)} alt="" width={640} height={562} loading="lazy" />
-        {isNew && <span className={styles.newBadge}>New</span>}
-        <h3>{name}</h3>
-        <p>{price} {originalPrice && <del>{originalPrice}</del>}</p>
-      </a>
-    </article>
-  );
-}
-
-function ProductRail({ label, title, subtitle, products, mobile, isNew }: {
-  label: string; title: string; subtitle?: string; products: readonly Product[];
-  mobile?: readonly Product[]; isNew?: boolean;
-}) {
-  return (
-    <section className={styles.section} aria-label={title}>
-      <SectionHeading label={label} title={title} subtitle={subtitle} />
-      {mobile && <div className={styles.mobileRail}>
-        <Rail label="products">{mobile.map((product, index) => <ProductCard key={index} product={product} />)}</Rail>
-      </div>}
-      <div className={mobile ? styles.desktopRail : undefined}>
-        <Rail label="products">{products.map((product, index) => <ProductCard key={index} product={product} isNew={isNew} />)}</Rail>
+    <section className="sf-section sf-section--tint" aria-labelledby="sf-budget-title">
+      <div className="sf-width">
+        <Heading id="sf-budget-title" eyebrow="Gifts within reach" title="Under ₹25,000" text="Fine jewellery to give, or to keep." />
+        <Rail label="jewellery under ₹25,000">
+          {underBudget.map((item) => <ProductCard key={item.image} product={toCard(item)} />)}
+        </Rail>
+        <div className="sf-center"><Link href="/shop?price=15000-30000" className="sf-button sf-button--outline">Shop by price</Link></div>
       </div>
     </section>
   );
 }
 
-function SectionHeading({ label, title, subtitle }: {label?: string; title: string; subtitle?: string}) {
-  return <header className={styles.sectionHeading}>
-    {label && <p>{label}</p>}
-    <h2>{title}</h2>
-    {subtitle && <p>{subtitle}</p>}
-  </header>;
-}
-
-type Tile = readonly [title: string, image: string, query?: string, mobile?: string];
-const gifts: readonly Tile[] = [
-  ["Women", "perfect-women.jpeg", "Gold", "perfect-womenRes.jpeg"],
-  ["Men", "perfect-men.jpeg", "Gold", "perfect-menRes.jpeg"],
-  ["Kids", "perfect-kids.jpeg", "", "perfect-kidsRes.jpeg"],
-];
-const silver: readonly Tile[] = [
-  ["Pendant With Chain", "loveofsilver1.jpeg", "Necklaces", "loveofsilverRes1.jpeg"],
-  ["Discover Rings", "loveofsilver2.jpeg", "Rings", "loveofsilverRes2.jpeg"],
-];
-const savings: readonly Tile[] = [
-  ["Gift Card", "futuresavings-1.jpeg"],
-  ["Save Small. Celebrate Big.", "futuresavings-2.jpeg"],
-  ["A smart way to save.", "futuresavings-3.jpeg"],
-  ["Your bright future begins with the right choice.", "futuresavings-4.jpeg"],
-];
-
-function EditorialTile({ tile, caption }: { tile: Tile; caption?: boolean }) {
-  const [title, image, query, mobile] = tile;
-  const content = <>
-    <picture>
-      {mobile && <source media="(max-width: 575px)" srcSet={media(mobile)} />}
-      <img src={media(image)} alt={caption ? "" : title} loading="lazy" width={640} height={640} />
-    </picture>
-    {caption && <span>{title}</span>}
-  </>;
-  return query === undefined ? <div className={styles.tile}>{content}</div>
-    : <a className={styles.tile} href={collection(query)}>{content}</a>;
-}
-
-function EditorialCollections({ label, title, subtitle, tiles, carousel, caption, className, id }: {
-  label?: string; title: string; subtitle?: string; tiles: readonly Tile[]; carousel?: boolean; caption?: boolean; className?: string; id?: string;
-}) {
-  const items = tiles.map(tile => <EditorialTile key={tile[0]} tile={tile} caption={caption} />);
-  return <section className={className ? `${styles.section} ${className}` : styles.section} id={id} aria-label={title}>
-    <SectionHeading title={title} label={label} subtitle={subtitle} />
-    {carousel ? <Rail label="collections">{items}</Rail> : <div className={styles.tiles}>{items}</div>}
-  </section>;
-}
-
-export function HomeSections() {
+export function HeritageGrid() {
   return (
-    <>
-      <CategoryShowcase />
-      <CampaignPanel campaign={madeForYou} />
-      <ProductRail label="TRENDING NOW" title="What's Catching The Light"
-        subtitle="It's one season with so many reasons to give" products={trending} />
-      <section className={styles.featured} aria-label="Featured campaigns">
-        <div><p>Go Ahead</p><h2>Take The Spotlight</h2><a className={styles.cta} href={collection()}>View Our Collection</a></div>
-        <div><p>Because Some Moments</p><h2>Deserve Diamonds</h2><a className={styles.cta} href={collection()}>Explore Now</a></div>
-      </section>
-      <EditorialCollections title="Find the Perfect Present" subtitle="It's One Season With So Many Reasons To Give" tiles={gifts} className={styles.gifts} caption />
-      <CampaignPanel campaign={yetStriking} />
-      <ProductRail label="BEST PICKS UNDER ₹25K" title="Effortless Luxury, Accessible Always." products={bestPicks} mobile={bestPicksMobile} />
-      <CampaignCarousel />
-      <section className={styles.mobileFeature} aria-label="Try First">
-        <img src={media("tryon-bg-v1.avif")} alt="" width={640} height={800} loading="lazy" />
-        <div><h2>Try First</h2><p>Fall In Love Later</p></div>
-      </section>
-      <EditorialCollections title="For The Love Of Silver" tiles={silver} className={styles.silver} id="silver-jewellery" />
-      <ProductRail label="CURATED FOR YOU" title="Hand-Picked, Just For Today." products={curated} isNew />
-      <section className={styles.custom} aria-label="Product Customization">
-        <img src={media("Star-1.png")} width={28} height={28} alt="" loading="lazy" />
-        <p>Every Detail, Every Curve,</p>
-        <h2>Every Sparkle - Custom-Crafted</h2>
-        <p>To Celebrate Your Individuality</p>
-      </section>
-      <section className={styles.occasion} id="occasion-title">
-        <SectionHeading title="What's the Occasion ?" subtitle="What Are We Celebrating Today?" />
-        <div className={styles.occasionLinks}>
-          {[["Anniversary", "♥"], ["Birthdays", "✧"], ["Festive", "❀"]].map(([name, symbol]) => (
-            <a key={name} href={collection("Gold")}><span aria-hidden="true">{symbol}</span>{name}</a>
-          ))}
-        </div>
-      </section>
-      <EditorialCollections label="INVEST & SAVE" title="For Your Future Savings" subtitle="Smart Choices For Lasting Value That Grows With You" tiles={savings} className={styles.savings} carousel />
-      <section className={styles.mobileFeature} aria-label="Digi Gold">
-        <img src={media("Invest-save.AVIF")} alt="" width={640} height={800} loading="lazy" />
-        <div><p>INVEST &amp; SAVE</p><h2>Digi Gold</h2><p>Smart Choices For Lasting Value.</p></div>
-      </section>
-      <section className={styles.about} id="about-palace">
-        <h2>About Kuberangold Palace</h2>
-        <p>Explore our gold and silver jewellery collections.</p>
-        <a href={collection()}>Browse jewellery</a>
-      </section>
-    </>
+    <section className="sf-section sf-width" aria-labelledby="sf-heritage-title">
+      <Heading id="sf-heritage-title" eyebrow="Statement pieces" title="Heirlooms in the Making" text="Pieces to wear on the big days and pass on after." />
+      <div className="sf-grid sf-grid--6">
+        {heritage.map((item) => <ProductCard key={item.image} product={toCard(item)} />)}
+      </div>
+    </section>
+  );
+}
+
+const occasions: readonly [IconName, string, string, string][] = [
+  ["gem", "Wedding", "Bridal sets, bangles and rings", "/shop?metal=gold"],
+  ["heart", "Anniversary", "Solitaires and diamond pendants", "/shop?category=rings"],
+  ["gift", "Birthday", "Everyday earrings and chains", "/shop?category=earrings"],
+  ["certificate", "Festive", "Traditional gold for every celebration", "/shop?category=bangles"],
+];
+
+export function Gifting() {
+  return (
+    <section className="sf-section sf-width" id="gifting" aria-labelledby="sf-gift-title">
+      <Heading id="sf-gift-title" eyebrow="Gifting" title="What Are We Celebrating?" />
+      <ul className="sf-occasions">
+        {occasions.map(([icon, name, text, href]) => (
+          <li key={name}>
+            <Link href={href}>
+              <Icon name={icon} size={34} />
+              <strong>{name}</strong>
+              <span>{text}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const faqs = [
+  ["How do I sign in to Kuberangold Palace?", "Use your mobile number. We send a one-time code to verify it, so there is no password to remember."],
+  ["Can I pay with my KuberanGold INR Wallet?", "If your Palace account is linked to a KuberanGold account with the same verified mobile number, you will be able to use available wallet funds for eligible purchases once wallet payment is ready. Everyone else pays through our secure payment gateway."],
+  ["How do I find the right ring size?", "Each ring lists the sizes it is made in. Choose your size on the product page to see its exact price, weight and availability."],
+  ["How is the price of a piece worked out?", "Product pages show the price for each size. Where available, open the price breakdown to see metal, making, stone and tax charges."],
+] as const;
+
+export function AboutAndFaq() {
+  return (
+    <section className="sf-section sf-width sf-about" aria-labelledby="sf-about-title">
+      <div>
+        <h2 id="sf-about-title">Buy Gold and Silver Jewellery Online at Kuberangold Palace</h2>
+        <p>Kuberangold Palace brings gold, diamond and silver jewellery to your door. Browse rings, earrings, necklaces, chains, pendants and bangles, compare sizes and prices on every product, and sign in with your mobile number to keep track of what you love.</p>
+      </div>
+      <div>
+        <h2 className="sf-faq-title">Frequently Asked Questions</h2>
+        {faqs.map(([question, answer]) => (
+          <details key={question} className="sf-faq">
+            <summary>{question}<Icon name="chevronDown" size={18} /></summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }

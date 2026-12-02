@@ -24,3 +24,5 @@ management:
   endpoint:
     health:
       show-details: never
+
+spring.mvc.problemdetails.enabled: true

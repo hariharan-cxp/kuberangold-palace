@@ -1,39 +1,63 @@
 import Image from "next/image";
 import Link from "next/link";
+import { serviceHighlights } from "./site-header";
+import { Icon } from "./storefront/icons";
+import { categories } from "./storefront/stock";
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="page-width footer-grid">
-        <div className="footer-brand">
+    <footer className="sf-footer">
+      <ul className="sf-width sf-assurance" aria-label="Palace services">
+        {serviceHighlights.map(([icon, text]) => <li key={text}><Icon name={icon} size={30} /><span>{text}</span></li>)}
+      </ul>
+
+      <div className="sf-width sf-footer-grid">
+        <div className="sf-footer-brand">
           <Link href="/" aria-label="Kuberangold Palace home">
-            <Image src="/brand/header-footer/footer-full-640w.png" alt="Kuberangold Palace" width={230} height={41} />
+            <Image src="/brand/header-footer/footer-full-640w.png" alt="Kuberangold Palace" width={220} height={40} />
           </Link>
-          <p>Gold and silver jewellery.</p>
+          <p>Gold, diamond and silver jewellery, crafted and certified by Kuberangold Palace.</p>
         </div>
-        <nav aria-label="Shop footer">
-          <h2>Shop</h2>
-          <Link href="/#collections">Browse categories</Link>
-          <Link href="/#gold-jewellery">Gold jewellery</Link>
-          <Link href="/#silver-jewellery">Silver jewellery</Link>
-          <Link href="/#occasion-title">Shop by occasion</Link>
+        <nav aria-labelledby="sf-footer-shop">
+          <h2 id="sf-footer-shop">Jewellery</h2>
+          <ul>
+            {categories.slice(0, 6).map((category) => <li key={category.slug}><Link href={`/shop?category=${category.slug}`}>{category.name}</Link></li>)}
+          </ul>
         </nav>
-        <div>
-          <h2>Your account</h2>
-          <button type="button" className="footer-action" popoverTarget="palace-account-panel">Customer sign-in</button>
-        </div>
-        <div>
-          <h2>Palace staff</h2>
-          <button type="button" className="footer-action" popoverTarget="palace-staff-panel">Staff sign-in</button>
+        <nav aria-labelledby="sf-footer-metal">
+          <h2 id="sf-footer-metal">Shop by metal</h2>
+          <ul>
+            <li><Link href="/shop?metal=gold">Gold jewellery</Link></li>
+            <li><Link href="/shop?q=diamond">Diamond jewellery</Link></li>
+            <li><Link href="/shop?metal=silver">Silver jewellery</Link></li>
+            <li><Link href="/shop">All jewellery</Link></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="sf-footer-help" id="help">
+          <h2 id="sf-footer-help">Customer care</h2>
+          <ul>
+            <li><Link href="/account">My Palace</Link></li>
+            <li><Link href="/account/sign-in">Sign in</Link></li>
+            <li><Link href="/account/sign-up">Create an account</Link></li>
+            <li><Link href="/account">Track your order</Link></li>
+          </ul>
+        </nav>
+        <div className="sf-footer-contact" id="stores">
+          <h2>Visit Palace</h2>
+          <p><Icon name="store" size={18} />Showroom details are coming soon.</p>
+          <p><Icon name="mail" size={18} />Write to us from My Palace once you sign in.</p>
         </div>
       </div>
-      <aside className="storefront-account-panel" id="palace-staff-panel" popover="auto" aria-labelledby="palace-staff-title">
-        <button type="button" className="storefront-account" popoverTarget="palace-staff-panel"
-          popoverTargetAction="hide" aria-label="Close staff sign-in">×</button>
-        <h2 id="palace-staff-title">Staff sign-in</h2>
-        <p>Palace staff sign-in is currently unavailable.</p>
-      </aside>
-      <div className="page-width footer-bottom">© {new Date().getFullYear()} Kuberangold Palace</div>
+
+      <div className="sf-footer-bottom">
+        <div className="sf-width sf-footer-bottom-row">
+          <span>© {new Date().getFullYear()} Kuberangold Palace. All rights reserved.</span>
+          <nav aria-label="Footer legal">
+            <Link href="/credits">Photo credits</Link>
+            <Link href="/staff/sign-in">Staff sign-in</Link>
+          </nav>
+        </div>
+      </div>
     </footer>
   );
 }

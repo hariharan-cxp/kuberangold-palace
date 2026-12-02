@@ -1,62 +1,66 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { collection, heroSlides, media } from "./content";
-import styles from "./home.module.css";
+import { Icon } from "../storefront/icons";
+import { heroSlides, stock } from "../storefront/stock";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
-  const [title, description, action, query] = heroSlides[active];
+  const count = heroSlides.length;
+  const go = (index: number) => setActive((index + count) % count);
 
   useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const section = root.current;
     if (!section) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let timer: number | undefined;
-
-    function schedule() {
+    const schedule = () => {
       window.clearInterval(timer);
-      if (motion.matches || document.hidden || section?.matches(":focus-within")) return;
-      timer = window.setInterval(() => {
-        setActive(index => (index + 1) % heroSlides.length);
-      }, 6000);
-    }
-
-    function onFocusOut(event: FocusEvent) {
-      if (!section?.contains(event.relatedTarget as Node | null)) {
-        window.clearTimeout(focusTimer);
-        focusTimer = window.setTimeout(schedule, 0);
-      }
-    }
-
-    let focusTimer: number | undefined;
-    schedule();
-    section.addEventListener("focusin", schedule);
-    section.addEventListener("focusout", onFocusOut);
+      if (motion.matches || document.hidden || section.matches(":hover, :focus-within")) return;
+      timer = window.setInterval(() => setActive((index) => (index + 1) % count), 6000);
+    };
+    const events = ["mouseenter", "mouseleave", "focusin", "focusout"] as const;
+    const later = () => window.setTimeout(schedule, 0);
+    events.forEach((name) => section.addEventListener(name, later));
     document.addEventListener("visibilitychange", schedule);
     motion.addEventListener("change", schedule);
+    schedule();
     return () => {
       window.clearInterval(timer);
-      window.clearTimeout(focusTimer);
-      section.removeEventListener("focusin", schedule);
-      section.removeEventListener("focusout", onFocusOut);
+      events.forEach((name) => section.removeEventListener(name, later));
       document.removeEventListener("visibilitychange", schedule);
       motion.removeEventListener("change", schedule);
     };
-  }, []);
+  }, [count]);
 
   return (
-    <section className={styles.hero} ref={root} aria-label="Featured collection">
-      {heroSlides.map(([name, , , , image, alt, position], index) => (
-        <img key={name} className={styles.heroMedia} data-active={index === active}
-          src={media(image)} alt={alt} aria-hidden={index !== active}
-          style={{ objectPosition: position }} fetchPriority={index === 0 ? "high" : "low"} />
+    <section className="sf-hero" ref={root} aria-roledescription="carousel" aria-label="Featured collections">
+      {heroSlides.map((slide, index) => (
+        <div key={slide.image} className="sf-hero-slide" data-active={index === active} aria-hidden={index !== active}
+          role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}`}>
+          <img src={stock(slide.image)} alt={slide.alt} style={{ objectPosition: slide.position }}
+            fetchPriority={index === 0 ? "high" : "low"} loading={index === 0 ? "eager" : "lazy"} />
+          <div className="sf-width sf-hero-copy">
+            <p className="sf-eyebrow">{slide.eyebrow}</p>
+            {index === 0 ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>}
+            <p>{slide.text}</p>
+            <Link href={slide.href} className="sf-button sf-button--light" tabIndex={index === active ? 0 : -1}>{slide.action}</Link>
+          </div>
+        </div>
       ))}
-      <div className={styles.heroCopy}>
-        <h1>{title}</h1>
-        <p>{description}</p>
-        <a className={styles.cta} href={collection(query)}>{action}</a>
+      <button type="button" className="sf-hero-arrow sf-hero-arrow--prev" onClick={() => go(active - 1)} aria-label="Previous slide">
+        <Icon name="chevronLeft" />
+      </button>
+      <button type="button" className="sf-hero-arrow sf-hero-arrow--next" onClick={() => go(active + 1)} aria-label="Next slide">
+        <Icon name="chevronRight" />
+      </button>
+      <div className="sf-hero-dots">
+        {heroSlides.map((slide, index) => (
+          <button key={slide.image} type="button" aria-label={`Show slide ${index + 1}`} aria-current={index === active}
+            onClick={() => go(index)} />
+        ))}
       </div>
     </section>
   );

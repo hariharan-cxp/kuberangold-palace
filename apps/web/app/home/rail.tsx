@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import styles from "./home.module.css";
+import { Icon } from "../storefront/icons";
 
 export function Rail({ children, label }: { children: ReactNode; label: string }) {
   const track = useRef<HTMLDivElement>(null);
@@ -10,13 +10,10 @@ export function Rail({ children, label }: { children: ReactNode; label: string }
   useEffect(() => {
     const element = track.current;
     if (!element) return;
-    function measure() {
-      if (!element) return;
-      setEdges({
-        start: element.scrollLeft <= 1,
-        end: element.scrollLeft + element.clientWidth >= element.scrollWidth - 1,
-      });
-    }
+    const measure = () => setEdges({
+      start: element.scrollLeft <= 1,
+      end: element.scrollLeft + element.clientWidth >= element.scrollWidth - 1,
+    });
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     element.addEventListener("scroll", measure, { passive: true });
@@ -29,22 +26,22 @@ export function Rail({ children, label }: { children: ReactNode; label: string }
 
   function step(direction: number) {
     const element = track.current;
-    const card = element?.firstElementChild;
-    if (!element || !card) return;
-    const gap = parseFloat(getComputedStyle(element).columnGap);
+    if (!element) return;
     element.scrollBy({
-      left: direction * (card.getBoundingClientRect().width + gap),
+      left: direction * element.clientWidth * 0.8,
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   }
 
   return (
-    <>
-      <div ref={track} className={styles.rail} role="group" aria-label={label} tabIndex={0}>{children}</div>
-      <div className={styles.railControls} hidden={edges.start && edges.end}>
-        <button type="button" disabled={edges.start} onClick={() => step(-1)} aria-label={`Previous ${label}`}>‹</button>
-        <button type="button" disabled={edges.end} onClick={() => step(1)} aria-label={`Next ${label}`}>›</button>
-      </div>
-    </>
+    <div className="sf-rail">
+      <button type="button" className="sf-rail-arrow sf-rail-arrow--prev" disabled={edges.start} onClick={() => step(-1)} aria-label={`Previous ${label}`}>
+        <Icon name="chevronLeft" size={20} />
+      </button>
+      <div ref={track} className="sf-rail-track" role="group" aria-label={label} tabIndex={0}>{children}</div>
+      <button type="button" className="sf-rail-arrow sf-rail-arrow--next" disabled={edges.end} onClick={() => step(1)} aria-label={`Next ${label}`}>
+        <Icon name="chevronRight" size={20} />
+      </button>
+    </div>
   );
 }

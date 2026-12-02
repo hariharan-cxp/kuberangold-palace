@@ -1,11 +1,19 @@
 import { Hero } from "./home/hero";
-import { HomeSections } from "./home/sections";
+import { NewArrivals } from "./home/new-arrivals";
+import { AboutAndFaq, BudgetRail, CategoryCircles, Gifting, HeritageGrid, MetalTiles, StoryBanner } from "./home/sections";
 
 export default function Home() {
   return (
-    <main>
+    <main className="sf-main">
       <Hero />
-      <HomeSections />
+      <CategoryCircles />
+      <NewArrivals />
+      <MetalTiles />
+      <StoryBanner />
+      <BudgetRail />
+      <HeritageGrid />
+      <Gifting />
+      <AboutAndFaq />
     </main>
   );
 }
