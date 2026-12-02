@@ -9,7 +9,7 @@ const faqs = [
 
 export function FaqSection() {
   return (
-    <section className="sf-section sf-width sf-about" aria-labelledby="sf-about-title">
+    <section id="faq" className="sf-section sf-width sf-about" aria-labelledby="sf-about-title">
       <div>
         <h2 id="sf-about-title">Buy Gold and Silver Jewellery Online at Kuberangold Palace</h2>
         <p>Kuberangold Palace brings gold, diamond and silver jewellery to your door. Browse rings, earrings, necklaces, chains, pendants and bangles, compare sizes and prices on every product, and sign in with your mobile number to keep track of what you love.</p>

@@ -8,12 +8,12 @@ Palace is a standalone online jewellery retailer. The first release takes a cust
 | --- | --- | --- |
 | 0 · Foundation | Implemented locally | Independent app, API, database, and branded homepage run locally |
 | 1 · Catalog and storefront | Implemented for local review | Staff publish a two-size ring and shoppers see the right price and availability for each SKU |
-| 2 · Accounts, bag, and shipping | Local OTP and basic My Palace implemented | Verified customers retain their bag and can review a server-priced, serviceable delivery quote |
+| 2 · Accounts, bag, and shipping | Implemented for local review with synthetic linking and delivery rates | Verified customers retain their bag and can review a server-priced, serviceable delivery quote |
 | 3 · Orders and payments | Planned | Gateway and KuberanGold wallet orders reconcile and reserve stock safely |
 | 4 · Fulfillment and after-sales | Planned | Staff can dispatch, track, cancel, return, and refund under approved policies |
 | 5 · Launch and legacy cleanup | Planned | Palace accepts new jewellery orders and historical KuberanGold records remain accessible |
 
-Status reflects the local repository and handoff. Each phase below identifies review and launch work still required. [Phase 1 detailed plan](phase-1-implementation-plan.md) · [Account and checkout wireframes](phase-1-account-checkout-wireframes.md)
+Status reflects the local repository and handoff. Each phase below identifies review and launch work still required. [Phase 1 detailed plan](phase-1-implementation-plan.md) · [Phase 2 detailed plan](phase-2-implementation-plan.md) · [Account and checkout wireframes](phase-1-account-checkout-wireframes.md)
 
 ## Reference review
 
@@ -67,7 +67,7 @@ Palace signup creates a Palace account only. Matching is attempted automatically
 
 ## Phase 2 · Customer account, bag and shipping
 
-**Current baseline.** Palace mobile OTP sign-in and signup, sign-out and a basic account screen run locally. The copyable OTP toast is controlled by `DEVELOPMENT_OTP_PREVIEW_ENABLED`. Local delivery is separately enabled and the production profile blocks it. [OTP configuration](../README.md#local-customer-otp-preview)
+**Current baseline.** Implemented for local review: OTP sign-in and signup, automatic KuberanGold linking with matched, no-match, ineligible, conflict and retryable outcomes (synthetic fixture), My Palace, saved addresses, wishlist, guest and customer bags with merge on sign-in, staff delivery PIN codes with history, one PIN serviceability check for product pages, bag and checkout, and a versioned server-priced checkout review. The copyable OTP toast is still controlled by `DEVELOPMENT_OTP_PREVIEW_ENABLED` and production still blocks development delivery. [Phase 2 plan and decisions](phase-2-implementation-plan.md) · [Local review](../README.md#phase-2-review-accounts-bag-shipping-and-checkout-review)
 
 1. **Identity and account linking.** Confirm production SMS provider, retry, rate-limit and recovery policy. Verify the phone before matching. Define the lookup contract, authorization, minimum response data, stable ID and eligibility conditions with KuberanGold. Handle duplicate links, transient outages, inactive customers, changed and recycled numbers. Show a linked-account acknowledgement after a confirmed match. Enable payment messaging when its capability is available.
 2. **My Palace.** Add profile, saved addresses and wishlist. Keep customer account and staff sign-in separate. Show the most useful current customer action. Add order history and invoice entry points when their data exists. Validate address fields and define ownership and deletion behavior.
@@ -77,7 +77,7 @@ Palace signup creates a Palace account only. Matching is attempted automatically
 
 **Exit checks.** Exercise matched, unmatched, inactive and temporarily unavailable linking outcomes, including repeat sign-in. Verify OTP flag off, cooldown, expiration, replay and production blocking. Verify guest bag merge, account ownership, changed SKU price, unsupported PIN, disabled PIN, and fee changes between checks. The customer can reach an authoritative review total.
 
-**Open decisions.** Live SMS provider and policies, matching contract and customer eligibility, required address fields, serviceability precedence, delivery methods, shipping fees, and checkout taxes.
+**Open production decisions.** Live SMS provider and policies; the KuberanGold lookup endpoint, service credential and eligibility rules (the HTTP client is built, KuberanGold's side is not); number reassignment handling for conflicts; live delivery coverage and fees; the GST treatment (prices are treated as tax-inclusive until confirmed); and staff roles for shipping changes. Address fields, merge rule, PIN precedence, quote expiry and guest checkout were approved as recommended (D5–D8, D12, D13).
 
 ## Phase 3 · Orders, inventory reservations and payments
 
@@ -127,4 +127,4 @@ Palace signup creates a Palace account only. Matching is attempted automatically
 
 ## Next implementation slice
 
-Phase 2 starts with the authenticated KuberanGold customer lookup contract and verified-mobile link states. Follow with saved addresses, bag persistence and merge, staff PIN settings, and a server-priced checkout review. Use the stage exits above for review before starting payment integration.
+Phase 2 is ready for local review. Before Phase 3, agree the KuberanGold lookup endpoint and credential with the KuberanGold team, confirm live delivery rates and the tax rule, then start order placement and payments from the accepted checkout quote.

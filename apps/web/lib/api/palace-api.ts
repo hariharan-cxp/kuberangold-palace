@@ -5,7 +5,7 @@ const origin = process.env.PALACE_API_URL ?? "http://127.0.0.1:8081";
 export const staffSessionCookie = "palace_staff";
 
 export class PalaceApiError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(public readonly status: number, message: string, public readonly data?: unknown) {
     super(message);
   }
 }
@@ -26,7 +26,7 @@ export async function fetchPalaceApi<T>(path: string, init?: RequestInit, staff 
   }
   if (!response.ok) {
     const data = await response.json().catch(() => null);
-    throw new PalaceApiError(response.status, data?.detail ?? "Palace could not complete the request.");
+    throw new PalaceApiError(response.status, data?.detail ?? "Palace could not complete the request.", data);
   }
   return response.status === 204 ? undefined as T : response.json();
 }

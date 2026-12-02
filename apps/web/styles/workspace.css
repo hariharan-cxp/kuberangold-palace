@@ -9,7 +9,7 @@
 .palace-commerce h1 { margin: .2em 0 .45em; color: var(--commerce-wine); font-size: clamp(2.2rem, 5vw, 4rem); }
 .palace-commerce a { text-underline-offset: .22em; }
 .palace-commerce :is(input, select, textarea, button, a):focus-visible { outline: 2px solid #796137; outline-offset: 3px; }
-.palace-commerce :is(input:not([type=radio]), select, textarea) {
+.palace-commerce :is(input:not([type=radio], [type=checkbox]), select, textarea) {
   width: 100%;
   min-height: 2.75rem;
   padding: .55rem .7rem;
@@ -115,3 +115,6 @@
 .palace-otp-toast strong { margin-left: .35rem; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
 .palace-commerce .palace-otp-toast button { min-height: 2rem; padding: .3rem .6rem; }
 
+
+.palace-commerce input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: #2a2420; }
+.palace-commerce label.palace-inline { align-items: center; }

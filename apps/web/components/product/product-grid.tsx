@@ -10,7 +10,7 @@ export function ProductGrid({ products }: { products: PublicProduct[] }) {
       const image = details.media[0];
       const from = new Set(prices).size > 1 ? "From " : "";
       return <ProductCard key={slug} eager={index < 4} product={{
-        href: "/shop/" + slug, name: details.name, image: image?.url, alt: image?.alt,
+        slug, href: "/shop/" + slug, name: details.name, image: image?.url, alt: image?.alt,
         price: prices.length ? from + formatPrice(String(Math.min(...prices))) : "Price on request",
         note: variants.some((variant) => variant.available) ? undefined : "Out of stock",
       }} />;

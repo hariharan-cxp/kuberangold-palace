@@ -26,6 +26,14 @@ const paths = {
   store: <><path d="M4 9.5 5.5 4h13L20 9.5" /><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0" /><path d="M5.5 12v8.5h13V12M10 20.5v-5h4v5" /></>,
   gift: <><rect x="4" y="9" width="16" height="11.5" rx="1" /><path d="M3 9h18M12 9v11.5M12 9C10.5 5 6.5 5 7.5 7.5 8.2 9 12 9 12 9Zm0 0c1.5-4 5.5-4 4.5-1.5C15.8 9 12 9 12 9Z" /></>,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  orders: <><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3v-17Z" /><path d="M9 8h6M9 11.5h6M9 15h3.5" /></>,
+  wallet: <><path d="M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11Z" /><path d="M4 7.5 15.5 4l.8 3.5" /><path d="M20 12h-3.5a1.5 1.5 0 0 0 0 3H20" /></>,
+  settings: <><circle cx="10" cy="8" r="3.7" /><path d="M3.5 20c.9-3.6 3.4-5.4 6.5-5.4 1.2 0 2.3.3 3.2.8" /><circle cx="17.5" cy="17.5" r="2.2" /><path d="M17.5 13.6v1.7M17.5 19.7v1.7M13.6 17.5h1.7M19.7 17.5h1.7" /></>,
+  help: <><path d="M5 13v-1.5a7 7 0 0 1 14 0V13" /><rect x="3.5" y="12.5" width="3.5" height="5.5" rx="1.2" /><rect x="17" y="12.5" width="3.5" height="5.5" rx="1.2" /><path d="M19 18c0 1.7-1.6 2.5-4 2.5h-2" /></>,
+  logout: <><path d="M14 4.5H7.5A1.5 1.5 0 0 0 6 6v12a1.5 1.5 0 0 0 1.5 1.5H14" /><path d="M11 12h9.5M17.5 9l3 3-3 3" /></>,
+  minus: <path d="M5 12h14" />,
+  trash: <><path d="M4.5 7h15M9.5 7V4.5h5V7" /><path d="M6.5 7l1 13h9l1-13" /></>,
 } as const;
 
 export type IconName = keyof typeof paths;

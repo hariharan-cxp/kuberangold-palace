@@ -14,7 +14,7 @@ export function MobileTabBar() {
       <Link href="/shop" aria-current={current(path.startsWith("/shop") || path.startsWith("/collections"))}><Icon name="gem" /><span>Discover</span></Link>
       <button type="button" popoverTarget="sf-drawer"><Icon name="grid" /><span>Categories</span></button>
       <Link href="/#stores"><Icon name="pin" /><span>Find Store</span></Link>
-      <Link href="/account" aria-current={current(path.startsWith("/account"))}><Icon name="user" /><span>My Account</span></Link>
+      <Link href="/account" aria-current={current(path.startsWith("/account"))}><Icon name="user" /><span>My Palace</span></Link>
     </nav>
   );
 }

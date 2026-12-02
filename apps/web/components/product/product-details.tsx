@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { AddToBagButton } from "@/components/bag/add-to-bag-button";
+import { WishlistButton } from "@/components/product/wishlist-button";
+import { DeliveryCheck } from "@/components/shipping/delivery-check";
 import { Icon } from "@/components/ui/icon";
 import type { PublicProduct } from "@/lib/catalog/types";
 import { formatPrice } from "@/lib/format/currency";
@@ -53,18 +56,11 @@ export function ProductDetails({ product }: { product: PublicProduct }) {
           </fieldset>
 
           <div className="sf-buy-actions">
-            <button type="button" className="sf-button sf-button--block" popoverTarget="sf-bag-panel" disabled={!variant.available}>
-              <Icon name="bag" size={20} />{variant.available ? "Add to bag" : "Out of stock"}
-            </button>
-            <button type="button" className="sf-button sf-button--outline sf-button--square" popoverTarget="sf-wishlist-panel" aria-label="Add to wishlist">
-              <Icon name="heart" size={20} />
-            </button>
+            <div className="sf-buy-primary"><AddToBagButton sku={variant.sku} available={variant.available} /></div>
+            <WishlistButton slug={product.slug} name={product.details.name} className="sf-button sf-button--outline sf-button--square" />
           </div>
 
-          <div className="sf-delivery">
-            <p><Icon name="pin" size={18} /><strong>Check delivery</strong></p>
-            <p className="sf-muted">PIN code delivery checks arrive with Palace checkout.</p>
-          </div>
+          <DeliveryCheck />
 
           <details className="sf-accordion" open>
             <summary>Product details<Icon name="chevronDown" size={18} /></summary>

@@ -56,6 +56,9 @@ public class CustomerOtpService {
     /** A newly issued code. developmentCode is set only when the development preview flag is on. */
     public record IssuedCode(UUID challengeId, String developmentCode) {}
 
+    /** A verified sign-in: the new session token and the Palace customer it belongs to. */
+    public record SignedIn(String token, UUID customerId) {}
+
     private record OtpChallenge(String mobile, String codeHash, Instant expiresAt, int attempts, boolean used) {}
 
     public IssuedCode requestCode(String rawMobile) {
@@ -79,7 +82,7 @@ public class CustomerOtpService {
 
     /** Checks the code, creates the Palace customer on first sign-in, and returns a new session token. */
     @Transactional(noRollbackFor = ResponseStatusException.class)
-    public String verifyCode(UUID challengeId, String code) {
+    public SignedIn verifyCode(UUID challengeId, String code) {
         requireConsoleDelivery();
         if (challengeId == null || code == null || !code.matches("[0-9]{6}")) throw invalidCode();
         OtpChallenge challenge = db.query("""
@@ -96,7 +99,7 @@ public class CustomerOtpService {
         db.update("update palace.customer_otp set used = true where challenge_id = ?", challengeId);
         db.update("insert into palace.customer (id, mobile) values (?, ?) on conflict (mobile) do nothing", UUID.randomUUID(), challenge.mobile());
         UUID customerId = db.queryForObject("select id from palace.customer where mobile = ?", UUID.class, challenge.mobile());
-        return sessions.createSession(customerId);
+        return new SignedIn(sessions.createSession(customerId, true), customerId);
     }
 
     private void requireConsoleDelivery() {
