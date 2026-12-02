@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.time.Instant;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.UUID;
@@ -59,7 +58,8 @@ public class CustomerOtpService {
     /** A verified sign-in: the new session token and the Palace customer it belongs to. */
     public record SignedIn(String token, UUID customerId) {}
 
-    private record OtpChallenge(String mobile, String codeHash, Instant expiresAt, int attempts, boolean used) {}
+    /** live: not yet expired, judged by the database clock, which also set expires_at, so app/database clock drift cannot expire codes early. */
+    private record OtpChallenge(String mobile, String codeHash, boolean live, int attempts, boolean used) {}
 
     public IssuedCode requestCode(String rawMobile) {
         requireConsoleDelivery();
@@ -86,11 +86,11 @@ public class CustomerOtpService {
         requireConsoleDelivery();
         if (challengeId == null || code == null || !code.matches("[0-9]{6}")) throw invalidCode();
         OtpChallenge challenge = db.query("""
-            select mobile, code_hash, expires_at, attempts, used from palace.customer_otp where challenge_id = ? for update
+            select mobile, code_hash, expires_at > now(), attempts, used from palace.customer_otp where challenge_id = ? for update
             """, (row, index) -> new OtpChallenge(row.getString(1), row.getString(2),
-                row.getTimestamp(3).toInstant(), row.getInt(4), row.getBoolean(5)), challengeId)
+                row.getBoolean(3), row.getInt(4), row.getBoolean(5)), challengeId)
             .stream().findFirst().orElseThrow(CustomerOtpService::invalidCode);
-        if (challenge.used() || challenge.attempts() >= MAX_ATTEMPTS || !challenge.expiresAt().isAfter(Instant.now())) throw invalidCode();
+        if (challenge.used() || challenge.attempts() >= MAX_ATTEMPTS || !challenge.live()) throw invalidCode();
         if (!MessageDigest.isEqual(challenge.codeHash().getBytes(StandardCharsets.US_ASCII),
                 codeHash(challengeId, code).getBytes(StandardCharsets.US_ASCII))) {
             db.update("update palace.customer_otp set attempts = attempts + 1 where challenge_id = ?", challengeId);
