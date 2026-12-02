@@ -1,42 +1,48 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import { menuFeature, shopCategories, storefrontImage } from "@/content/home-merchandising";
-import { priceLinks } from "@/content/navigation";
+import { storefrontImage } from "@/content/home-merchandising";
+import type { MegaMenu as MegaMenuContent } from "@/content/navigation";
 
-export function MegaMenu({ title, base }: { title: string; base: string }) {
+// Drop-down under a category in the desktop bar. Opens on hover or keyboard focus.
+export function MegaMenu({ label, href, menu }: { label: string; href: string; menu: MegaMenuContent }) {
   return (
     <div className="sf-mega">
       <div className="sf-width sf-mega-grid">
         <div>
-          <p className="sf-mega-title">Shop by category</p>
+          <p className="sf-mega-title">By category</p>
           <ul className="sf-mega-categories">
-            {shopCategories.map((category) => (
-              <li key={category.slug}>
-                <Link href={`${base}category=${category.slug}`}>
-                  <Image src={storefrontImage(category.image)} alt="" width={56} height={56} />
-                  <span>{category.name}</span>
+            {menu.categories.map((item) => (
+              <li key={item.label}>
+                <Link href={item.href}>
+                  <Image src={storefrontImage(item.image)} alt="" width={56} height={56} />
+                  <span>{item.label}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <p className="sf-mega-title">Shop by price</p>
-          <ul className="sf-mega-links">
-            {priceLinks.map(([label, value]) => <li key={value}><Link href={`${base}price=${value}`}>{label}</Link></li>)}
-          </ul>
-          <p className="sf-mega-title">Explore</p>
-          <ul className="sf-mega-links">
-            <li><Link href={base.replace(/[?&]$/, "")}>View all {title.toLowerCase()}</Link></li>
-            <li><Link href="/shop?sort=low">Lightweight picks</Link></li>
-            <li><Link href="/#gifting">Gifts by occasion</Link></li>
+          <p className="sf-mega-title">Occasion</p>
+          <ul className="sf-mega-occasions">
+            {menu.occasions.map((item) => (
+              <li key={item.label}><Link href={item.href}><span><Icon name={item.icon} size={22} /></span>{item.label}</Link></li>
+            ))}
           </ul>
         </div>
-        <Link href={menuFeature.href} className="sf-mega-feature">
-          <Image src={storefrontImage(menuFeature.image)} alt="" width={420} height={280} />
-          <strong>{menuFeature.title}</strong>
-          <span>{menuFeature.text} <Icon name="chevronRight" size={14} /></span>
+        <div>
+          <p className="sf-mega-title">By price</p>
+          <ul className="sf-mega-links">
+            {menu.prices.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
+            <li><Link href={href} className="sf-mega-all">View all {label.toLowerCase()} <Icon name="chevronRight" size={14} /></Link></li>
+          </ul>
+        </div>
+        <Link href={menu.feature.href} className="sf-mega-feature">
+          <Image src={storefrontImage(menu.feature.image)} alt="" width={520} height={340} />
+          <span className="sf-mega-feature-copy">
+            <strong>{menu.feature.title}</strong>
+            <span>{menu.feature.text} <Icon name="chevronRight" size={14} /></span>
+          </span>
         </Link>
       </div>
     </div>

@@ -46,7 +46,6 @@ export const metalCollections = [
   { name: "Silver Jewellery", text: "925 sterling, made to wear daily", href: "/shop?metal=silver", image: "silver-ring-pearl" },
 ] as const;
 
-export const menuFeature = { image: "silver-ring-opal", title: "The Silver Edit", text: "Sterling pieces for every day", href: "/shop?metal=silver" };
 export const heritageStory = { image: "necklace-fringe", alt: "A gold fringe necklace" };
 
 export const editorialBanners = [

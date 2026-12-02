@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import { shopCategories, storefrontImage } from "@/content/home-merchandising";
+import { storefrontImage } from "@/content/home-merchandising";
 import { navigation } from "@/content/navigation";
 
 export function MobileMenu() {
@@ -19,9 +19,9 @@ export function MobileMenu() {
               <summary>{item.label}<Icon name="chevronDown" size={16} /></summary>
               <ul>
                 <li><Link href={item.href}>View all</Link></li>
-                {shopCategories.map((category) => <li key={category.slug}>
-                  <Link href={`${item.mega!.base}category=${category.slug}`}>
-                    <Image src={storefrontImage(category.image)} alt="" width={36} height={36} />{category.name}
+                {item.mega.categories.map((category) => <li key={category.label}>
+                  <Link href={category.href}>
+                    <Image src={storefrontImage(category.image)} alt="" width={36} height={36} />{category.label}
                   </Link>
                 </li>)}
               </ul>
