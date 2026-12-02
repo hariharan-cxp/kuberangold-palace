@@ -201,6 +201,34 @@
 .sf-story-copy h2 { margin: 0; font: 500 clamp(34px, 4vw, 54px)/1.08 var(--sf-heading); }
 .sf-story-copy > p:not(.sf-eyebrow) { max-width: 40ch; margin: 16px 0 28px; color: var(--sf-text); font-size: 16px; }
 
+/* Editorial banners */
+.sf-editorials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); padding-top: 0; }
+.sf-editorial { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--sf-radius); background: var(--sf-dark); color: #fff; text-decoration: none; }
+.sf-editorial img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.sf-editorial::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #120e0bb3, transparent 65%); }
+.sf-editorial:hover img { transform: scale(1.04); }
+.sf-editorial-copy { position: absolute; inset: 0 auto 0 0; z-index: 1; display: grid; align-content: center; justify-items: start; gap: 6px; max-width: 60%; padding: clamp(20px, 3vw, 40px); }
+.sf-editorial-copy .sf-eyebrow { margin: 0; color: #e3c891; }
+.sf-editorial-copy strong { font: 500 clamp(26px, 2.6vw, 38px)/1.1 var(--sf-heading); }
+.sf-editorial-action { margin-top: 8px; padding-bottom: 2px; border-bottom: 1px solid currentColor; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Shop by budget */
+.sf-budgets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin: 0; padding: 0; list-style: none; }
+.sf-budgets a { display: grid; justify-items: center; gap: 6px; padding: clamp(24px, 3vw, 40px) 16px; border: 1px solid #e3d3b4; border-radius: var(--sf-radius); background: linear-gradient(135deg, #fbf6ec, #f1e4c9); color: var(--sf-ink); text-align: center; text-decoration: none; transition: box-shadow .2s, border-color .2s; }
+.sf-budgets a:hover { border-color: var(--sf-gold); box-shadow: var(--sf-shadow); }
+.sf-budgets a > span:first-child { color: var(--sf-gold-text); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.sf-budgets strong { font: 500 clamp(24px, 2.4vw, 34px)/1.15 var(--sf-heading); }
+.sf-budgets-action { margin-top: 6px; color: var(--sf-text); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Reverse story and popular searches */
+.sf-story--reverse { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); background: var(--sf-soft); }
+.sf-story--reverse img { order: 2; }
+.sf-trending { display: grid; justify-items: center; gap: 18px; text-align: center; }
+.sf-trending h2 { margin: 0; font: 500 clamp(26px, 2.6vw, 34px)/1.1 var(--sf-heading); }
+.sf-trending ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sf-trending a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--sf-line); border-radius: 999px; background: #fff; color: var(--sf-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.sf-trending a:hover { border-color: var(--sf-gold); color: var(--sf-gold-text); }
+
 /* Occasions */
 .sf-occasions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin: 0; padding: 0; list-style: none; }
 .sf-occasions a { display: grid; justify-items: center; gap: 8px; padding: 32px 20px; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); color: var(--sf-ink); text-align: center; text-decoration: none; transition: border-color .2s, box-shadow .2s; }
@@ -409,11 +437,12 @@
 /* Tablet and phone */
 @media (max-width: 960px) {
   body { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
-  .sf-header { top: -30px; }
+  /* Service bar (30px) and logo + search rows (8 + 42 + 6 + 42 + 10 = 108px) scroll away; the chip row stays. */
+  .sf-header { top: -138px; }
   .sf-topbar-row { justify-content: center; height: 30px; }
   .sf-topbar-link { display: none; }
   .sf-marquee li:nth-child(n + 2) { display: none; }
-  .sf-masthead { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 6px 8px; height: auto; padding-block: 8px 10px; }
+  .sf-masthead { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-rows: 42px 42px; gap: 6px 8px; height: auto; padding-block: 8px 10px; }
   .sf-menu-button { display: grid; margin-left: -8px; }
   .sf-logo { width: 150px; }
   .sf-search { grid-column: 1 / -1; grid-row: 2; height: 42px; }
@@ -425,7 +454,7 @@
   .sf-count { right: 2px; }
   .sf-nav { display: none; }
 
-  .sf-chips { display: flex; gap: 8px; padding: 0 max(14px, calc((100% - 960px) / 2)) 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .sf-chips { display: flex; gap: 8px; padding: 6px max(14px, calc((100% - 960px) / 2)) 8px; background: #fff; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
   .sf-chips::-webkit-scrollbar { display: none; }
   .sf-chips a { flex: none; padding: 7px 14px; border: 1px solid var(--sf-line); border-radius: 999px; background: var(--sf-soft); color: var(--sf-ink); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; scroll-snap-align: start; }
   .sf-chips a:active { border-color: var(--sf-gold); background: var(--sf-tint); }
@@ -444,7 +473,12 @@
   .sf-circles li { flex: 0 0 104px; scroll-snap-align: start; }
   .sf-tiles { grid-template-columns: repeat(3, minmax(240px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .sf-tile { scroll-snap-align: start; }
-  .sf-story { grid-template-columns: 1fr; }
+  .sf-story, .sf-story--reverse { grid-template-columns: 1fr; }
+  .sf-story--reverse img { order: 0; }
+  .sf-budgets { grid-template-columns: 1fr; }
+  .sf-budgets a { grid-template-columns: 1fr auto; justify-items: start; padding: 18px 20px; text-align: left; }
+  .sf-budgets a > span:first-child { grid-column: 1 / -1; }
+  .sf-budgets-action { grid-column: 2; grid-row: 2; }
   .sf-story img { max-height: 380px; }
   .sf-occasions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sf-about { grid-template-columns: 1fr; }
@@ -491,6 +525,8 @@
   .sf-circles a { gap: 8px; font-size: 13px; }
   .sf-tiles { grid-template-columns: repeat(3, 76%); gap: 12px; }
   .sf-tile-copy { padding: 18px; }
+  .sf-editorials { grid-template-columns: 1fr; }
+  .sf-editorial-copy { max-width: 75%; }
   .sf-tile-copy strong { font-size: 24px; }
   .sf-occasions a { padding: 20px 12px; }
   .sf-occasions strong { font-size: 21px; }

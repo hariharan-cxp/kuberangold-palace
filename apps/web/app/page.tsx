@@ -1,4 +1,8 @@
 import { BudgetPicks } from "@/components/home/budget-picks";
+import { EditorialBanners } from "@/components/home/editorial-banners";
+import { EverydayFeature } from "@/components/home/everyday-feature";
+import { ShopByBudget } from "@/components/home/shop-by-budget";
+import { TrendingSearches } from "@/components/home/trending-searches";
 import { CategoryShowcase } from "@/components/home/category-showcase";
 import { FaqSection } from "@/components/home/faq-section";
 import { GiftingOccasions } from "@/components/home/gifting-occasions";
@@ -14,11 +18,15 @@ export default function HomePage() {
       <HeroCarousel />
       <CategoryShowcase />
       <NewArrivals />
+      <EditorialBanners />
       <MetalCollections />
+      <ShopByBudget />
       <StoryBanner />
       <BudgetPicks />
+      <EverydayFeature />
       <HeirloomGrid />
       <GiftingOccasions />
+      <TrendingSearches />
       <FaqSection />
     </main>
   );

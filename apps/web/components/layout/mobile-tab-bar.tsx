@@ -12,8 +12,8 @@ export function MobileTabBar() {
     <nav className="sf-tabbar" aria-label="Quick navigation">
       <Link href="/" aria-current={current(path === "/")}><Icon name="home" /><span>Home</span></Link>
       <button type="button" popoverTarget="sf-drawer"><Icon name="grid" /><span>Categories</span></button>
-      <Link href="/shop" aria-current={current(path.startsWith("/shop") || path.startsWith("/collections"))}><Icon name="gem" /><span>Shop</span></Link>
       <button type="button" popoverTarget="sf-wishlist-panel"><Icon name="heart" /><span>Wishlist</span></button>
+      <button type="button" popoverTarget="sf-bag-panel"><Icon name="bag" /><span>Bag</span></button>
       <Link href="/account" aria-current={current(path.startsWith("/account"))}><Icon name="user" /><span>Account</span></Link>
     </nav>
   );

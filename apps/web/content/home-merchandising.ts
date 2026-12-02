@@ -14,17 +14,17 @@ export type HeroSlide = {
 
 export const heroSlides: readonly HeroSlide[] = [
   {
-    image: "hero-double-pendant-necklace", alt: "Two gold pendant necklaces worn together", position: "50% 55%",
+    image: "hero-layered-gold-necklaces", alt: "Layered gold necklaces, rings and a bracelet", position: "50% 38%",
     eyebrow: "The Heart Edit", title: "Love, set in gold", text: "Pendants and chains made to be worn close.",
     action: "Shop pendants", href: "/shop?category=pendants",
   },
   {
-    image: "hero-layered-gold-necklaces", alt: "Layered gold necklaces, rings and a bracelet", position: "50% 38%",
+    image: "hero-pendant-black-blouse", alt: "Gold rings, a bracelet and a pendant against black clothing", position: "50% 42%",
     eyebrow: "Everyday Gold", title: "Bangles for every wrist", text: "Woven, plain and heritage designs in 22 kt gold.",
     action: "Shop bangles", href: "/shop?category=bangles",
   },
   {
-    image: "hero-pendant-black-blouse", alt: "Gold rings, a bracelet and a pendant against black clothing", position: "50% 42%",
+    image: "hero-double-pendant-necklace", alt: "Two gold pendant necklaces worn together", position: "50% 55%",
     eyebrow: "Promise Rings", title: "Rings that keep a promise", text: "Solitaires, bands and engagement rings.",
     action: "Shop rings", href: "/shop?category=rings",
   },
@@ -48,6 +48,15 @@ export const metalCollections = [
 
 export const menuFeature = { image: "silver-ring-opal", title: "The Silver Edit", text: "Sterling pieces for every day", href: "/shop?metal=silver" };
 export const heritageStory = { image: "necklace-fringe", alt: "A gold fringe necklace" };
+
+export const editorialBanners = [
+  { image: "banner-ring-on-hand", alt: "A gold ring with small stones worn on the hand", position: "50% 50%", eyebrow: "Stackable", title: "Rings to wear together", href: "/shop?category=rings", action: "Shop rings" },
+  { image: "banner-ruby-pendant", alt: "A gold pendant set with red stones", position: "0% 50%", eyebrow: "Colour Stones", title: "A touch of colour", href: "/shop?category=pendants", action: "Shop pendants" },
+] as const;
+
+export const everydayFeature = { image: "feature-paperclip-chain", alt: "A gold paperclip chain worn with an open white shirt" };
+
+export const trendingSearches = ["Jhumka", "Solitaire", "Gold chain", "Hoops", "Bangles", "Nose pin", "Pendant", "Silver ring"] as const;
 
 export type SampleProduct = {
   name: string; image: string; category: string; price: number; mrp?: number; tag?: "New" | "Bestseller";
