@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MegaMenu } from "@/components/layout/mega-menu";
+import { MenuCloser } from "@/components/layout/menu-closer";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { SearchOverlay } from "@/components/layout/search-overlay";
 import { SearchTrigger } from "@/components/layout/search-trigger";
@@ -48,6 +49,7 @@ export async function SiteHeader() {
           </ul>
         </nav>
 
+        <MenuCloser />
         <MobileMenu items={navigation} />
         <SearchOverlay categories={trending} />
       </header>

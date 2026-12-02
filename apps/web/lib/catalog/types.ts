@@ -1,4 +1,5 @@
-export type Category = { slug: string; name: string };
+/** A category from the staff Categories master. The photo is optional; position is the display order (unset = after, by name). */
+export type Category = { slug: string; name: string; image?: string | null; imageAlt?: string | null; position?: number | null; active?: boolean };
 export type Media = { url: string; alt: string };
 type VariantDetails = {
   size: string; purity: string; weight: string;
@@ -16,8 +17,12 @@ export type PublicProduct = Product<PublicVariant>;
 export type Collection = { slug: string; name: string; image: string; imageAlt: string; products: string[]; active: boolean; homepagePosition?: number | null };
 
 /** GET /catalog/storefront: what the header and homepage show. Only categories, metals and collections with published products. */
-export type StorefrontCategory = { slug: string; name: string; products: number; metals: string[]; cover: Media | null };
+export type StorefrontCategory = { slug: string; name: string; products: number; metals: string[]; cover: Media | null; position?: number | null };
 export type StorefrontCollection = { slug: string; name: string; image: string; imageAlt: string; products: number };
 export type StorefrontCard = { slug: string; name: string; category: string; metal: string; image: Media | null; price: string; available: boolean };
 export type StorefrontRow = { slug: string; name: string; products: StorefrontCard[] };
-export type StorefrontSummary = { categories: StorefrontCategory[]; metals: string[]; collections: StorefrontCollection[]; homepage: StorefrontRow[] };
+export type StorefrontSummary = {
+  categories: StorefrontCategory[]; metals: string[]; collections: StorefrontCollection[]; homepage: StorefrontRow[];
+  /** Designs per price band (see lib/catalog/price-bands.ts). Absent from the built-in snapshot. */
+  priceBands?: { key: string; products: number }[];
+};

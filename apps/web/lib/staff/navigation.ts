@@ -2,7 +2,7 @@
  * The staff workspace sections, grouped as in the sidebar. Each section is shown only to roles holding one of its permissions
  * (an empty list means every staff member). The same list drives the sidebar, the breadcrumbs and Quick find.
  */
-export type NavIconName = "overview" | "orders" | "payments" | "returns" | "refunds" | "products" | "collections" | "stock" | "receipts"
+export type NavIconName = "overview" | "orders" | "payments" | "returns" | "refunds" | "products" | "categories" | "collections" | "stock" | "receipts"
   | "vendors" | "customers" | "team" | "roles" | "shipping" | "settings";
 export type NavSection = { href: string; label: string; icon: NavIconName; anyOf: string[]; search?: string };
 export type NavGroup = { title: string; sections: NavSection[] };
@@ -17,6 +17,7 @@ export const navGroups: NavGroup[] = [
   ] },
   { title: "Catalog", sections: [
     { href: "/staff/products", label: "Products", icon: "products", anyOf: ["catalog.manage"], search: "q" },
+    { href: "/staff/categories", label: "Categories", icon: "categories", anyOf: ["catalog.manage"], search: "q" },
     { href: "/staff/collections", label: "Collections", icon: "collections", anyOf: ["catalog.manage"], search: "q" },
   ] },
   { title: "Inventory", sections: [

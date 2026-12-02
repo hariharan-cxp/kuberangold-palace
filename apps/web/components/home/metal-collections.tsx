@@ -3,12 +3,12 @@ import { SectionHeading } from "@/components/home/section-heading";
 import { metalTiles, storefrontImage } from "@/content/home-merchandising";
 import type { StorefrontCollection } from "@/lib/catalog/types";
 
-/** Gold and silver when the catalog has designs in them, then the first collection. */
-export function MetalCollections({ metals, collection }: { metals: string[]; collection?: StorefrontCollection }) {
+/** Gold and silver when the catalog has designs in them, then collections, up to three tiles so the row is always full. */
+export function MetalCollections({ metals, collections }: { metals: string[]; collections: StorefrontCollection[] }) {
   const tiles: { name: string; text: string; href: string; src: string }[] = (["gold", "silver"] as const)
     .filter((metal) => metals.includes(metal))
     .map((metal) => ({ name: metalTiles[metal].name, text: metalTiles[metal].text, href: "/shop?metal=" + metal, src: storefrontImage(metalTiles[metal].image) }));
-  if (collection) {
+  for (const collection of collections.slice(0, 3 - tiles.length)) {
     tiles.push({ name: collection.name, text: collection.products === 1 ? "1 design" : collection.products + " designs",
       href: "/collections/" + collection.slug, src: collection.image });
   }

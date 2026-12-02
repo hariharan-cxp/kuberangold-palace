@@ -13,14 +13,19 @@ export const categoryPhotos: Record<string, string> = {
   pendants: "pendant-diamond-swirl",
   bangles: "bangles-916-stack",
   nosepins: "nosepin-jhumka-ring",
+  jhumkas: "earrings-kangra-jhumka",
+  chokers: "necklace-bead-collar",
+  bracelets: "bracelet-spiral",
 };
 
 const category = (slug: string, name: string) => ({ slug, name, products: 0, metals: ["gold", "silver"], cover: null });
 
 export const catalogSnapshot: StorefrontSummary = {
   categories: [
-    category("bangles", "Bangles"), category("chains", "Chains"), category("earrings", "Earrings"), category("necklaces", "Necklaces"),
-    category("nosepins", "Nose Pins"), category("pendants", "Pendants"), category("rings", "Rings"),
+    // The default categories (migration V24), in their default display order.
+    category("rings", "Rings"), category("earrings", "Earrings"), category("jhumkas", "Jhumkas"), category("necklaces", "Necklaces"),
+    category("chokers", "Chokers"), category("pendants", "Pendants"), category("chains", "Chains"), category("bangles", "Bangles"),
+    category("bracelets", "Bracelets"), category("nosepins", "Nose Pins"),
   ],
   metals: ["gold", "silver"],
   collections: [],

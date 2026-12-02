@@ -1,4 +1,5 @@
-import { menuFeatures, priceLinks } from "@/content/navigation";
+import { menuFeatures } from "@/content/navigation";
+import { bandsWithDesigns } from "@/lib/catalog/price-bands";
 import { storefrontImage } from "@/content/home-merchandising";
 import { categoryHref, categoryImage, metalNames } from "@/lib/catalog/storefront";
 import type { StorefrontSummary } from "@/lib/catalog/types";
@@ -27,7 +28,7 @@ export function buildNavigation(summary: StorefrontSummary): MenuItem[] {
     categories: summary.categories.filter((item) => !metal || item.metals.includes(metal))
       .map((item) => ({ label: item.name, href: categoryHref(item.slug, metal), image: categoryImage(item).url })),
     collections,
-    prices: priceLinks.map(([label, value]) => ({ label, href: `${href}${href.includes("?") ? "&" : "?"}price=${value}` })),
+    prices: bandsWithDesigns(summary.priceBands).map((band) => ({ label: band.label, href: `${href}${href.includes("?") ? "&" : "?"}price=${band.key}` })),
     feature: { image: storefrontImage(feature.image), title: feature.title, text: feature.text, href },
   });
 
@@ -38,7 +39,8 @@ export function buildNavigation(summary: StorefrontSummary): MenuItem[] {
     }
   }
   if (summary.collections.length) items.push({ label: "Collections", href: "/collections" });
-  [...summary.categories].sort((a, b) => b.products - a.products || a.name.localeCompare(b.name)).slice(0, BAR_CATEGORIES)
+  [...summary.categories].sort((a, b) => (a.position ?? 100) - (b.position ?? 100) || b.products - a.products || a.name.localeCompare(b.name))
+    .slice(0, BAR_CATEGORIES)
     .forEach((item) => items.push({ label: item.name, href: categoryHref(item.slug) }));
   items.push({ label: "Gifting", href: "/#gifting" });
   return items;

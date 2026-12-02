@@ -1,4 +1,4 @@
-// Checks the storefront summary (GET /catalog/storefront) against the catalog it summarises. Usage:
+// Checks the storefront summary (GET /catalog/storefront) against the catalog it summarises, and the staff Categories master. Usage:
 //   node scripts/storefront-check.mjs .env
 // Every category, metal and collection listed must have published designs, counts must match the public product and
 // collection endpoints, homepage rows must follow the staff-set positions and the collection's own product order, and drafts,
@@ -32,7 +32,9 @@ for (const category of allCategories) {
   ok(listed?.products === products.length, `${category.slug}: ${products.length} designs`, String(listed?.products));
   const metals = [...new Set(products.map((p) => p.details.metal).filter(Boolean))].sort();
   ok(JSON.stringify(listed?.metals) === JSON.stringify(metals), `${category.slug}: metals ${metals.join(",")}`);
-  ok(!listed?.cover || products.some((p) => p.details.media[0]?.url === listed.cover.url), `${category.slug}: cover is one of its product photos`);
+  // The cover is the category's own photo when staff set one (checked with the Categories master below), else a product photo.
+  ok(!listed?.cover || category.image === listed.cover.url || products.some((p) => p.details.media[0]?.url === listed.cover.url),
+    `${category.slug}: cover is its own photo or one of its product photos`);
 }
 
 // --- Metals: exactly those with published designs ---
@@ -87,6 +89,26 @@ if (target) {
 } else {
   console.log("SKIP staff homepage switch: every active collection is already on the homepage");
 }
+
+// --- Categories master: defaults, display order, staff photo as cover, and the switch-off rule ---
+const staffCategories = await get("/catalog/staff/categories", admin);
+ok(staffCategories.length >= 10 && staffCategories.slice(0, 10).every((c, i) => c.position === i + 1 && c.image),
+  "10 default categories, in order, each with a photo", staffCategories.slice(0, 10).map((c) => c.name).join(", "));
+const shownOrder = s.categories.map((c) => staffCategories.findIndex((x) => x.slug === c.slug));
+ok(shownOrder.every((p, i) => i === 0 || p > shownOrder[i - 1]), "storefront categories follow the display order");
+ok(s.categories.every((c) => !staffCategories.find((x) => x.slug === c.slug)?.image || c.cover?.url === staffCategories.find((x) => x.slug === c.slug).image),
+  "a category's own photo is its storefront cover");
+const busy = staffCategories.find((c) => s.categories.some((x) => x.slug === c.slug));
+const off = await call("PUT", "/catalog/staff/categories/" + busy.slug, { ...busy, active: false }, admin);
+ok(off.status === 400, `${busy.name} can't be switched off while it has published products`, String(off.data?.message ?? off.status));
+const empty = staffCategories.find((c) => c.active && !s.categories.some((x) => x.slug === c.slug));
+if (empty) {
+  ok((await call("PUT", "/catalog/staff/categories/" + empty.slug, { ...empty, active: false }, admin)).status === 200
+    && !(await get("/catalog/categories")).some((c) => c.slug === empty.slug), `empty ${empty.name} can be switched off and leaves the public list`);
+  ok((await call("PUT", "/catalog/staff/categories/" + empty.slug, empty, admin)).status === 200, `${empty.name} switched back on`);
+}
+const dupe = await call("PUT", "/catalog/staff/categories/rings-copy-check", { slug: "rings-copy-check", name: " rings ", active: true }, admin);
+ok(dupe.status === 400, "a second category can't take an existing name", String(dupe.data?.message ?? dupe.status));
 
 console.log(failures ? `\n${failures} storefront check(s) failed` : "\nAll storefront checks passed");
 process.exit(failures ? 1 : 0);

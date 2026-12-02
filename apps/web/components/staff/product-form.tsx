@@ -18,14 +18,16 @@ export function ProductForm({ product, categories }: { product?: StaffProduct; c
     <RequiredLegend />
     <FormError error={state.error} />
     <input type="hidden" name="revision" value={product?.revision ?? 0} />
+    {/* The web address is made from the name when the product is created, and never changes after that. */}
+    {product ? <input type="hidden" name="slug" value={product.slug} /> : <input type="hidden" name="isNew" value="true" />}
     <Section title="Details">
       <Field label="Product name" required><input name="name" defaultValue={product?.details.name} required maxLength={120} /></Field>
-      <Field label="URL slug" required hint={product ? "The slug can't change once the product exists." : "Lower-case words joined by hyphens, for example classic-gold-band."}>
-        <input name="slug" defaultValue={product?.slug} readOnly={!!product} required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={100} spellCheck={false} /></Field>
       <Row>
-        <Field label="Category" required><select name="category" defaultValue={product?.category ?? ""} required>
+        <Field label="Category" required hint={<>Managed in <Link href="/staff/categories/new">Categories</Link>, where you can add a new one.</>}>
+          <select name="category" defaultValue={product?.category ?? ""} required>
           <option value="" disabled>Choose a category</option>
-          {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></Field>
+          {categories.filter((c) => c.active !== false || c.slug === product?.category).map((c) =>
+            <option key={c.slug} value={c.slug}>{c.name}{c.active === false ? " (switched off)" : ""}</option>)}</select></Field>
         <Field label="Metal" required><select name="metal" defaultValue={product?.details.metal ?? "gold"}><option value="gold">Gold</option><option value="silver">Silver</option></select></Field>
       </Row>
       <Field label="Description" optional><textarea name="description" defaultValue={product?.details.description} maxLength={3000} rows={4} /></Field>

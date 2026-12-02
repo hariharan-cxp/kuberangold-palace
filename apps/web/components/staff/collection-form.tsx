@@ -26,11 +26,11 @@ export function CollectionForm({ collection, products }: { collection?: Collecti
     <RequiredLegend />
     <FormError error={state.error} />
     <input type="hidden" name="isNew" value={String(!collection)} />
+    {/* The web address is made from the name when the collection is created, and never changes after that. */}
+    {collection && <input type="hidden" name="slug" value={collection.slug} />}
     <input type="hidden" name="products" value={chosen.join("\n")} />
     <Section title="Details">
       <Field label="Collection name" required><input name="name" defaultValue={collection?.name} required maxLength={120} /></Field>
-      <Field label="URL slug" required hint={collection ? "The slug can't change once the collection exists." : "Lower-case words joined by hyphens, for example bridal-edit."}>
-        <input name="slug" defaultValue={collection?.slug} readOnly={!!collection} required pattern="[a-z0-9]+(-[a-z0-9]+)*" spellCheck={false} /></Field>
     </Section>
     <Section title="Featured image">
       <Field label="Image URL" required hint="A path under /images or a full https:// address."><input name="image" value={image} onChange={(e) => setImage(e.target.value)} required /></Field>

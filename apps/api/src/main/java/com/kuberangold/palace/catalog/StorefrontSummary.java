@@ -7,10 +7,14 @@ import java.util.List;
  * or collection without a published product is left out, so every storefront link opens a page with something in it.
  */
 public record StorefrontSummary(List<CategorySummary> categories, List<String> metals, List<CollectionSummary> collections,
-        List<HomepageRow> homepage) {
+        List<HomepageRow> homepage, List<PriceBand> priceBands) {
+
+    /** A price band (by each design's lowest SKU price) and how many designs fall in it; only bands with designs are listed. */
+    public record PriceBand(String key, int products) {}
 
     /** A category with its published product count, the metals it has products in, and a cover photo (null when none). */
-    public record CategorySummary(String slug, String name, int products, List<String> metals, Media cover) {}
+    /** The cover is the staff-set category photo, else the first product photo; position is the staff display order (null = unset). */
+    public record CategorySummary(String slug, String name, int products, List<String> metals, Media cover, Integer position) {}
 
     /** An active collection with at least one published product. */
     public record CollectionSummary(String slug, String name, String image, String imageAlt, int products) {}

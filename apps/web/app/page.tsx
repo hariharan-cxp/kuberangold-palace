@@ -29,14 +29,14 @@ export default async function HomePage() {
       <CategoryShowcase categories={summary.categories} />
       {first && <CollectionRow row={first} />}
       <EditorialBanners summary={summary} />
-      <MetalCollections metals={summary.metals} collection={summary.collections[0]} />
-      <ShopByBudget />
+      <MetalCollections metals={summary.metals} collections={summary.collections} />
+      <ShopByBudget summary={summary} />
       <StoryBanner summary={summary} />
       {second && <CollectionRow row={second} tint />}
       <EverydayFeature summary={summary} />
       {rest.map((row, index) => <CollectionRow key={row.slug} row={row} tint={index % 2 === 1} />)}
       <GiftingOccasions summary={summary} />
-      <TrendingSearches />
+      <TrendingSearches summary={summary} />
       <FaqSection />
     </main>
   );

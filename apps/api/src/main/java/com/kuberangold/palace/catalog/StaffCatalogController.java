@@ -42,6 +42,19 @@ class StaffCatalogController {
         return catalog.saveProduct(slug, change, actor);
     }
 
+    @GetMapping("/categories")
+    List<Category> categories(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
+        return catalog.allCategories();
+    }
+
+    @PutMapping("/categories/{slug}")
+    Category saveCategory(@RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable String slug, @RequestBody Category category) {
+        String actor = staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
+        return catalog.saveCategory(slug, category, actor);
+    }
+
     @GetMapping("/collections")
     List<ProductCollection> collections(@RequestHeader(value = "Authorization", required = false) String authorization) {
         staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);

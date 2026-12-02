@@ -23,8 +23,36 @@ public class CatalogService {
         this.repository = repository;
     }
 
+    /** Active categories, for the storefront. */
     public List<Category> categories() {
-        return repository.findCategories();
+        return repository.findCategories(true);
+    }
+
+    /** Every category, active or not, for the staff workspace. */
+    public List<Category> allCategories() {
+        return repository.findCategories(false);
+    }
+
+    /**
+     * Creates or updates a category. A category can't be switched off while it has published products, so nothing published
+     * is ever left in a hidden category.
+     */
+    @Transactional
+    public Category saveCategory(String slug, Category submitted, String actor) {
+        CatalogValidator.validateCategory(slug, submitted);
+        boolean noPhoto = submitted.image() == null || submitted.image().isBlank();
+        Category category = new Category(slug, submitted.name().strip(), noPhoto ? null : submitted.image().strip(),
+            noPhoto ? null : submitted.imageAlt().strip(), submitted.position(), submitted.active());
+        require(!repository.categoryNameTaken(slug, category.name()), "Another category is already called " + category.name() + ".");
+        Category previous = repository.insertAndLockCategory(category);
+        if (!category.active()) {
+            int published = repository.countPublishedInCategory(slug);
+            require(published == 0, category.name() + " has " + published + (published == 1 ? " published product" : " published products")
+                + ". Move them to another category or unpublish them before switching it off.");
+        }
+        repository.updateCategory(category);
+        repository.recordActivity(slug, actor, previous == null ? "Added category" : "Saved category", previous, category);
+        return category;
     }
 
     public List<PublicProduct> searchPublishedProducts(String query, String category, String metal) {
@@ -66,7 +94,9 @@ public class CatalogService {
     public Product saveProduct(String slug, ProductChange change, String actor) {
         Product product = change.product();
         require(product != null && slug.equals(product.slug()), "Product slug does not match.");
-        CatalogValidator.validateProduct(product, categories().stream().map(Category::slug).collect(Collectors.toSet()));
+        CatalogValidator.validateProduct(product, allCategories().stream().map(Category::slug).collect(Collectors.toSet()));
+        require(!"published".equals(product.status()) || categories().stream().anyMatch(c -> c.slug().equals(product.category())),
+            "This product's category is switched off. Switch it on in Categories, or choose another category, to publish.");
         require(isText(change.reason(), 250), "Enter a reason for this change.");
         Product previous = null;
         try {

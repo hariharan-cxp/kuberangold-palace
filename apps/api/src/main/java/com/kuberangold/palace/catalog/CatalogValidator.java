@@ -54,6 +54,16 @@ final class CatalogValidator {
             "Enter a homepage position from 1 to 99.");
     }
 
+    /** Name up to 60 characters; the photo is optional, but a photo needs alt text; the order is 1 to 99 or unset. */
+    static void validateCategory(String slug, Category category) {
+        require(category != null && slug.equals(category.slug()) && isSlug(slug) && !"new".equals(slug), "Enter a valid category slug.");
+        require(isText(category.name(), 60), "Enter a category name of up to 60 characters.");
+        boolean noPhoto = (category.image() == null || category.image().isBlank()) && (category.imageAlt() == null || category.imageAlt().isBlank());
+        require(noPhoto || isValidMedia(new Media(category.image(), category.imageAlt())),
+            "Enter a photo as a path under /images or an https:// address, with alt text, or leave both empty.");
+        require(category.position() == null || (category.position() >= 1 && category.position() <= 99), "Enter a display order from 1 to 99.");
+    }
+
     static boolean isValidMedia(Media media) {
         if (media == null || !isText(media.alt(), 180) || !isText(media.url(), 1000)) return false;
         if (media.url().matches(LOCAL_IMAGE)) return true;

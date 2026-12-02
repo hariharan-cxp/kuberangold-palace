@@ -24,9 +24,38 @@ class CatalogRepository {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "Catalog record not found.");
     }
 
-    List<Category> findCategories() {
-        return db.query("select slug, name from palace.category order by name",
-            (row, index) -> new Category(row.getString(1), row.getString(2)));
+    /** Categories in display order: by position (unset last), then name. */
+    List<Category> findCategories(boolean activeOnly) {
+        return db.query("""
+            select slug, name, image, image_alt, position, active from palace.category
+            where active or not ? order by position nulls last, name
+            """, (row, index) -> new Category(row.getString(1), row.getString(2), row.getString(3), row.getString(4),
+                row.getObject(5, Integer.class), row.getBoolean(6)), activeOnly);
+    }
+
+    /** Creates the category if new, then locks its row; returns the saved state before this change (null when new). */
+    Category insertAndLockCategory(Category category) {
+        Category previous = findCategories(false).stream().filter(c -> c.slug().equals(category.slug())).findFirst().orElse(null);
+        db.update("insert into palace.category (slug, name, image, image_alt, position, active) values (?, ?, ?, ?, ?, ?) on conflict do nothing",
+            category.slug(), category.name(), category.image(), category.imageAlt(), category.position(), category.active());
+        db.queryForList("select slug from palace.category where slug = ? for update", String.class, category.slug());
+        return previous;
+    }
+
+    void updateCategory(Category category) {
+        db.update("update palace.category set name = ?, image = ?, image_alt = ?, position = ?, active = ? where slug = ?",
+            category.name(), category.image(), category.imageAlt(), category.position(), category.active(), category.slug());
+    }
+
+    /** True when another category already uses this name (ignoring case and spaces at the ends). */
+    boolean categoryNameTaken(String slug, String name) {
+        return Boolean.TRUE.equals(db.queryForObject(
+            "select exists (select 1 from palace.category where slug <> ? and lower(btrim(name)) = lower(btrim(?)))", Boolean.class, slug, name));
+    }
+
+    int countPublishedInCategory(String category) {
+        Integer count = db.queryForObject("select count(*) from palace.product where category = ? and status = 'published'", Integer.class, category);
+        return count == null ? 0 : count;
     }
 
     List<String> findPublishedProductSlugs(String query, String category, String metal) {

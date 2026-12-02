@@ -43,4 +43,3 @@ export const editorialBanners = [
 
 export const everydayFeature = { image: "feature-paperclip-chain", alt: "A gold paperclip chain worn with an open white shirt", category: "chains", action: "Shop daily wear" };
 
-export const trendingSearches = ["Jhumka", "Solitaire", "Gold chain", "Hoops", "Bangles", "Nose pin", "Pendant", "Silver ring"] as const;

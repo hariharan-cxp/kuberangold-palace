@@ -32,7 +32,7 @@ function priceRange(p: StaffProduct) {
 export default async function StaffProductsPage({ searchParams }: { searchParams: Promise<ListParams> }) {
   await requireStaffPage("catalog.manage");
   const [params, products, categories] = await Promise.all([
-    searchParams, fetchPageData<StaffProduct[]>("/catalog/staff/products", true), fetchPageData<Category[]>("/catalog/categories"),
+    searchParams, fetchPageData<StaffProduct[]>("/catalog/staff/products", true), fetchPageData<Category[]>("/catalog/staff/categories", true),
   ]);
   const q = param(params, "q"), status = param(params, "status"), category = param(params, "category"), stock = param(params, "stock");
   const searched = products.filter((p) => matches(q, p.details.name, p.slug, ...p.variants.map((v) => v.sku))

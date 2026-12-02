@@ -6,6 +6,7 @@ Status: **built** (2 December 2026). The owner approved S1–S5. Differences fro
 - The storefront summary is one endpoint; the bar shows All Jewellery, Gold and Silver (when stocked), Collections, the three categories with the most designs, and Gifting.
 - The shop's category filter lists only categories with designs.
 - Staff collections list has a **Homepage** column ("Row 2"), and the collection form a **Homepage** section with **Show on homepage** and **Position**.
+- Added after review: price bands come with design counts (`priceBands` in the summary), so empty bands are hidden in the menus, "Find Your Price" and the filter. "Popular searches" became "Popular right now", linking to real categories and collections. Filters and sort apply as soon as an option is picked (no Apply or Go button). Collection pages have the same filters as the shop, limited to what the collection contains.
 - `scripts/storefront-check.mjs` checks the summary against the catalog and the staff homepage switch. It, the browser walkthrough and the API-off check run after the API restart.
 
 Goal: what staff add in the workspace (products, categories, collections) is what the storefront shows. The homepage, header menus, shop listing and collection pages read the Palace catalog API. No sample products, made-up prices or links that lead to empty pages.

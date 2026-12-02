@@ -4,7 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { fetchPalaceApi, PalaceApiError, staffSessionCookie } from "@/lib/api/palace-api";
-import type { Collection, StaffProduct } from "@/lib/catalog/types";
+import type { Category, Collection, StaffProduct } from "@/lib/catalog/types";
+import { slugify, uniqueSlug } from "@/lib/staff/slug";
 
 export type StaffFormState = { error?: string; saved?: string };
 const value = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
@@ -38,8 +39,23 @@ export async function staffSignOut() {
   redirect("/staff/sign-in");
 }
 
+/**
+ * The slug to save under: an existing item keeps its own (links to it never change); a new one gets one made from its name,
+ * with -2, -3 … added when that slug is already used.
+ */
+async function slugFor(data: FormData, list: string, fallback: string) {
+  if (value(data, "isNew") !== "true") return value(data, "slug");
+  const existing = await fetchPalaceApi<{ slug: string }[]>(list, undefined, true);
+  return uniqueSlug(slugify(value(data, "name"), fallback), existing.map((item) => item.slug));
+}
+
 export async function saveProduct(previous: StaffFormState, data: FormData): Promise<StaffFormState> {
-  const slug = value(data, "slug");
+  let slug: string;
+  try {
+    slug = await slugFor(data, "/catalog/staff/products", "product");
+  } catch (error) {
+    return errorState(error);
+  }
   const media = data.getAll("image").map((image, index) => ({
     url: String(image).trim(), alt: String(data.getAll("alt")[index] ?? "").trim(),
   })).filter((image) => image.url || image.alt);
@@ -71,8 +87,14 @@ export async function saveProduct(previous: StaffFormState, data: FormData): Pro
 }
 
 export async function saveCollection(_: StaffFormState, data: FormData): Promise<StaffFormState> {
+  let slug: string;
+  try {
+    slug = await slugFor(data, "/catalog/staff/collections", "collection");
+  } catch (error) {
+    return errorState(error);
+  }
   const collection: Collection = {
-    slug: value(data, "slug"), name: value(data, "name"), image: value(data, "image"), active: value(data, "active") !== "false",
+    slug, name: value(data, "name"), image: value(data, "image"), active: value(data, "active") !== "false",
     imageAlt: value(data, "imageAlt"), products: value(data, "products").split(/[,\n]/).map((item) => item.trim()).filter(Boolean),
     // Shown on the homepage only when ticked; the API checks the position is 1 to 99.
     homepagePosition: data.get("onHomepage") ? Number(value(data, "homepagePosition")) : null,
@@ -86,6 +108,43 @@ export async function saveCollection(_: StaffFormState, data: FormData): Promise
     return errorState(error);
   }
   redirect(`/staff/collections/${encodeURIComponent(collection.slug)}?saved=${isNew ? "added" : "updated"}`);
+}
+
+/** Create or edit a category in the Categories master. New categories get a slug made from the name. */
+export async function saveCategory(_: StaffFormState, data: FormData): Promise<StaffFormState> {
+  const isNew = value(data, "isNew") === "true";
+  let slug: string;
+  try {
+    slug = await slugFor(data, "/catalog/staff/categories", "category");
+  } catch (error) {
+    return errorState(error);
+  }
+  const position = value(data, "position");
+  const category: Category = {
+    slug, name: value(data, "name"), image: value(data, "image") || null, imageAlt: value(data, "imageAlt") || null,
+    position: position ? Number(position) : null, active: value(data, "active") !== "false",
+  };
+  try {
+    await fetchPalaceApi("/catalog/staff/categories/" + encodeURIComponent(slug), { method: "PUT", body: JSON.stringify(category) }, true);
+  } catch (error) {
+    return errorState(error);
+  }
+  redirect(`/staff/categories?saved=${isNew ? "added" : "updated"}`);
+}
+
+/** A category's Active switch. The API refuses to switch off a category that still has published products. */
+export async function staffSetCategoryActive(_: StaffFormState, data: FormData): Promise<StaffFormState> {
+  const slug = value(data, "slug");
+  const active = value(data, "active") === "true";
+  try {
+    const category = (await fetchPalaceApi<Category[]>("/catalog/staff/categories", undefined, true)).find((c) => c.slug === slug);
+    if (!category) return { error: "This category no longer exists." };
+    await fetchPalaceApi("/catalog/staff/categories/" + encodeURIComponent(slug), { method: "PUT", body: JSON.stringify({ ...category, active }) }, true);
+  } catch (error) {
+    return errorState(error);
+  }
+  refresh();
+  return { saved: `${value(data, "name") || slug} ${active ? "activated" : "deactivated"}.` };
 }
 
 /** A collection's Active switch: an inactive collection is hidden from the storefront but kept with its products. */

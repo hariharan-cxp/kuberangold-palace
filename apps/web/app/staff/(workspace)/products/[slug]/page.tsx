@@ -20,7 +20,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   await requireStaffPage("catalog.manage");
   const [{ slug }, view] = await Promise.all([params, searchParams]);
   const [product, categories] = await Promise.all([
-    fetchPageData<StaffProduct>("/catalog/staff/products/" + encodeURIComponent(slug), true), fetchPageData<Category[]>("/catalog/categories"),
+    fetchPageData<StaffProduct>("/catalog/staff/products/" + encodeURIComponent(slug), true), fetchPageData<Category[]>("/catalog/staff/categories", true),
   ]);
   const base = "/staff/products/" + slug;
   return <>

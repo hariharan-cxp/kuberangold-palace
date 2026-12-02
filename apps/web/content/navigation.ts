@@ -1,11 +1,5 @@
 // Fixed parts of the storefront menus. The categories, metals and collections in them come from the catalog
-// (lib/catalog/navigation.ts); only price bands and the menus' feature photos are set here.
-
-export const priceLinks = [
-  ["Under ₹15,000", "under-15000"],
-  ["₹15,000 – ₹30,000", "15000-30000"],
-  ["₹30,000 and above", "30000-up"],
-] as const;
+// (lib/catalog/navigation.ts), and price bands from lib/catalog/price-bands.ts; only the feature photos are set here.
 
 /** Feature photo in each drop-down. Owner-supplied or openly licensed photos (see /credits). */
 export const menuFeatures = {

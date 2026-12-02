@@ -55,9 +55,12 @@
 .sf-header { position: sticky; top: -76px; z-index: 40; background: #ffffffeb; backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 1px 0 var(--sf-line); }
 
 .sf-masthead { display: grid; grid-template-columns: 1fr minmax(240px, 560px) 1fr; align-items: center; gap: 24px; height: 76px; }
-.sf-masthead-start { display: flex; align-items: center; gap: 10px; }
+.sf-masthead-start { display: flex; align-items: center; gap: 32px; }
 .sf-masthead-end { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0; }
 .sf-menu-button { display: grid; margin-left: -10px; }
+/* Same hover as the header actions on the right: the icon turns gold, no circle behind it. */
+.sf-masthead-start .sf-icon-button:hover { background: transparent; color: var(--sf-gold-text); }
+.sf-masthead-start .sf-icon-button:focus-visible { outline: 2px solid var(--sf-gold); outline-offset: 2px; }
 .sf-logo { display: block; width: 220px; }
 .sf-logo img { display: block; width: 100%; height: auto; }
 .sf-actions { display: flex; align-items: center; gap: 4px; }
@@ -105,6 +108,8 @@
 .sf-nav-item:hover > a, .sf-nav-item:focus-within > a { border-color: var(--sf-gold); color: var(--sf-gold-text); }
 .sf-mega { position: absolute; inset: 100% 0 auto; visibility: hidden; opacity: 0; border-top: 1px solid var(--sf-line); background: #fff; box-shadow: var(--sf-shadow); transition: opacity .18s, visibility .18s; }
 .sf-has-mega:hover .sf-mega, .sf-has-mega:focus-within .sf-mega { visibility: visible; opacity: 1; }
+/* After a link in the drop-down is clicked it stays shut until the pointer leaves (see MenuCloser). */
+.sf-has-mega[data-closed] .sf-mega { visibility: hidden; opacity: 0; }
 .sf-mega-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.4fr); gap: clamp(24px, 3vw, 48px); padding-block: 32px 36px; }
 .sf-mega-title { display: inline-block; margin: 0 0 18px; padding-bottom: 6px; border-bottom: 2px solid var(--sf-gold); color: var(--sf-ink); font: 700 13px/1.3 var(--sf-body); letter-spacing: .08em; text-transform: uppercase; }
 .sf-mega-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
@@ -177,7 +182,11 @@
 .sf-heading::after { content: ""; width: 54px; height: 2px; margin-top: 10px; background: var(--sf-gold); }
 
 /* Category circles */
-.sf-circles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); margin: 0; padding: 0; list-style: none; }
+/* Circles are sized as if 7 fit the row; --sf-per-row (set by CategoryShowcase) splits more into even, centred rows. */
+.sf-cat-section { container-type: inline-size; }
+.sf-circles { --sf-circle-gap: clamp(12px, 2vw, 28px); display: grid; grid-template-columns: repeat(var(--sf-per-row, 7), calc((100cqi - 6 * var(--sf-circle-gap)) / 7));
+  justify-content: center; gap: 28px var(--sf-circle-gap); margin: 0; padding: 0; list-style: none; }
+.sf-circles li { min-width: 0; }
 .sf-circles a { display: grid; justify-items: center; gap: 12px; color: var(--sf-ink); font-weight: 600; text-decoration: none; text-align: center; }
 .sf-circle { display: block; width: 100%; max-width: 150px; aspect-ratio: 1; padding: 5px; border: 1px solid var(--sf-line); border-radius: 50%; background: #fff; transition: border-color .2s; }
 .sf-circle img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; transition: transform .3s; }
@@ -251,6 +260,8 @@
 /* Shop by budget reuses the occasion cards */
 /* The heading font has only old-style figures, so prices use the body font. */
 .sf-occasions.sf-occasions--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sf-occasions.sf-occasions--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 820px; margin-inline: auto; }
+.sf-occasions.sf-occasions--1 { grid-template-columns: minmax(0, 420px); justify-content: center; }
 .sf-occasions .sf-price-title { font: 700 clamp(19px, 1.6vw, 22px)/1.2 var(--sf-body); white-space: nowrap; }
 
 /* Reverse story and popular searches */
@@ -271,27 +282,25 @@
 .sf-occasions span { color: var(--sf-muted); font-size: 14px; }
 
 /* About and FAQ */
-.sf-about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); border-top: 1px solid var(--sf-line); }
-.sf-about h2 { margin: 0 0 14px; font: 500 28px/1.2 var(--sf-heading); }
-.sf-about p { color: var(--sf-text); }
+.sf-faq-list { max-width: 820px; margin-inline: auto; border-top: 1px solid var(--sf-line); }
 .sf-faq { border-bottom: 1px solid var(--sf-line); }
 .sf-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; font-weight: 700; cursor: pointer; list-style: none; }
 .sf-faq summary::-webkit-details-marker, .sf-accordion summary::-webkit-details-marker, .sf-filter summary::-webkit-details-marker { display: none; }
 .sf-faq[open] summary svg, .sf-accordion[open] summary svg, .sf-filter[open] summary svg { transform: rotate(180deg); }
-.sf-faq p { margin: 0 0 16px; }
+.sf-faq p { margin: 0 0 16px; color: var(--sf-text); }
 
 /* Footer */
 .sf-footer { margin-top: auto; border-top: 1px solid var(--sf-line); background: var(--sf-soft); color: var(--sf-text); }
 
 /* Listing */
-.sf-listing-head { border-bottom: 1px solid var(--sf-line); background: var(--sf-soft); }
-.sf-listing-head h1 { margin: 0; padding-bottom: 24px; font: 500 clamp(30px, 3.4vw, 42px)/1.1 var(--sf-heading); }
-.sf-listing-head h1 span { color: var(--sf-muted); font: 500 15px var(--sf-body); }
-.sf-breadcrumb { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding-block: 16px 10px; color: var(--sf-muted); font-size: 13px; }
+/* Breadcrumb and title sit small on the page, right under the banner, not in a band of their own. */
+.sf-listing-head h1 { margin: 0; font: 500 clamp(24px, 2.2vw, 30px)/1.15 var(--sf-heading); }
+.sf-listing-head h1 span { color: var(--sf-muted); font: 500 14px var(--sf-body); }
+.sf-breadcrumb { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding-block: 18px 6px; color: var(--sf-muted); font-size: 13px; }
 .sf-breadcrumb a { color: var(--sf-muted); text-decoration: none; text-transform: capitalize; }
 .sf-breadcrumb a:hover { color: var(--sf-ink); text-decoration: underline; }
 .sf-breadcrumb [aria-current] { color: var(--sf-ink); }
-.sf-listing-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: start; padding-block: 28px 64px; }
+.sf-listing-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: start; padding-block: 20px 64px; }
 .sf-filters { position: sticky; top: 64px; }
 .sf-filters-title { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 12px; border-bottom: 2px solid var(--sf-dark); }
 .sf-filters-title h2, .sf-filter-collections h2 { margin: 0; font: 700 14px/1.3 var(--sf-body); letter-spacing: .1em; text-transform: uppercase; }
@@ -303,6 +312,7 @@
 .sf-filter input[type="radio"] { width: 16px; height: 16px; margin: 0; accent-color: var(--sf-dark); }
 .sf-filters form > .sf-button { margin-top: 18px; }
 .sf-filter-collections { display: grid; gap: 8px; margin-top: 28px; font-size: 14px; }
+.sf-filter-collections a[aria-current="page"] { color: var(--sf-gold-text); font-weight: 800; }
 .sf-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--sf-line); }
 .sf-toolbar p { margin: 0; color: var(--sf-muted); font-size: 14px; }
 /* Filters apply as soon as an option is picked: the results fade slightly while the new list loads. */
@@ -466,6 +476,7 @@ body:has(#palace-shop-filters[data-pending]) .sf-results { opacity: .5; pointer-
   /* Logo centred on small screens: menu and search on the left, wishlist and bag on the right. */
   .sf-masthead.sf-width { position: relative; }
   .sf-logo { position: absolute; left: 50%; width: 150px; transform: translateX(-50%); }
+  .sf-masthead-start { gap: 2px; }
   .sf-actions { justify-self: end; gap: 0; }
   .sf-search-overlay { height: 100dvh; padding: 14px 14px 24px; }
   .sf-search-overlay-inner { padding-right: 46px; }
@@ -500,19 +511,18 @@ body:has(#palace-shop-filters[data-pending]) .sf-results { opacity: .5; pointer-
   .sf-grid--4, .sf-grid--5, .sf-grid--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sf-rail-track { grid-auto-columns: calc((100% - 2 * clamp(14px, 1.8vw, 24px)) / 3.2); }
   .sf-rail-arrow { display: none; }
-  .sf-circles { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; scrollbar-width: none; }
+  .sf-circles { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; scrollbar-width: none; }
   .sf-circles li { flex: 0 0 104px; scroll-snap-align: start; }
   .sf-tiles { grid-template-columns: repeat(3, minmax(240px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .sf-tile { scroll-snap-align: start; }
   .sf-story, .sf-story--reverse { grid-template-columns: 1fr; }
   .sf-story--reverse img { order: 0; }
-  .sf-occasions.sf-occasions--3 { grid-template-columns: 1fr; }
+  .sf-occasions:is(.sf-occasions--3, .sf-occasions--2) { grid-template-columns: 1fr; }
   .sf-story img { max-height: 380px; }
   .sf-occasions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sf-about { grid-template-columns: 1fr; }
 
   .sf-listing-body { grid-template-columns: 1fr; padding-top: 0; }
-  .sf-listing-head h1 { padding-bottom: 16px; }
+  .sf-listing-head h1 { padding-bottom: 14px; }
   .sf-filters { position: fixed; inset: 0 auto 0 0; width: min(380px, 90vw); height: 100dvh; max-height: none; margin: 0; padding: 0 18px 24px; border: 0; background: #fff; color: var(--sf-ink); overflow-y: auto; }
   .sf-filters::backdrop { background: #1f1b1866; }
   .sf-filters-title { position: sticky; top: 0; z-index: 1; align-items: center; gap: 12px; padding: 12px 0; background: #fff; }
@@ -535,7 +545,9 @@ body:has(#palace-shop-filters[data-pending]) .sf-results { opacity: .5; pointer-
 /* Phone */
 @media (max-width: 640px) {
   .sf-width { width: calc(100% - 28px); }
-  .sf-logo { width: 140px; }
+  /* Room for menu and search on the left, three icons on the right and the centred logo between, down to 320px wide. */
+  .sf-logo { width: clamp(96px, 30vw, 132px); }
+  .sf-masthead .sf-icon-button, .sf-actions .sf-action { width: 36px; min-width: 36px; height: 40px; }
   .sf-hero { min-height: 420px; }
   .sf-hero-copy :is(h1, h2) { font-size: 28px; }
   .sf-hero-copy > p:not(.sf-eyebrow) { margin: 8px 0 18px; font-size: 15px; }
@@ -557,7 +569,7 @@ body:has(#palace-shop-filters[data-pending]) .sf-results { opacity: .5; pointer-
   .sf-card-price strong { font-size: 15px; }
   .sf-card-wish { width: 32px; height: 32px; }
   .sf-page-banner { height: 150px; }
-  .sf-listing-head h1 { font-size: 28px; }
+  .sf-listing-head h1 { font-size: 24px; }
   .sf-buy-actions { margin-inline: -14px; padding-inline: 14px; }
   .sf-sort { gap: 6px; font-size: 13px; }
   .sf-sort select { max-width: 150px; }
@@ -862,18 +874,20 @@ body:has(#palace-shop-filters[data-pending]) .sf-results { opacity: .5; pointer-
 
 /* Footer: link columns with uppercase headings and a shop-online note, then the copyright line. */
 .sf-footer { padding-top: 52px; }
-.sf-footer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2fr); gap: 32px; padding-bottom: 44px; }
-.sf-footer h2 { margin: 0 0 22px; color: var(--sf-ink); font: 500 15px/1.3 var(--sf-body); letter-spacing: .02em; text-transform: uppercase; }
-.sf-footer ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.sf-footer li { font-size: 15.5px; }
-.sf-footer-grid a { color: var(--sf-ink); text-decoration: none; }
+/* One row: five narrow link columns, then the wider shop-online note on the right. Narrower screens move the note below. */
+.sf-footer-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.9fr); gap: 40px 32px; padding-bottom: 44px; }
+/* Headings stand apart from the links: bold, spaced capitals. */
+.sf-footer h2 { margin: 0 0 20px; color: var(--sf-ink); font: 800 13.5px/1.3 var(--sf-body); letter-spacing: .1em; text-transform: uppercase; }
+.sf-footer ul { display: grid; gap: 13px; margin: 0; padding: 0; list-style: none; }
+.sf-footer li { font-size: 15px; }
+.sf-footer-grid a { color: var(--sf-text); text-decoration: none; }
 .sf-footer-grid a:hover { color: var(--sf-gold-text); }
 .sf-footer-note { color: var(--sf-muted); }
-.sf-footer-about p { max-width: 62ch; margin: 0; color: var(--sf-ink); font-size: 15.5px; line-height: 1.85; }
+.sf-footer-about p { max-width: 110ch; margin: 0; color: var(--sf-text); font-size: 14.5px; line-height: 1.8; }
 .sf-footer-bottom { padding-block: 26px 30px; border-top: 1px solid var(--sf-line); }
 .sf-footer-bottom p { margin: 0; color: var(--sf-text); font-size: 13.5px; }
 @media (max-width: 1100px) {
-  .sf-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sf-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sf-footer-about { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {

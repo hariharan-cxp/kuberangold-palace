@@ -8,7 +8,7 @@ export const metadata = { title: "Add product" };
 
 export default async function NewProductPage() {
   await requireStaffPage("catalog.manage");
-  const categories = await fetchPageData<Category[]>("/catalog/categories");
+  const categories = await fetchPageData<Category[]>("/catalog/staff/categories", true);
   return <>
     <PageHeader title="Add product" back={{ href: "/staff/products", label: "Products" }} meta="Save as a draft first; publish when the photos and prices are ready." />
     <ProductForm categories={categories} />
