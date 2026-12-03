@@ -12,7 +12,8 @@ type Product<V> = {
   details: { name: string; description: string; metal: string; media: Media[] };
   variants: V[];
 };
-export type StaffProduct = Product<StaffVariant> & { status: string; revision: number };
+/** lowStockAt: a size is Low at or below this many units (0 turns the warning off); 2 unless staff change it. */
+export type StaffProduct = Product<StaffVariant> & { status: string; revision: number; lowStockAt?: number };
 export type PublicProduct = Product<PublicVariant>;
 export type Collection = { slug: string; name: string; image: string; imageAlt: string; products: string[]; active: boolean; homepagePosition?: number | null };
 

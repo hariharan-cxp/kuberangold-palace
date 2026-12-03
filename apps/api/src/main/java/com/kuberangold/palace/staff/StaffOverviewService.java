@@ -25,8 +25,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class StaffOverviewService {
     private static final Logger log = LoggerFactory.getLogger(StaffOverviewService.class);
-    /** Mirrors the Stock page's levels: out = 0 units, low = 1 to 2 units. */
-    static final int LOW_STOCK_MAX = 2;
+    /** Mirrors the Stock page's levels: out = 0 units, low = 1 unit up to the product's own low-stock level (2 unless staff change it). */
     private static final String TODAY_START = "(date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata')";
 
     private final JdbcTemplate db;
@@ -66,7 +65,7 @@ public class StaffOverviewService {
     public record Activity(String kind, String type, String reference, String name, Integer change, String reason, String actor, Instant at) {}
     /** Published SKUs only (the Stock page's Published filter). */
     public record Stock(long out, long low, List<LowSku> lowSkus) {}
-    public record LowSku(String sku, String productName, String size, String purity, String weight, int stock) {}
+    public record LowSku(String sku, String productName, String size, String purity, String weight, int stock, int lowStockAt) {}
     /** No supplier invoice number or cost. */
     public record Receipt(String reference, String vendorName, LocalDate receivedOn, Instant createdAt, int units) {}
     public record Overview(Orders orders, Today today, Payments payments, Returns returns, Refunds refunds, Stock stock,
@@ -155,15 +154,15 @@ public class StaffOverviewService {
 
     private Stock stock() {
         long[] counts = db.queryForObject("""
-            select count(*) filter (where v.stock = 0), count(*) filter (where v.stock between 1 and ?)
+            select count(*) filter (where v.stock = 0), count(*) filter (where v.stock between 1 and p.low_stock_at)
             from palace.variant v join palace.product p on p.slug = v.product_slug where p.status = 'published'
-            """, (rs, i) -> new long[] {rs.getLong(1), rs.getLong(2)}, LOW_STOCK_MAX);
+            """, (rs, i) -> new long[] {rs.getLong(1), rs.getLong(2)});
         List<LowSku> low = db.query("""
-            select v.sku, p.details->>'name', v.details->>'size', v.details->>'purity', v.details->>'weight', v.stock
+            select v.sku, p.details->>'name', v.details->>'size', v.details->>'purity', v.details->>'weight', v.stock, p.low_stock_at
             from palace.variant v join palace.product p on p.slug = v.product_slug
-            where p.status = 'published' and v.stock between 1 and ?
+            where p.status = 'published' and v.stock between 1 and p.low_stock_at
             order by v.stock, p.details->>'name', v.sku limit 5
-            """, (rs, i) -> new LowSku(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getInt(6)), LOW_STOCK_MAX);
+            """, (rs, i) -> new LowSku(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getInt(6), rs.getInt(7)));
         return new Stock(counts[0], counts[1], low);
     }
 

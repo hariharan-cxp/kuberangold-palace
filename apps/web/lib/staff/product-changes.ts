@@ -29,6 +29,7 @@ export function describeChanges(before: StaffProduct | null, after: StaffProduct
   if (b.metal !== a.metal) lines.push(`Metal: ${metalWords[b.metal] ?? b.metal} → ${metalWords[a.metal] ?? a.metal}`);
   if (before.status !== after.status) lines.push(`Status: ${statusWords[before.status] ?? before.status} → ${statusWords[after.status] ?? after.status}`);
   if ((b.description ?? "") !== (a.description ?? "")) lines.push("Description edited");
+  if (before.lowStockAt != null && after.lowStockAt != null && before.lowStockAt !== after.lowStockAt) lines.push(`Low stock alert: ${before.lowStockAt} → ${after.lowStockAt}`);
 
   const urls = (p: StaffProduct) => p.details.media.map((m) => m.url);
   const added = urls(after).filter((u) => !urls(before).includes(u)).length;

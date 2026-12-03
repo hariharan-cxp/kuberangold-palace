@@ -162,13 +162,13 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
       </Card>}
       {shows("stock") && <Card className="ws-ov-card" title="Low stock" flush actions={<Link className="ws-link" href="/staff/stock?level=low&listing=published">View all</Link>}>
         {missing("stock") || !stock ? unavailableNote("Stock")
-          : stock.lowSkus.length === 0 ? <p className="ws-ov-empty">No published SKU is down to 2 units or fewer.</p>
+          : stock.lowSkus.length === 0 ? <p className="ws-ov-empty">No published SKU is down to its low-stock level.</p>
           : <ul className="ws-ov-list">{stock.lowSkus.map((s) => <li key={s.sku}>
             <Link href={"/staff/stock/" + encodeURIComponent(s.sku)}>
               <span className="ws-ov-list-main"><strong>{s.productName}</strong>
                 <small>{[s.sku, s.size && "Size " + s.size, s.purity, s.weight && s.weight + " g"].filter(Boolean).join(" · ")}</small></span>
               <span className="ws-ov-units">{s.stock} {s.stock === 1 ? "unit" : "units"}</span>
-              <span className="ws-ov-badge"><StatusBadge status={stockStatus(s.stock)} /></span>
+              <span className="ws-ov-badge"><StatusBadge status={stockStatus(s.stock, s.lowStockAt)} /></span>
             </Link>
           </li>)}</ul>}
       </Card>}

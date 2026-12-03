@@ -65,6 +65,10 @@ export function ProductForm({ product, categories }: { product?: StaffProduct; c
       </div>)}
       <div><button type="button" className="ws-btn" disabled={variants.length >= 30}
         onClick={() => { const id = counter.current++; setVariants((items) => [...items, { id, variant: undefined }]); }}><Plus aria-hidden />Add variant</button></div>
+      <div className="ws-low-stock">
+        <Field label="Low stock alert at" hint="A size shows as Low at this many units or fewer. 0 turns the alert off.">
+          <input name="lowStockAt" type="number" min={0} max={999} step={1} inputMode="numeric" defaultValue={product?.lowStockAt ?? 2} /></Field>
+      </div>
     </Section>
     <Section title="Publication">
       <fieldset className="ws-field" style={{ border: 0, padding: 0 }}>

@@ -43,8 +43,9 @@ export async function staffRecordReceipt(_: StockFormState, data: FormData): Pro
   const skus = data.getAll("sku").map((v) => String(v).trim());
   const quantities = data.getAll("quantity").map((v) => String(v).trim());
   const costs = data.getAll("unitCost").map((v) => String(v).trim());
-  const lines = skus.map((sku, i) => ({ sku, quantity: /^\d+$/.test(quantities[i] ?? "") ? Number(quantities[i]) : null, unitCost: costs[i] || null }))
-    .filter((line) => line.sku || line.quantity);
+  // The form lists every size of each product picked; sizes with no quantity didn't arrive and are left out.
+  const lines = skus.map((sku, i) => ({ sku, quantity: /^\d+$/.test(quantities[i] ?? "") ? Number(quantities[i]) : null, unitCost: costs[i] || null, entered: quantities[i] ?? "" }))
+    .filter((line) => line.sku && line.entered !== "").map(({ entered: _, ...line }) => line);
   let saved: StockReceipt;
   try {
     saved = await fetchPalaceApi<StockReceipt>("/staff-api/stock-receipts", { method: "POST", body: JSON.stringify({

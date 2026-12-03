@@ -22,7 +22,8 @@ public class VendorService {
     private static final String GSTIN = "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]";
     private static final String SELECT = """
         select v.id, v.reference, v.name, v.gstin, v.contact_person, v.phone, v.email, v.city, v.notes, v.active, v.version,
-            (select count(*) from palace.stock_receipt r where r.vendor_id = v.id), v.updated_by, v.updated_at
+            (select count(*) from palace.stock_receipt r where r.vendor_id = v.id),
+            coalesce((select s.full_name from palace.staff s where s.email = v.updated_by), v.updated_by), v.updated_at
         from palace.vendor v
         """;
     private final JdbcTemplate db;
@@ -56,7 +57,7 @@ public class VendorService {
 
     public List<VendorEvent> events(String reference) {
         return db.query("""
-            select e.type, e.staff_email, e.created_at from palace.vendor_event e join palace.vendor v on v.id = e.vendor_id
+            select e.type, coalesce((select s.full_name from palace.staff s where s.email = e.staff_email), e.staff_email), e.created_at from palace.vendor_event e join palace.vendor v on v.id = e.vendor_id
             where upper(v.reference) = upper(?) order by e.id desc limit 50
             """, (rs, i) -> new VendorEvent(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant()), reference);
     }

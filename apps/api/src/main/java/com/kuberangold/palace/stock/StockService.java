@@ -34,26 +34,35 @@ public class StockService {
 
     public record ReceiptLine(String sku, Integer quantity, String unitCost) {}
     public record ReceiptSummary(String reference, String vendorReference, String vendorName, String supplierReference, LocalDate receivedOn,
-            int lineCount, int totalQuantity, String createdBy, java.time.Instant createdAt) {}
+            int lineCount, int totalQuantity, String createdBy, java.time.Instant createdAt, String createdByName) {}
 
     public List<StockLevel> levels(String query) {
+        return levels(query, false);
+    }
+
+    /** Stock for every SKU of a product that isn't archived; with showCost, each SKU's latest receipt unit cost. */
+    public List<StockLevel> levels(String query, boolean showCost) {
         String text = query == null ? "" : query.strip();
         String like = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         return db.query("""
             select v.sku, p.slug, p.details->>'name', v.details->>'size', p.status, v.stock,
-                (select max(m.created_at) from palace.stock_movement m where m.sku = v.sku)
+                (select max(m.created_at) from palace.stock_movement m where m.sku = v.sku),
+                p.details->'media'->0->>'url', p.low_stock_at,
+                (select l.unit_cost from palace.stock_receipt_line l join palace.stock_receipt r on r.id = l.receipt_id
+                    where l.sku = v.sku and l.unit_cost is not null order by r.received_on desc, r.created_at desc limit 1)
             from palace.variant v join palace.product p on p.slug = v.product_slug
             where p.status <> 'archived' and (? = '' or v.sku ilike ? or p.details->>'name' ilike ? or p.slug ilike ?)
             order by v.stock = 0 and p.status = 'published' desc, p.details->>'name', v.position
             """, (rs, i) -> new StockLevel(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
-                rs.getInt(6), rs.getTimestamp(7) == null ? null : rs.getTimestamp(7).toInstant()), text, like, like, like);
+                rs.getInt(6), rs.getTimestamp(7) == null ? null : rs.getTimestamp(7).toInstant(), rs.getString(8), rs.getInt(9),
+                showCost && rs.getBigDecimal(10) != null ? rs.getBigDecimal(10).toPlainString() : null), text, like, like, like);
     }
 
     public List<StockMovement> movements(String sku) {
         requireSku(sku);
         return db.query("""
-            select id, sku, change, stock_after, kind, reference, reason, actor, created_at
-            from palace.stock_movement where sku = ? order by id desc limit 200
+            select m.id, m.sku, m.change, m.stock_after, m.kind, m.reference, m.reason, m.actor, m.created_at, s.full_name
+            from palace.stock_movement m left join palace.staff s on s.email = m.actor where m.sku = ? order by m.id desc limit 200
             """, StockService::movement, sku);
     }
 
@@ -73,7 +82,9 @@ public class StockService {
         Long id = db.queryForObject("""
             insert into palace.stock_movement (sku, change, stock_after, kind, reference, reason, actor) values (?, ?, ?, ?, ?, ?, ?) returning id
             """, Long.class, sku, change, after.getFirst(), kind, reference, reason, actor);
-        return db.queryForObject("select id, sku, change, stock_after, kind, reference, reason, actor, created_at from palace.stock_movement where id = ?",
+        return db.queryForObject("""
+            select m.id, m.sku, m.change, m.stock_after, m.kind, m.reference, m.reason, m.actor, m.created_at, s.full_name
+            from palace.stock_movement m left join palace.staff s on s.email = m.actor where m.id = ?""",
             StockService::movement, id);
     }
 
@@ -144,13 +155,13 @@ public class StockService {
             select r.reference, v.reference, v.name, r.supplier_reference, r.received_on,
                 (select count(*) from palace.stock_receipt_line l where l.receipt_id = r.id),
                 (select coalesce(sum(quantity), 0) from palace.stock_receipt_line l where l.receipt_id = r.id),
-                r.created_by, r.created_at
+                r.created_by, r.created_at, (select full_name from palace.staff s where s.email = r.created_by)
             from palace.stock_receipt r join palace.vendor v on v.id = r.vendor_id
             where ? = '' or r.reference ilike ? or r.supplier_reference ilike ? or v.name ilike ?
                 or exists (select 1 from palace.stock_receipt_line l where l.receipt_id = r.id and l.sku ilike ?)
             order by r.created_at desc, r.reference desc limit ?
             """, (rs, i) -> new ReceiptSummary(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
-                rs.getObject(5, LocalDate.class), rs.getInt(6), rs.getInt(7), rs.getString(8), rs.getTimestamp(9).toInstant()),
+                rs.getObject(5, LocalDate.class), rs.getInt(6), rs.getInt(7), rs.getString(8), rs.getTimestamp(9).toInstant(), rs.getString(10)),
             text, like, like, like, like, limit);
     }
 
@@ -167,12 +178,12 @@ public class StockService {
                 (select coalesce(sum(quantity), 0) from palace.stock_receipt_line l where l.receipt_id = r.id),
                 (select case when count(*) filter (where unit_cost is null) = 0 then sum(quantity * unit_cost) end
                     from palace.stock_receipt_line l where l.receipt_id = r.id),
-                r.created_by, r.created_at
+                r.created_by, r.created_at, (select full_name from palace.staff s where s.email = r.created_by)
             from palace.stock_receipt r join palace.vendor v on v.id = r.vendor_id where upper(r.reference) = upper(?)
             """, (rs, i) -> new StockReceipt(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                 rs.getObject(5, LocalDate.class), rs.getString(6), rs.getInt(7),
                 showCost && rs.getBigDecimal(8) != null ? rs.getBigDecimal(8).toPlainString() : null,
-                rs.getString(9), rs.getTimestamp(10).toInstant(), lines), reference).stream().findFirst()
+                rs.getString(9), rs.getTimestamp(10).toInstant(), lines, rs.getString(11)), reference).stream().findFirst()
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Stock receipt not found."));
     }
 
@@ -198,6 +209,6 @@ public class StockService {
 
     private static StockMovement movement(ResultSet rs, int row) throws SQLException {
         return new StockMovement(rs.getLong(1), rs.getString(2), rs.getInt(3), rs.getInt(4), rs.getString(5), rs.getString(6),
-            rs.getString(7), rs.getString(8), rs.getTimestamp(9).toInstant());
+            rs.getString(7), rs.getString(8), rs.getTimestamp(9).toInstant(), rs.getString(10));
     }
 }

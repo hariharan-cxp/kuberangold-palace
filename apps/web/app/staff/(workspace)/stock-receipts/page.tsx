@@ -35,7 +35,7 @@ export default async function StaffStockReceiptsPage({ searchParams }: { searchP
           { key: "received", header: "Received", sort: (r) => r.receivedOn, cell: (r) => day(r.receivedOn) },
           { key: "skus", header: "SKUs", align: "end", hide: "md", sort: (r) => r.lineCount, cell: (r) => r.lineCount },
           { key: "units", header: "Units", align: "end", sort: (r) => r.totalQuantity, cell: (r) => r.totalQuantity },
-          { key: "by", header: "Recorded by", hide: "md", cell: (r) => r.createdBy },
+          { key: "by", header: "Recorded by", hide: "md", cell: (r) => r.createdByName || r.createdBy },
         ]}
         actions={(r) => <RowActions><ViewAction href={`${base}/${r.reference}`} name={r.reference} /></RowActions>} />
     </div>

@@ -24,6 +24,7 @@ final class CatalogValidator {
         require(details.description() == null || details.description().length() <= 3000, "Description must be 3,000 characters or fewer.");
         require(details.media() != null && details.media().size() <= 8 && details.media().stream().allMatch(CatalogValidator::isValidMedia), "Provide valid image URLs and alt text.");
         require(product.variants() != null && product.variants().size() <= 30, "Enter up to 30 variants.");
+        require(product.lowStockAt() == null || (product.lowStockAt() >= 0 && product.lowStockAt() <= 999), "Enter a low-stock level from 0 to 999.");
         if ("published".equals(product.status())) {
             require(isText(details.description(), 3000) && !details.media().isEmpty() && !product.variants().isEmpty(),
                 "Publishing requires a description, photo, and at least one variant.");

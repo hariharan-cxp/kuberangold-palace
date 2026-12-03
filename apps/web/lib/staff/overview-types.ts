@@ -20,6 +20,6 @@ export type StaffOverview = {
   unavailable: OverviewSection[];
 };
 export type OverviewOrder = { number: string; status: OrderStatus; fulfilmentStatus?: FulfilmentStatus | null; placedAt: string; customerName?: string | null; amountPayable: string };
-export type OverviewLowSku = { sku: string; productName: string; size?: string | null; purity?: string | null; weight?: string | null; stock: number };
+export type OverviewLowSku = { sku: string; productName: string; size?: string | null; purity?: string | null; weight?: string | null; stock: number; lowStockAt?: number };
 export type OverviewReceipt = { reference: string; vendorName: string; receivedOn: string; createdAt: string; units: number };
 export type OverviewActivity = { kind: "order" | "stock"; type: string; reference: string; name?: string | null; change?: number | null; reason?: string | null; actor: string; at: string };

@@ -63,4 +63,6 @@ export function staffMemberStatus(member: { active: boolean; mustChangePassword:
   return member.mustChangePassword ? { label: "Invited", tone: "warning" } : { label: "Active", tone: "success" };
 }
 
-export const stockStatus = (stock: number): Status => stock === 0 ? { label: "Out of stock", tone: "critical" } : stock <= 2 ? { label: "Low", tone: "warning" } : { label: "In stock", tone: "success" };
+/** Out at 0; Low at or below the product's own low-stock level (2 unless staff set another); otherwise In stock. */
+export const stockStatus = (stock: number, lowStockAt = 2): Status => stock === 0 ? { label: "Out of stock", tone: "critical" }
+  : stock <= lowStockAt ? { label: "Low", tone: "warning" } : { label: "In stock", tone: "success" };

@@ -36,8 +36,7 @@ class StaffStockController {
     @GetMapping("/stock")
     List<StockLevel> levels(@RequestHeader(value = "Authorization", required = false) String authorization,
             @RequestParam(defaultValue = "") String query) {
-        viewer(authorization);
-        return stock.levels(query);
+        return stock.levels(query, viewer(authorization).can(StaffPermission.VENDORS_COST_VIEW));
     }
 
     @GetMapping("/stock/{sku}/movements")

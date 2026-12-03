@@ -75,7 +75,7 @@ class CatalogRepository {
     /** Loads a product with its variants in display order, or throws 404. */
     Product findProduct(String slug) {
         JsonNode snapshot = db.query("""
-            select jsonb_build_object('slug', p.slug, 'category', p.category, 'status', p.status,
+            select jsonb_build_object('slug', p.slug, 'category', p.category, 'status', p.status, 'lowStockAt', p.low_stock_at,
                 'revision', p.revision, 'details', p.details, 'variants', coalesce((
                     select jsonb_agg(jsonb_build_object('sku', v.sku, 'stock', v.stock,
                       'price', v.price::text, 'details', v.details) order by v.position)
@@ -86,8 +86,8 @@ class CatalogRepository {
     }
 
     void insertProduct(Product product) {
-        db.update("insert into palace.product values (?, ?, ?, 1, ?::jsonb)",
-            product.slug(), product.category(), product.status(), toJson(product.details()));
+        db.update("insert into palace.product (slug, category, status, revision, details, low_stock_at) values (?, ?, ?, 1, ?::jsonb, coalesce(?, 2))",
+            product.slug(), product.category(), product.status(), toJson(product.details()), product.lowStockAt());
     }
 
     /** Locks the product row and returns its current revision, or null when it does not exist. */
@@ -97,8 +97,9 @@ class CatalogRepository {
     }
 
     void updateProduct(Product product) {
-        db.update("update palace.product set category = ?, status = ?, revision = revision + 1, details = ?::jsonb where slug = ?",
-            product.category(), product.status(), toJson(product.details()), product.slug());
+        db.update("""
+            update palace.product set category = ?, status = ?, revision = revision + 1, details = ?::jsonb, low_stock_at = coalesce(?, low_stock_at)
+            where slug = ?""", product.category(), product.status(), toJson(product.details()), product.lowStockAt(), product.slug());
     }
 
     /** The product's SKU number, taking the next one from the running sequence the first time it is needed. */

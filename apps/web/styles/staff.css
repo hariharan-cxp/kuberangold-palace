@@ -789,3 +789,43 @@ body:has(> .ws-app), body:has(> .ws-auth), body:has(.ws-app), body:has(.ws-auth)
   .ws-coll-pos, .ws-coll-grip { display: none; }
 }
 .ws-combo-all { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; }
+.ws-low-stock { max-width: 360px; padding-top: 4px; border-top: 1px solid var(--ws-border); }
+.ws-low-stock .ws-field { padding-top: 12px; }
+.ws-low-stock input { max-width: 120px; }
+.ws-sku-photo { display: grid; place-items: center; aspect-ratio: 1; max-height: 280px; overflow: hidden; background: var(--ws-subtle); color: var(--ws-faint); }
+.ws-sku-photo img { width: 100%; height: 100%; object-fit: cover; }
+.ws-sku-photo svg { width: 28px; height: 28px; }
+
+/* Stock list: summary numbers, and a chip per size showing its units (red when out, amber when low). */
+.ws-stock-stats { margin-bottom: 20px; }
+.ws-stock-stats .ws-ov-stat small { font-size: 12px; }
+.ws-size-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ws-size-chip { display: inline-flex; align-items: center; overflow: hidden; border: 1px solid var(--ws-border); border-radius: 6px; color: var(--ws-text); font-size: 12.5px; text-decoration: none; }
+.ws-size-chip span { padding: 2px 7px; background: var(--ws-subtle); color: var(--ws-muted); }
+.ws-size-chip strong { padding: 2px 8px; font-weight: 800; }
+.ws-size-chip:hover { border-color: var(--ws-accent-line); }
+.ws-size-chip--out { border-color: #f1c4bf; }
+.ws-size-chip--out strong { background: var(--ws-critical-bg); color: var(--ws-critical); }
+.ws-size-chip--low { border-color: #f0d9a8; }
+.ws-size-chip--low strong { background: var(--ws-warning-bg); color: var(--ws-warning); }
+@media (max-width: 900px) { .ws-stock-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Stock receipt: a block per product with a line per size, totals underneath, and the repeated-invoice warning. */
+.ws-receipt-product { border: 1px solid var(--ws-border); border-radius: var(--ws-radius-lg); overflow: hidden; }
+.ws-receipt-product-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--ws-subtle); border-bottom: 1px solid var(--ws-border); }
+.ws-receipt-product-head strong { flex: 1; min-width: 0; }
+.ws-receipt-lines { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ws-receipt-lines th { padding: 8px 12px; white-space: nowrap; color: var(--ws-muted); font-size: 12px; font-weight: 700; text-align: left; }
+.ws-receipt-lines td { padding: 6px 12px; border-top: 1px solid var(--ws-border); vertical-align: middle; }
+.ws-receipt-lines .ws-num { text-align: right; }
+.ws-receipt-lines input { width: 96px; text-align: right; }
+.ws-receipt-lines td.ws-mono { white-space: nowrap; font-size: 12px; color: var(--ws-muted); }
+.ws-receipt-lines tr.is-on td { background: var(--ws-accent-soft, #fbf7ec); }
+.ws-receipt-totals { display: flex; justify-content: flex-end; gap: 28px; margin: 0; padding: 12px 14px; border: 1px solid var(--ws-border); border-radius: var(--ws-radius-lg); background: var(--ws-surface); }
+.ws-receipt-totals div { display: grid; gap: 2px; text-align: right; }
+.ws-receipt-totals dt { color: var(--ws-muted); font-size: 12px; font-weight: 700; }
+.ws-receipt-totals dd { margin: 0; font-size: 18px; font-weight: 800; }
+.ws-receipt-totals small { display: block; color: var(--ws-warning); font-size: 12px; font-weight: 600; }
+.ws-receipt-dup { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border: 1px solid #f0d9a8; border-radius: var(--ws-radius); background: var(--ws-warning-bg); color: var(--ws-text); font-size: 13.5px; }
+.ws-receipt-dup svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--ws-warning); }
+@media (max-width: 700px) { .ws-receipt-lines .ws-hide-sm { display: none; } .ws-receipt-lines input { width: 80px; } }

@@ -41,7 +41,7 @@ export default async function StockReceiptPage({ params, searchParams }: { param
           <DescriptionList single items={[
             ["Vendor", can(member, "vendors.manage") ? <Link className="ws-link" href={"/staff/vendors/" + receipt.vendorReference}>{receipt.vendorName}</Link> : receipt.vendorName, receipt.vendorReference],
             ["Vendor invoice", receipt.supplierReference], ["Received on", day(receipt.receivedOn)],
-            ["Recorded", when(receipt.createdAt), "by " + receipt.createdBy], receipt.notes ? ["Notes", receipt.notes] : null,
+            ["Recorded", when(receipt.createdAt), "by " + (receipt.createdByName || receipt.createdBy)], receipt.notes ? ["Notes", receipt.notes] : null,
           ]} />
         </Card>
         <Note>Saved receipts can&apos;t be edited. To correct a quantity, adjust the SKU&apos;s stock with the reason <strong>Correcting a stock receipt</strong>.</Note>

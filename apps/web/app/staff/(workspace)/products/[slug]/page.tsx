@@ -49,7 +49,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               { key: "weight", header: "Weight", align: "end", cell: (v: StaffVariant) => v.details.weight + " g" },
               { key: "price", header: "Price", align: "end", cell: (v: StaffVariant) => formatPrice(v.price) },
               { key: "stock", header: "Stock", align: "end", cell: (v: StaffVariant) => v.stock },
-              { key: "level", header: "Level", hide: "md", cell: (v: StaffVariant) => <StatusBadge status={stockStatus(v.stock)} /> },
+              { key: "level", header: "Level", hide: "md", cell: (v: StaffVariant) => <StatusBadge status={stockStatus(v.stock, product.lowStockAt)} /> },
             ]} />
         </Card>
         <Card title="Photos" count={product.details.media.length}>

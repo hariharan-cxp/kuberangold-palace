@@ -72,6 +72,7 @@ export async function saveProduct(previous: StaffFormState, data: FormData): Pro
   });
   const product: StaffProduct = {
     slug, category: value(data, "category"), revision: Number(value(data, "revision")),
+    lowStockAt: /^\d{1,3}$/.test(value(data, "lowStockAt")) ? Number(value(data, "lowStockAt")) : undefined,
     status: value(data, "status"),
     details: { name: value(data, "name"), description: value(data, "description"), metal: value(data, "metal"), media },
     variants,
