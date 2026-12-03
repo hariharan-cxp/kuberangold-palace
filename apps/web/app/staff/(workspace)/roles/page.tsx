@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Columns3, Plus } from "lucide-react";
 import { DataTable, PrimaryCell } from "@/components/workspace/data-table";
 import { EmptyState } from "@/components/workspace/empty-state";
 import { PageHeader } from "@/components/workspace/page-header";
@@ -23,7 +23,8 @@ export default async function StaffRolesPage({ searchParams }: { searchParams: P
   return <>
     <Flash message={params.deleted ? "Role deleted." : null} clear={["deleted"]} />
     <PageHeader title="Roles" count={roles.length} meta="A role decides which sections and actions its staff can use."
-      actions={<Link className="ws-btn ws-btn--primary" href={base + "/new"}><Plus aria-hidden />Add role</Link>} />
+      actions={<><Link className="ws-btn" href={base + "/compare"}><Columns3 aria-hidden />Compare roles</Link>
+        <Link className="ws-btn ws-btn--primary" href={base + "/new"}><Plus aria-hidden />Add role</Link></>} />
     <div className="ws-card ws-list">
       <DataTable caption="Roles" rows={roles} rowKey={(r) => r.id} params={params} basePath={base}
         empty={<EmptyState title="No roles" />}

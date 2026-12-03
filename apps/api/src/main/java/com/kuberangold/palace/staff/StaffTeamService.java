@@ -25,11 +25,48 @@ class StaffTeamService {
 
     List<StaffTeamMember> list() {
         return db.query("""
-            select s.reference, s.email, s.full_name, r.id, r.name, r.is_admin, s.active, s.must_change_password, s.created_by, s.created_at
+            select s.reference, s.email, s.full_name, r.id, r.name, r.is_admin, s.active, s.must_change_password, s.created_by, s.created_at,
+                (select a.full_name from palace.staff a where a.email = s.created_by), s.last_signed_in_at,
+                (select count(*) from palace.staff_session x where x.email = s.email and x.expires_at > now())
             from palace.staff s join palace.staff_role r on r.id = s.role_id
             order by s.active desc, r.is_admin desc, s.reference
             """, (rs, i) -> new StaffTeamMember(rs.getString(1), rs.getString(2), rs.getString(3), rs.getObject(4, UUID.class),
-                rs.getString(5), rs.getBoolean(6), rs.getBoolean(7), rs.getBoolean(8), rs.getString(9), rs.getTimestamp(10).toInstant()));
+                rs.getString(5), rs.getBoolean(6), rs.getBoolean(7), rs.getBoolean(8), rs.getString(9), rs.getTimestamp(10).toInstant(),
+                rs.getString(11), rs.getTimestamp(12) == null ? null : rs.getTimestamp(12).toInstant(), rs.getInt(13)));
+    }
+
+    /** A staff member's history, newest first: added, role changes, renames, sign-outs, deactivation and passwords. */
+    List<StaffTeamMember.Event> events(String reference) {
+        StaffTeamMember member = byReference(reference);
+        return db.query("""
+            select e.type, e.detail, e.actor, (select a.full_name from palace.staff a where a.email = e.actor), e.created_at
+            from palace.staff_event e where e.staff_email = ? order by e.id desc limit 100
+            """, (rs, i) -> new StaffTeamMember.Event(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                rs.getTimestamp(5).toInstant()), member.email());
+    }
+
+    /** Corrects a staff member's name. Anyone's, including your own; the old and new names are kept in their history. */
+    @Transactional
+    StaffTeamMember rename(String reference, String rawName, String actor) {
+        StaffTeamMember member = byReference(reference);
+        String name = name(rawName);
+        if (name.equals(member.fullName())) return member;
+        db.update("update palace.staff set full_name = ? where email = ?", name, member.email());
+        event(member.email(), "renamed", (member.fullName() == null ? "No name" : member.fullName()) + " → " + name, actor);
+        return find(member.email());
+    }
+
+    /**
+     * Signs a staff member out on every device without deactivating them, for a lost phone or a shared computer left signed in.
+     * They can sign in again with their password.
+     */
+    @Transactional
+    StaffTeamMember signOutEverywhere(String reference, String actor) {
+        StaffTeamMember member = byReference(reference);
+        if (member.email().equals(actor)) throw bad("To sign yourself out, use Sign out in the sidebar.");
+        int ended = db.update("delete from palace.staff_session where email = ?", member.email());
+        event(member.email(), "signed_out", ended + " device" + (ended == 1 ? "" : "s"), actor);
+        return find(member.email());
     }
 
     @Transactional

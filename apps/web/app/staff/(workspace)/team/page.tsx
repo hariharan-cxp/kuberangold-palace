@@ -14,7 +14,7 @@ import { matches, param, type ListParams } from "@/lib/staff/list";
 import { requireStaffPage } from "@/lib/staff/staff-access";
 import { staffMemberStatus } from "@/lib/staff/status";
 import type { StaffTeamMember } from "@/lib/staff/types";
-import { day } from "@/lib/stock/stock-labels";
+import { day, when } from "@/lib/stock/stock-labels";
 
 export const metadata = { title: "Team" };
 const base = "/staff/team";
@@ -43,11 +43,13 @@ export default async function StaffTeamPage({ searchParams }: { searchParams: Pr
             title={<>{m.fullName ?? m.email}{m.email === me.email && <span className="ws-optional">You</span>}</>} sub={m.email} /> },
           { key: "role", header: "Role", sort: (m) => m.roleName, cell: (m) => m.roleName },
           { key: "status", header: "Status", cell: (m) => <StatusBadge status={staffMemberStatus(m)} /> },
-          { key: "added", header: "Added", hide: "md", sort: (m) => m.createdAt, cell: (m) => <>{day(m.createdAt)}<small>by {m.createdBy ?? "—"}</small></> },
+          { key: "seen", header: "Last signed in", hide: "md", sort: (m) => m.lastSignedInAt ?? "", cell: (m) => m.lastSignedInAt
+            ? <>{when(m.lastSignedInAt)}{(m.activeSessions ?? 0) > 0 && <small>Signed in on {m.activeSessions} device{m.activeSessions === 1 ? "" : "s"}</small>}</> : "—" },
+          { key: "added", header: "Added", hide: "md", sort: (m) => m.createdAt, cell: (m) => <>{day(m.createdAt)}<small>by {m.createdByName ?? m.createdBy ?? "—"}</small></> },
         ]}
         actions={(m) => <RowActions>
           <ViewAction href={`${base}/${m.reference}`} name={m.fullName ?? m.email} />
-          {m.email !== me.email && <EditAction href={`${base}/${m.reference}/edit`} name={m.fullName ?? m.email} />}
+          <EditAction href={`${base}/${m.reference}/edit`} name={m.fullName ?? m.email} />
           <ActiveSwitch active={m.active} name={m.fullName ?? m.email} action={staffSetMemberActive} fields={{ reference: m.reference, name: m.fullName ?? m.email }}
             disabled={m.email === me.email} disabledReason="You can't deactivate yourself"
             offMessage="They're signed out everywhere and can't sign in until reactivated. Their past actions stay in every history." />

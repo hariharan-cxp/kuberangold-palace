@@ -41,7 +41,8 @@ public class StaffSessionService {
         }
         String token = TokenHashing.newSessionToken();
         db.update("delete from palace.staff_session where expires_at <= now()");
-        db.update("insert into palace.staff_session values (?, ?, now() + interval '8 hours')", TokenHashing.sha256Hex(token), email);
+        db.update("insert into palace.staff_session (token_hash, email, expires_at) values (?, ?, now() + interval '8 hours')", TokenHashing.sha256Hex(token), email);
+        db.update("update palace.staff set last_signed_in_at = now() where email = ?", email);
         return token;
     }
 

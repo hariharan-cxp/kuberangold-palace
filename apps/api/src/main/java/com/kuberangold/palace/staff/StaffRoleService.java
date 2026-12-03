@@ -26,7 +26,8 @@ class StaffRoleService {
     private static final String SELECT = """
         select r.id, r.name, r.description, r.is_admin, r.seed_key is not null, r.permissions,
             r.default_permissions is not null and not (r.permissions @> r.default_permissions and r.default_permissions @> r.permissions),
-            (select count(*) from palace.staff s where s.role_id = r.id and s.active), r.updated_by, r.updated_at
+            (select count(*) from palace.staff s where s.role_id = r.id and s.active),
+            coalesce((select s.full_name from palace.staff s where s.email = r.updated_by), r.updated_by), r.updated_at
         from palace.staff_role r
         """;
 
@@ -43,7 +44,8 @@ class StaffRoleService {
 
     List<RoleEvent> events(UUID id) {
         return db.query("""
-            select type, permissions, reason, staff_email, created_at from palace.staff_role_event where role_id = ? order by id desc limit 50
+            select type, permissions, reason, coalesce((select s.full_name from palace.staff s where s.email = e.staff_email), e.staff_email), created_at
+            from palace.staff_role_event e where role_id = ? order by id desc limit 50
             """, (rs, i) -> new RoleEvent(rs.getString(1), List.of((String[]) rs.getArray(2).getArray()), rs.getString(3),
                 rs.getString(4), rs.getTimestamp(5).toInstant()), id);
     }

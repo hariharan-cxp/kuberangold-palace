@@ -50,6 +50,16 @@ public class CustomerLinkService {
         refresh(customerId, false);
     }
 
+    /**
+     * A staff "Check again": looks the customer up now, whatever the schedule says. Returns false when lookups are turned off in
+     * this environment. Conflicts are left alone; they need a person to resolve them.
+     */
+    public boolean checkNow(UUID customerId) {
+        if (!lookup.enabled()) return false;
+        refresh(customerId, true, true);
+        return true;
+    }
+
     public LinkStatus status(UUID customerId) {
         LinkRow row = find(customerId);
         if (row == null) return new LinkStatus("not_checked", null, false);
@@ -58,13 +68,17 @@ public class CustomerLinkService {
     }
 
     private void refresh(UUID customerId, boolean afterSignIn) {
+        refresh(customerId, afterSignIn, false);
+    }
+
+    private void refresh(UUID customerId, boolean afterSignIn, boolean force) {
         try {
             if (!lookup.enabled()) return;
             db.update("insert into palace.customer_link (customer_id, status) values (?, 'not_checked') on conflict do nothing", customerId);
             LinkRow row = find(customerId);
             if (row == null || "conflict".equals(row.status())) return;
             boolean retryNow = afterSignIn && ("not_checked".equals(row.status()) || "retry_pending".equals(row.status()));
-            if (!retryNow && row.nextCheckAt().isAfter(Instant.now())) return;
+            if (!force && !retryNow && row.nextCheckAt().isAfter(Instant.now())) return;
             String mobile = db.queryForObject("select mobile from palace.customer where id = ?", String.class, customerId);
             LookupResult result;
             try {

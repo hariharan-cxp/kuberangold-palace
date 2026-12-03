@@ -106,6 +106,25 @@ class StaffAccessController {
         return team.setActive(reference, request.active(), admin(authorization));
     }
 
+    @GetMapping("/team/{reference}/events")
+    List<StaffTeamMember.Event> staffEvents(@RequestHeader(value = "Authorization", required = false) String authorization, @PathVariable String reference) {
+        admin(authorization);
+        return team.events(reference);
+    }
+
+    record NameRequest(String fullName) {}
+
+    @PutMapping("/team/{reference}/name")
+    StaffTeamMember rename(@RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable String reference, @RequestBody NameRequest request) {
+        return team.rename(reference, request.fullName(), admin(authorization));
+    }
+
+    @PostMapping("/team/{reference}/sign-out")
+    StaffTeamMember signOutEverywhere(@RequestHeader(value = "Authorization", required = false) String authorization, @PathVariable String reference) {
+        return team.signOutEverywhere(reference, admin(authorization));
+    }
+
     @PostMapping("/team/{reference}/password")
     StaffTeamMember resetPassword(@RequestHeader(value = "Authorization", required = false) String authorization,
             @PathVariable String reference, @RequestBody PasswordResetRequest request) {

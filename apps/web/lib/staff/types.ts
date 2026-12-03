@@ -11,4 +11,10 @@ export type StaffRoleEvent = { type: "created" | "updated" | "reset" | "deleted"
 export type StaffTeamMember = {
   reference: string; email: string; fullName?: string | null; roleId: string; roleName: string; admin: boolean;
   active: boolean; mustChangePassword: boolean; createdBy?: string | null; createdAt: string;
+  /** The adder's name, when known. lastSignedInAt: null until they first sign in after it started being recorded. activeSessions: devices signed in now. */
+  createdByName?: string | null; lastSignedInAt?: string | null; activeSessions?: number;
+};
+export type StaffMemberEvent = {
+  type: "created" | "role_changed" | "deactivated" | "reactivated" | "password_reset" | "password_changed" | "renamed" | "signed_out";
+  detail: string; actor: string; actorName?: string | null; createdAt: string;
 };

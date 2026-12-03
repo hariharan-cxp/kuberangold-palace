@@ -80,12 +80,14 @@ export async function staffUpdateMember(_: AccessFormState, data: FormData): Pro
     if (intent === "role") await staffCall(`/staff-api/team/${reference}/role`, "PUT", { roleId: text(data, "roleId") });
     else if (intent === "deactivate" || intent === "reactivate") await staffCall(`/staff-api/team/${reference}/active`, "PUT", { active: intent === "reactivate" });
     else if (intent === "password") await staffCall(`/staff-api/team/${reference}/password`, "POST", { temporaryPassword: String(data.get("temporaryPassword") ?? "") });
+    else if (intent === "sign-out") await staffCall(`/staff-api/team/${reference}/sign-out`, "POST");
     else return { error: "Choose an action." };
   } catch (error) {
     return failure(error);
   }
   refresh();
   return { saved: intent === "role" ? "Role changed." : intent === "password" ? "Temporary password set. Their sessions have ended."
+    : intent === "sign-out" ? "Signed out on every device. They can sign in again with their password."
     : intent === "deactivate" ? "Deactivated. Their sessions have ended." : "Reactivated." };
 }
 
@@ -102,12 +104,18 @@ export async function staffSetMemberActive(_: AccessFormState, data: FormData): 
   return { saved: `${text(data, "name") || reference} ${active ? "reactivated" : "deactivated. Their sessions have ended"}.` };
 }
 
+/** Edit staff member: the name, and the role when it can be changed (not your own, and only while active). */
 export async function staffChangeMemberRole(_: AccessFormState, data: FormData): Promise<AccessFormState> {
   const reference = text(data, "reference");
   try {
-    await staffCall(`/staff-api/team/${reference}/role`, "PUT", { roleId: text(data, "roleId") });
+    if (data.has("fullName") && text(data, "fullName") !== text(data, "currentName")) {
+      await staffCall(`/staff-api/team/${reference}/name`, "PUT", { fullName: text(data, "fullName") });
+    }
+    if (data.has("roleId") && text(data, "roleId") !== text(data, "currentRole")) {
+      await staffCall(`/staff-api/team/${reference}/role`, "PUT", { roleId: text(data, "roleId") });
+    }
   } catch (error) {
     return failure(error);
   }
-  redirect(`/staff/team/${reference}?saved=role`);
+  redirect(`/staff/team/${reference}?saved=member`);
 }
