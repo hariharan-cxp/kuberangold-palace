@@ -17,7 +17,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * KuberanGold's wallet API for Palace. KuberanGold owns the balance, eligibility (active account, verified KYC)
+ * KuberanGold's wallet API for Palace. KuberanGold owns the balance, eligibility (active account)
  * and the ledger; Palace asks for a full-amount debit keyed by its KP-PAY reference and records the
  * KuberanGold transaction ID. Off unless PALACE_WALLET_PAYMENTS_ENABLED is true.
  */
@@ -49,7 +49,7 @@ class KuberanGoldWalletClient {
     record Balance(String available, boolean eligible, String reason) {}
     record Debit(String transactionId, String amount) {}
 
-    /** KuberanGold refused with a stable code, for example INSUFFICIENT_FUNDS or KYC_NOT_VERIFIED. Nothing was debited. */
+    /** KuberanGold refused with a stable code, for example INSUFFICIENT_FUNDS or CUSTOMER_INACTIVE. Nothing was debited. */
     static final class Refused extends RuntimeException {
         final String code;
         Refused(String code) { super(code); this.code = code; }

@@ -71,7 +71,7 @@ public class WalletPaymentService {
             """, String.class, customerId, orderNumber, key);
         if (!repeat.isEmpty()) return payments.resultFor(customerId, repeat.getFirst());
         Link link = link(customerId);
-        // Eligibility (active account, verified KYC, balance) is KuberanGold's to decide on each debit.
+        // Eligibility (active account, balance) is KuberanGold's to decide on each debit.
         if (link == null) throw new ResponseStatusException(HttpStatus.CONFLICT, "Your KuberanGold Wallet isn't available for this account.");
 
         record Started(String reference, String orderNumber, String amount, boolean fresh) {}
@@ -146,7 +146,6 @@ public class WalletPaymentService {
     static String customerMessage(String code) {
         return switch (code == null ? "" : code) {
             case "INSUFFICIENT_FUNDS" -> "Your available KuberanGold Wallet balance is less than the order total.";
-            case "KYC_NOT_VERIFIED" -> "Complete your KuberanGold KYC to pay with your wallet.";
             case "CUSTOMER_INACTIVE" -> "Your KuberanGold account is inactive.";
             case "NOT_LINKED" -> "Your KuberanGold account isn't linked to Palace yet.";
             default -> "KuberanGold couldn't take this payment.";
