@@ -223,3 +223,6 @@
     page-break-after: always; break-after: page; }
   .palace-tax-doc:last-child { page-break-after: auto; break-after: auto; }
 }
+/* Column headings and amounts on one line; only the description wraps. */
+.palace-tax-doc thead th, .palace-tax-doc td:not(:first-child), .palace-tax-doc tfoot th { white-space: nowrap; }
+.palace-tax-doc th, .palace-tax-doc td { padding-inline: 6px; }
