@@ -42,10 +42,28 @@ class StaffCatalogController {
         return catalog.saveProduct(slug, change, actor);
     }
 
+    @GetMapping("/products/{slug}/history")
+    List<HistoryEntry> productHistory(@RequestHeader(value = "Authorization", required = false) String authorization, @PathVariable String slug) {
+        staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
+        return catalog.productHistory(slug);
+    }
+
     @GetMapping("/categories")
     List<Category> categories(@RequestHeader(value = "Authorization", required = false) String authorization) {
         staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
         return catalog.allCategories();
+    }
+
+    @GetMapping("/categories/history")
+    List<HistoryEntry> latestCategoryChanges(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
+        return catalog.latestCategoryChanges();
+    }
+
+    @GetMapping("/categories/{slug}/history")
+    List<HistoryEntry> categoryHistory(@RequestHeader(value = "Authorization", required = false) String authorization, @PathVariable String slug) {
+        staff.requirePermission(authorization, StaffPermission.CATALOG_MANAGE);
+        return catalog.categoryHistory(slug);
     }
 
     @PutMapping("/categories/{slug}")

@@ -8,7 +8,9 @@ import { PageHeader } from "@/components/workspace/page-header";
 import { EditAction, RowActions } from "@/components/workspace/row-actions";
 import { StatusBadge } from "@/components/workspace/status-badge";
 import { Flash } from "@/components/workspace/toast";
-import { fetchPageData } from "@/lib/api/palace-api";
+import { fetchPageData, fetchPalaceApi } from "@/lib/api/palace-api";
+import { categoryNote, type CategoryHistoryEntry } from "@/lib/staff/product-changes";
+import { when } from "@/lib/stock/stock-labels";
 import type { Category, StaffProduct } from "@/lib/catalog/types";
 import { matches, param, type ListParams } from "@/lib/staff/list";
 import { staffSetCategoryActive } from "@/lib/staff/staff-actions";
@@ -25,9 +27,11 @@ const saved: Record<string, string> = { added: "Category created.", updated: "Ca
  */
 export default async function StaffCategoriesPage({ searchParams }: { searchParams: Promise<ListParams & { saved?: string }> }) {
   await requireStaffPage("catalog.manage");
-  const [params, categories, products] = await Promise.all([
+  const [params, categories, products, changes] = await Promise.all([
     searchParams, fetchPageData<Category[]>("/catalog/staff/categories", true), fetchPageData<StaffProduct[]>("/catalog/staff/products", true),
+    fetchPalaceApi<CategoryHistoryEntry[]>("/catalog/staff/categories/history", undefined, true).catch(() => []),
   ]);
+  const lastChange = new Map(changes.map((entry) => [entry.resulting.slug, entry]));
   const q = param(params, "q"), status = param(params, "status");
   const searched = categories.filter((c) => matches(q, c.name, c.slug));
   const rows = searched.filter((c) => !status || (status === "active") === (c.active !== false));
@@ -52,6 +56,10 @@ export default async function StaffCategoriesPage({ searchParams }: { searchPara
           { key: "published", header: "Published", align: "end", hide: "md", sort: (c) => count(c.slug, true), cell: (c) => count(c.slug, true) },
           { key: "storefront", header: "On storefront", hide: "md", sort: (c) => (c.active !== false && count(c.slug, true) ? 0 : 1),
             cell: (c) => c.active !== false && count(c.slug, true) ? "Shown" : <span className="ws-muted">{c.active === false ? "Hidden" : "No published products"}</span> },
+          { key: "changed", header: "Last change", hide: "md", sort: (c) => -(Date.parse(lastChange.get(c.slug)?.at ?? "") || 0),
+            cell: (c) => { const entry = lastChange.get(c.slug);
+              return entry ? <span className="ws-primary-cell"><span>{categoryNote(entry)}</span><small>{when(entry.at)} · {entry.actorName || entry.actor}</small></span>
+                : <span className="ws-muted">Set up with the store</span>; } },
           { key: "status", header: "Status", sort: (c) => (c.active !== false ? 0 : 1), cell: (c) => <StatusBadge status={activeStatus(c.active !== false)} /> },
         ]}
         actions={(c) => <RowActions>

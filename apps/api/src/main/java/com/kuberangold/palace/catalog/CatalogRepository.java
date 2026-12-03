@@ -2,6 +2,7 @@ package com.kuberangold.palace.catalog;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -100,6 +101,37 @@ class CatalogRepository {
             product.category(), product.status(), toJson(product.details()), product.slug());
     }
 
+    /** The product's SKU number, taking the next one from the running sequence the first time it is needed. */
+    int productSkuNumber(String productSlug) {
+        db.update("update palace.product set sku_number = nextval('palace.product_sku_number_seq') where slug = ? and sku_number is null", productSlug);
+        return db.queryForObject("select sku_number from palace.product where slug = ?", Integer.class, productSlug);
+    }
+
+    /**
+     * The category's short SKU code (RNG for Rings). A category without one gets one made from its name the first time a
+     * product in it needs a SKU: its first letter and next consonants, then a digit if that code is taken.
+     */
+    String categorySkuCode(String categorySlug) {
+        String code = db.queryForObject("select sku_code from palace.category where slug = ? for update", String.class, categorySlug);
+        if (code != null) return code;
+        String name = db.queryForObject("select name from palace.category where slug = ?", String.class, categorySlug);
+        String letters = name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
+        if (letters.isEmpty()) letters = "CAT";
+        StringBuilder base = new StringBuilder(letters.substring(0, 1));
+        for (char c : letters.substring(1).toCharArray()) if (base.length() < 3 && "AEIOU".indexOf(c) < 0) base.append(c);
+        for (char c : letters.substring(1).toCharArray()) if (base.length() < 3 && "AEIOU".indexOf(c) >= 0) base.append(c);
+        while (base.length() < 3) base.append('X');
+        for (int n = 1; ; n++) {
+            String candidate = n == 1 ? base.toString() : base.substring(0, 3) + n;
+            if (db.update("update palace.category set sku_code = ? where slug = ? and not exists (select 1 from palace.category where sku_code = ?)",
+                candidate, categorySlug, candidate) > 0) return candidate;
+        }
+    }
+
+    boolean skuExists(String sku) {
+        return Boolean.TRUE.equals(db.queryForObject("select exists (select 1 from palace.variant where sku = ?)", Boolean.class, sku));
+    }
+
     /**
      * Inserts or updates a SKU. Returns false when the SKU already belongs to another product. Stock is never
      * set here: new SKUs start at zero and stock changes only through receipts and adjustments (the stock ledger).
@@ -155,6 +187,40 @@ class CatalogRepository {
             select v.sku, 0, v.stock, 'opening', 'New SKU', ? from palace.variant v
             where v.product_slug = ? and not exists (select 1 from palace.stock_movement m where m.sku = v.sku)
             """, actor, productSlug);
+    }
+
+    /** Product saves only (a product record has variants), so a category or collection with the same slug is left out. */
+    List<HistoryEntry> findProductHistory(String slug) {
+        return db.query("""
+            select a.occurred_at, a.actor, s.full_name, a.reason, a.previous::text, a.resulting::text
+            from palace.catalog_activity a left join palace.staff s on s.email = a.actor
+            where a.record_slug = ? and a.resulting -> 'variants' is not null
+            order by a.occurred_at desc, a.id desc limit 50
+            """, (row, index) -> new HistoryEntry(row.getTimestamp(1).toInstant(), row.getString(2), row.getString(3), row.getString(4),
+                row.getString(5) == null ? null : json.readTree(row.getString(5)), json.readTree(row.getString(6))), slug);
+    }
+
+    /** Category records have a position and neither variants (products) nor a homepage position (collections). */
+    private static final String IS_CATEGORY = "jsonb_exists(a.resulting, 'position') and not jsonb_exists(a.resulting, 'variants') "
+        + "and not jsonb_exists(a.resulting, 'homepagePosition')";
+
+    List<HistoryEntry> findCategoryHistory(String slug) {
+        return db.query("""
+            select a.occurred_at, a.actor, s.full_name, a.reason, a.previous::text, a.resulting::text
+            from palace.catalog_activity a left join palace.staff s on s.email = a.actor
+            where a.record_slug = ? and""" + " " + IS_CATEGORY + " order by a.occurred_at desc, a.id desc limit 50", this::historyEntry, slug);
+    }
+
+    List<HistoryEntry> findLatestCategoryChanges() {
+        return db.query("""
+            select distinct on (a.record_slug) a.occurred_at, a.actor, s.full_name, a.reason, null, a.resulting::text
+            from palace.catalog_activity a left join palace.staff s on s.email = a.actor
+            where""" + " " + IS_CATEGORY + " order by a.record_slug, a.occurred_at desc, a.id desc", this::historyEntry);
+    }
+
+    private HistoryEntry historyEntry(java.sql.ResultSet row, int index) throws java.sql.SQLException {
+        return new HistoryEntry(row.getTimestamp(1).toInstant(), row.getString(2), row.getString(3), row.getString(4),
+            row.getString(5) == null ? null : json.readTree(row.getString(5)), json.readTree(row.getString(6)));
     }
 
     void recordActivity(String slug, String actor, String reason, Object previous, Object resulting) {

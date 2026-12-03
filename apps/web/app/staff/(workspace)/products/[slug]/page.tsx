@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { ExternalLink, Eye, Pencil } from "lucide-react";
 import { ProductStatusMenu } from "@/components/staff/product-status-menu";
-import { Card, DescriptionList, DetailLayout } from "@/components/workspace/card";
+import { Card, DescriptionList, DetailLayout, Timeline } from "@/components/workspace/card";
 import { DataTable } from "@/components/workspace/data-table";
 import { EmptyState } from "@/components/workspace/empty-state";
 import { PageHeader } from "@/components/workspace/page-header";
 import { StatusBadge } from "@/components/workspace/status-badge";
 import { Flash } from "@/components/workspace/toast";
-import { fetchPageData } from "@/lib/api/palace-api";
+import { fetchPageData, fetchPalaceApi } from "@/lib/api/palace-api";
 import type { Category, StaffProduct, StaffVariant } from "@/lib/catalog/types";
 import { formatPrice } from "@/lib/format/currency";
 import { requireStaffPage } from "@/lib/staff/staff-access";
 import { productStatus, stockStatus } from "@/lib/staff/status";
+import { describeChanges, type ProductHistoryEntry } from "@/lib/staff/product-changes";
+import { when } from "@/lib/stock/stock-labels";
 
 export const metadata = { title: "Product" };
 
@@ -19,9 +21,12 @@ export const metadata = { title: "Product" };
 export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ saved?: string }> }) {
   await requireStaffPage("catalog.manage");
   const [{ slug }, view] = await Promise.all([params, searchParams]);
-  const [product, categories] = await Promise.all([
+  const [product, categories, history] = await Promise.all([
     fetchPageData<StaffProduct>("/catalog/staff/products/" + encodeURIComponent(slug), true), fetchPageData<Category[]>("/catalog/staff/categories", true),
+    // The history is extra: if it can't be read, the product page still opens.
+    fetchPalaceApi<ProductHistoryEntry[]>("/catalog/staff/products/" + encodeURIComponent(slug) + "/history", undefined, true).catch(() => []),
   ]);
+  const categoryName = (s: string) => categories.find((c) => c.slug === s)?.name ?? s;
   const base = "/staff/products/" + slug;
   return <>
     <Flash message={view.saved ? "Product saved." : null} clear={["saved"]} />
@@ -57,6 +62,13 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             </div>}
         </Card>
         <Card title="Description"><p style={{ whiteSpace: "pre-line" }}>{product.details.description || <span className="ws-muted">No description.</span>}</p></Card>
+        <Card title="History" count={history.length}>
+          <Timeline empty="No saves recorded yet." items={history.map((entry) => ({
+            title: entry.note,
+            detail: describeChanges(entry.previous, entry.resulting, categoryName).map((line, i) => <span key={i} style={{ display: "block" }}>{line}</span>),
+            meta: `${when(entry.at)} · ${entry.actorName || entry.actor}`,
+          }))} />
+        </Card>
       </>}
       side={<>
         <Card title="Status">

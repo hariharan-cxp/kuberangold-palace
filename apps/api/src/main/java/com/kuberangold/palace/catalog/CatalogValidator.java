@@ -11,8 +11,8 @@ import org.springframework.web.server.ResponseStatusException;
 final class CatalogValidator {
     private static final Set<String> STATUSES = Set.of("draft", "published", "archived");
     private static final Set<String> METALS = Set.of("gold", "silver");
-    /** Images served by the storefront itself, under apps/web/public/images/. */
-    private static final String LOCAL_IMAGE = "/images/[a-zA-Z0-9/_-]+\\.(jpg|jpeg|png|webp|avif)";
+    /** Images served by the storefront itself: under apps/web/public/images/, or photos staff uploaded (/media/{id}.webp). */
+    private static final String LOCAL_IMAGE = "/images/[a-zA-Z0-9/_-]+\\.(jpg|jpeg|png|webp|avif)|/media/" + MediaController.NAME;
 
     private CatalogValidator() {}
 
@@ -30,8 +30,10 @@ final class CatalogValidator {
         }
         Set<String> skus = new HashSet<>();
         for (Variant variant : product.variants()) {
-            require(variant != null && variant.sku() != null && variant.sku().matches("[A-Z0-9][A-Z0-9-]{1,49}")
-                && skus.add(variant.sku()), "Enter a unique SKU using uppercase letters, numbers and hyphens.");
+            // A blank SKU is a new variant whose SKU the service assigns (KGP-RNG-0042-12); a given one must be well formed and unique.
+            require(variant != null && (variant.sku() == null || variant.sku().isBlank()
+                || (variant.sku().matches("[A-Z0-9][A-Z0-9-]{1,49}") && skus.add(variant.sku()))),
+                "Enter a unique SKU using uppercase letters, numbers and hyphens.");
             require(variant.stock() >= 0, "Stock cannot be negative.");
             BigDecimal price = decimal(variant.price(), 12, 2);
             require(price.signum() > 0, "Price must be greater than zero.");

@@ -10,3 +10,6 @@ target/
 
 next-env.d.ts
 *.tsbuildinfo
+
+# Photos staff upload in the workspace (served at /media). Back this folder up with the database.
+media-uploads/
