@@ -930,3 +930,13 @@ body:has(> .ws-app), body:has(> .ws-auth), body:has(.ws-app), body:has(.ws-auth)
 @media (max-width: 900px) { .ws-report-grid { grid-template-columns: 1fr; } }
 .ws-ov-section-title .ws-ov-title-link { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: 13px; font-weight: 700; }
 .ws-ov-section-title .ws-ov-title-link svg { width: 15px; height: 15px; }
+
+/* Top bar at the standard 44 px control height: a 36 px avatar, 14 px name, and the search pill to match. */
+.ws-find-trigger { height: 44px; }
+.ws-profile-button { height: 44px; gap: 10px; padding: 0 12px 0 4px; }
+.ws-profile-button .ws-avatar { width: 36px; height: 36px; font-size: 13px; }
+.ws-profile-name { gap: 1px; }
+.ws-profile-name strong { font-size: 14px; }
+.ws-profile-name span { font-size: 12.5px; }
+.ws-profile-button > svg { width: 18px; height: 18px; }
+@media (max-width: 767px) { .ws-profile-button { padding: 0 6px 0 4px; } .ws-find-trigger { height: 40px; } }
