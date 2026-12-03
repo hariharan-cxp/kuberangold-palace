@@ -197,3 +197,29 @@
 .palace-inline-form input { max-width: 11rem; }
 .palace-inline-form p { flex-basis: 100%; margin: 0; }
 .palace-test-tools { margin-top: 2rem; padding: .75rem 1rem; border: 1px dashed #c9bfb2; border-radius: 8px; }
+
+/*
+ * Tax documents as A4 sheets (210 × 297 mm): on screen a white page with a shadow, centred on a grey desk; in print one
+ * document per A4 page with 12 mm margins. The note sits at the foot of the sheet. Below A4 width the sheet fills the screen.
+ */
+.palace-tax-page { max-width: calc(210mm + 48px); }
+.palace-tax-doc { display: flex; flex-direction: column; box-sizing: border-box; width: 210mm; max-width: 100%; min-height: 297mm; margin: 24px auto;
+  padding: 16mm 14mm; border: 1px solid #e3ddd4; border-radius: 2px; box-shadow: 0 1px 2px #1f1b180f, 0 10px 30px #1f1b1814; font-size: 13px; }
+.palace-tax-doc .palace-tax-note { margin-top: auto !important; padding-top: 16px; border-top: 1px solid #e6e0d8; }
+.palace-tax-doc h2 { font-size: 22px; }
+@media (max-width: 820px) { .palace-tax-doc { min-height: 0; padding: 20px 16px; } }
+/*
+ * Printing an invoice page: zero page margins, so the browser leaves out its date, title and URL lines; the sheet carries its
+ * own 12 mm margins instead. Everything that isn't the invoice (header, footer, the phone tab bar, the staff sidebar) is hidden,
+ * and the wrappers around it lose their spacing, so a one-page invoice prints as exactly one A4 page.
+ */
+@page { size: A4; margin: 0; }
+@media print {
+  body:has(.palace-tax-page) :not(:has(.palace-tax-page)):not(.palace-tax-page):not(.palace-tax-page *) { display: none !important; }
+  body:has(.palace-tax-page), body:has(.palace-tax-page) :has(.palace-tax-page) { min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; background: #fff !important; box-shadow: none !important; }
+  .palace-tax-page { max-width: none; margin: 0; padding: 0; }
+  .palace-tax-doc { width: 210mm; max-width: none; min-height: 296mm; margin: 0; padding: 12mm 14mm; border: 0; border-radius: 0; box-shadow: none;
+    page-break-after: always; break-after: page; }
+  .palace-tax-doc:last-child { page-break-after: auto; break-after: auto; }
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { HoldCountdown } from "@/components/checkout/hold-countdown";
+import { LeavePaymentGuard } from "@/components/checkout/leave-payment-guard";
 import { PaymentPanel } from "@/components/checkout/payment-panel";
 import { PaymentPending } from "@/components/checkout/payment-pending";
 import { Icon } from "@/components/ui/icon";
@@ -105,6 +106,8 @@ export default async function PaymentPage({ params, searchParams }: { params: Pr
         <div className="sf-pay-desktop-summary">{summary}</div>
       </aside>
     </div>
+    {/* Ask before leaving while the customer still has to pay; not once the bank is confirming or the order has ended. */}
+    {open && !waiting && <LeavePaymentGuard key={latest?.reference ?? "new"} orderNumber={order.number} reservedUntil={order.reservedUntil!} />}
     {open && <div className="sf-hold-bar"><div className="sf-width"><Icon name="lock" size={18} />
       {waiting ? <span className="sf-hold">Your items stay reserved while your bank confirms</span> : <HoldCountdown until={order.reservedUntil!} />}</div></div>}
   </main>;

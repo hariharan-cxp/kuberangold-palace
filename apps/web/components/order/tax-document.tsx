@@ -27,7 +27,7 @@ export function TaxDocument({ kind, number, issuedAt, snapshot }: { kind: "invoi
       <div><h3>Place of supply</h3><p>{snapshot.placeOfSupply}</p></div>
     </div>
     <div className="palace-tax-table"><table>
-      <thead><tr><th>Description</th><th>HSN</th><th>Qty</th><th>Taxable value</th>
+      <thead><tr><th>Description</th><th>HSN/SAC</th><th>Qty</th><th>Taxable value</th>
         {intra ? <><th>CGST {Number(snapshot.gstRate) / 2}%</th><th>SGST {Number(snapshot.gstRate) / 2}%</th></> : <th>IGST {snapshot.gstRate}%</th>}<th>Total</th></tr></thead>
       <tbody>{snapshot.lines.map((line, i) => <tr key={i}>
         <td>{line.description}{line.sku ? <><br /><small>{line.sku}</small></> : null}

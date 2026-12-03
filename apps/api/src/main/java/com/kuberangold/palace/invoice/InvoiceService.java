@@ -26,6 +26,12 @@ import tools.jackson.databind.ObjectMapper;
 public class InvoiceService {
     public static final BigDecimal GST_RATE = new BigDecimal("3");
     public static final String HSN = "7113";
+    /**
+     * Delivery is a service, so its line shows a service code (SAC 996812, courier services) rather than the jewellery HSN.
+     * It is taxed at the jewellery's rate as part of the same supply. To be confirmed by the owner's accountant.
+     */
+    public static final String DELIVERY_SAC = "996812";
+    static final String DELIVERY = "Delivery charges";
     private final JdbcTemplate db;
     private final PalaceSettingsService settings;
     private final ObjectMapper json;
@@ -63,7 +69,7 @@ public class InvoiceService {
         if (includeDelivery) {
             for (JsonNode candidate : snapshot.path("lines")) if (candidate.path("sku").isNull() || candidate.path("sku").isMissingNode()) {
                 BigDecimal fee = new BigDecimal(candidate.path("total").asString());
-                lines.add(line("Delivery charges", null, 1, fee, fee, intraState));
+                lines.add(line(DELIVERY, null, 1, fee, fee, intraState));
             }
         }
         BigDecimal taxable = BigDecimal.ZERO, cgst = BigDecimal.ZERO, sgst = BigDecimal.ZERO, igst = BigDecimal.ZERO, total = BigDecimal.ZERO;
@@ -119,7 +125,7 @@ public class InvoiceService {
             lines.add(line);
         }
         BigDecimal fee = (BigDecimal) order.get("delivery_fee");
-        if (fee.signum() > 0) lines.add(line("Delivery charges", null, 1, fee, fee, intraState));
+        if (fee.signum() > 0) lines.add(line(DELIVERY, null, 1, fee, fee, intraState));
         for (var line : lines) {
             taxable = taxable.add(new BigDecimal((String) line.get("taxableValue")));
             cgst = cgst.add(new BigDecimal((String) line.get("cgst")));
@@ -161,7 +167,7 @@ public class InvoiceService {
         Map<String, Object> line = new LinkedHashMap<>();
         line.put("description", description);
         line.put("sku", sku);
-        line.put("hsn", HSN);
+        line.put("hsn", sku == null && DELIVERY.equals(description) ? DELIVERY_SAC : HSN);
         line.put("quantity", quantity);
         line.put("unitPrice", unitPrice.toPlainString());
         line.put("total", total.toPlainString());

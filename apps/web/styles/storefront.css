@@ -1142,3 +1142,23 @@ body:has(#palace-shop-filters[data-pending]) .sf-results { opacity: .5; pointer-
 .sf-free-delivery { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--sf-cream, #f7f2ea); font-size: 14px; }
 .sf-free-delivery svg { flex: none; margin-top: 2px; }
 .sf-footer-contact { margin-top: 22px; }
+
+/* Account panel: same full-height drawer, sized down. */
+.sf-account-drawer { width: min(380px, 100%); }
+.sf-account-drawer-head { padding: 10px; }
+.sf-account-drawer-body { padding: 8px 32px 28px; }
+.sf-account-drawer h2 { margin: 0 0 32px; font-size: 26px; line-height: 1.2; }
+.sf-account-drawer p { margin: -20px 0 22px; font-size: 14px; line-height: 1.55; }
+.sf-account-drawer-actions { gap: 10px; }
+.sf-account-drawer-actions .sf-button { min-height: 42px; padding-block: 10px; font-size: 13px; }
+.sf-account-drawer li :is(a, button) { padding: 6px 0; font-size: 15.5px; }
+.sf-account-drawer h2 { text-wrap: balance; }
+
+/* "Your payment isn't complete" dialog on the payment page. */
+.sf-leave-dialog { width: min(420px, calc(100vw - 32px)); padding: 28px; border: 0; border-radius: 14px; background: #fff; color: var(--sf-ink); box-shadow: 0 24px 60px #1f1b1833; text-align: center; }
+.sf-leave-dialog::backdrop { background: #1f1b1866; }
+.sf-leave-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-bottom: 12px; border-radius: 50%; background: var(--sf-soft); color: var(--sf-gold); }
+.sf-leave-dialog h2 { margin: 0 0 10px; font: 700 20px/1.3 var(--sf-body); }
+.sf-leave-dialog p { margin: 0 0 22px; color: var(--sf-muted); font-size: 14.5px; line-height: 1.55; }
+.sf-leave-dialog p strong { color: var(--sf-ink); }
+.sf-leave-actions { display: grid; gap: 10px; }

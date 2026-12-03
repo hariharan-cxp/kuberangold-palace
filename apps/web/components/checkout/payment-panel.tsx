@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { PAYMENT_LEAVING } from "@/components/checkout/leave-payment-guard";
 import { ManualPaymentForm } from "@/components/checkout/manual-payment-form";
 import { TestQr } from "@/components/checkout/test-qr";
 import { Icon, type IconName } from "@/components/ui/icon";
@@ -54,11 +55,13 @@ export function PaymentPanel({ orderNumber, amount, banks, testMode, online, man
     if (!qr) return;
     const timer = setInterval(async () => {
       const status = await customerPaymentStatus(orderNumber, qr.reference);
-      if (status && status.status !== "started") { clearInterval(timer); router.push(`/checkout/pay/${orderNumber}?payment=${qr.reference}`); }
+      if (status && status.status !== "started") { clearInterval(timer); go(`/checkout/pay/${orderNumber}?payment=${qr.reference}`); }
     }, 5000);
     return () => clearInterval(timer);
   }, [qr, orderNumber, router]);
 
+  // Moving on as part of paying (to the gateway or the payment's status) never asks "leave this page?".
+  const go = (url: string) => { window.dispatchEvent(new Event(PAYMENT_LEAVING)); router.push(url); };
   const choose = (next: Method) => { setMethod(next); setError(null); setQr(null); };
 
   const submit = (input: Omit<StartPaymentInput, "orderNumber" | "idempotencyKey">) => {
@@ -72,9 +75,9 @@ export function PaymentPanel({ orderNumber, amount, banks, testMode, online, man
       }
       setKey(newKey());
       const { payment, next } = result;
-      if (next.type === "redirect" && next.url) router.push(next.url);
+      if (next.type === "redirect" && next.url) go(next.url);
       else if (next.type === "qr" && next.qrPayload && next.url) setQr({ reference: payment.reference, payload: next.qrPayload, url: next.url });
-      else router.push(`/checkout/pay/${orderNumber}?payment=${payment.reference}`);
+      else go(`/checkout/pay/${orderNumber}?payment=${payment.reference}`);
     });
   };
 
@@ -120,7 +123,7 @@ export function PaymentPanel({ orderNumber, amount, banks, testMode, online, man
             <h3>Scan with any UPI app</h3>
             <ol className="sf-steps-list"><li>Open your UPI app</li><li>Scan the QR code</li><li>Approve the payment of {formatPrice(amount)}</li></ol>
             {qr && <p className="sf-waiting"><span className="sf-spinner" aria-hidden="true" />Waiting for your payment…</p>}
-            {qr && testMode && <a className="sf-text-button" href={qr.url}>Open the test UPI app</a>}
+            {qr && testMode && <a className="sf-text-button" href={qr.url} data-payment-flow>Open the test UPI app</a>}
           </div>
         </div> : <div className="sf-upi-id">
           <label className="sf-field">UPI ID
