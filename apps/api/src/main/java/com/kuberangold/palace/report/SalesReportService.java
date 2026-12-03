@@ -15,7 +15,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class SalesReportService {
     /** Orders placed in [from, to] (India time) that were paid. ? = from, ? = to + 1 day. */
-    private static final String SOLD = """
+    // Starts with a space: text blocks drop the trailing space of the "where " it is appended to.
+    private static final String SOLD = " " + """
         o.status in ('paid', 'cancelled') and o.placed_at >= ?::date::timestamp at time zone 'Asia/Kolkata'
         and o.placed_at < ?::date::timestamp at time zone 'Asia/Kolkata'""";
     private final JdbcTemplate db;
