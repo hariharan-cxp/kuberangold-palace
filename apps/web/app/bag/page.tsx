@@ -8,11 +8,12 @@ import { loadBag } from "@/lib/bag/bag-actions";
 import { bagLineNotice } from "@/lib/bag/bag-notice";
 import { formatPrice } from "@/lib/format/currency";
 import { rememberedPin } from "@/lib/shipping/delivery-actions";
+import { storeInfo } from "@/lib/shipping/store-info";
 
 export const metadata = { title: "Shopping bag", robots: { index: false, follow: false } };
 
 export default async function BagPage() {
-  const [bag, signedIn] = await Promise.all([loadBag(), hasCustomerSession()]);
+  const [bag, signedIn, store] = await Promise.all([loadBag(), hasCustomerSession(), storeInfo()]);
   let pin = await rememberedPin();
   if (!pin && signedIn) {
     const addresses = await fetchAsCustomer<CustomerAddress[]>("/customer-api/addresses").catch(() => []);
@@ -50,7 +51,7 @@ export default async function BagPage() {
           </li>;
         })}
       </ul>
-      <BagSummary itemTotal={bag.itemTotal} count={bag.count} checkoutReady={bag.checkoutReady} initialPin={pin} checkoutHref={checkoutHref} />
+      <BagSummary itemTotal={bag.itemTotal} count={bag.count} checkoutReady={bag.checkoutReady} initialPin={pin} checkoutHref={checkoutHref} freeAbove={store.freeDeliveryAbove ?? null} />
     </div>}
   </main>;
 }

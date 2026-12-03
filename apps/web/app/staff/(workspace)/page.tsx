@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
-import { Boxes, ChevronRight, CreditCard, Plus, ShoppingBag, Undo2 } from "lucide-react";
+import { Boxes, ChevronRight, CreditCard, Plus, ShoppingBag, Undo2, Users } from "lucide-react";
 import { Card } from "@/components/workspace/card";
 import { PageHeader } from "@/components/workspace/page-header";
 import { StatusBadge } from "@/components/workspace/status-badge";
@@ -20,7 +20,7 @@ import type { StockMovementKind } from "@/lib/stock/types";
 export const metadata = { title: "Overview" };
 
 const zone = "Asia/Kolkata";
-const everySection: OverviewSection[] = ["orders", "today", "payments", "returns", "refunds", "stock", "receipts", "catalog", "activity"];
+const everySection: OverviewSection[] = ["orders", "today", "payments", "returns", "refunds", "stock", "receipts", "catalog", "activity", "customers"];
 type Tone = "stage" | "critical" | "warning" | "neutral";
 type AreaRow = { label: string; href: string; count: number | null; tone: Tone; oldest?: string | null; note?: string };
 type Area = { key: string; title: string; icon: LucideIcon; rows: AreaRow[] };
@@ -68,10 +68,12 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
     orders: can(member, "orders.view"), today: can(member, "orders.view"), payments: can(member, "payments.approve"),
     returns: can(member, "orders.view"), refunds: can(member, "orders.view"), catalog: can(member, "catalog.manage"), stock: stockView,
     receipts: ["stock.receive", "vendors.manage"].some((p) => can(member, p)), activity: can(member, "orders.view") || stockView,
+    customers: can(member, "customers.view"),
   };
   const shows = (section: OverviewSection) => allowed[section];
   const missing = (section: OverviewSection) => unavailable.has(section);
-  const { orders, today, payments, returns, refunds, stock, receipts, activity } = data ?? {};
+  const { orders, today, payments, returns, refunds, stock, receipts, activity, customers } = data ?? {};
+  const inProducts = (n?: number) => n == null || n === 0 ? undefined : `in ${n} product${n === 1 ? "" : "s"}`;
 
   const row = (section: OverviewSection, label: string, href: string, count: number | null | undefined, tone: Tone, oldest?: string | null, note?: string): AreaRow | false =>
     shows(section) && { label, href, count: missing(section) ? null : count ?? null, tone, oldest, note };
@@ -92,9 +94,13 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
       row("returns", "Returns to inspect", "/staff/returns?tab=picked_up", returns?.pickedUp, "warning", returns?.pickedUpOldest),
     ] },
     { key: "inventory", title: "Inventory", icon: Boxes, rows: [
-      row("stock", "SKUs out of stock", "/staff/stock?level=out&listing=published", stock?.out, "critical"),
-      row("stock", "Low stock SKUs", "/staff/stock?level=low&listing=published", stock?.low, "warning"),
+      // Sizes, as on the Stock page's summary numbers; the linked list shows the products they belong to.
+      row("stock", "Sizes out of stock", "/staff/stock?level=out&listing=published", stock?.out, "critical", undefined, inProducts(stock?.outProducts)),
+      row("stock", "Sizes running low", "/staff/stock?level=low&listing=published", stock?.low, "warning", undefined, inProducts(stock?.lowProducts)),
       row("catalog", "Draft products", "/staff/products?status=draft", data?.draftProducts, "neutral"),
+    ] },
+    { key: "customers", title: "Customers", icon: Users, rows: [
+      row("customers", "KuberanGold link conflicts", "/staff/customers?status=conflict", customers?.conflicts, "critical", customers?.conflictsOldest),
     ] },
   ]).map((area) => ({ ...area, rows: area.rows.filter((r): r is AreaRow => !!r) })).filter((area) => area.rows.length > 0);
   const open = areas.flatMap((a) => a.rows).filter((r) => r.tone !== "stage" && (r.count ?? 0) > 0).length;
@@ -113,7 +119,8 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
 
     {/* A. Today: four plain numbers since midnight India time. No comparisons; those belong in Analytics. */}
     {shows("today") && <section aria-labelledby="ov-today">
-      <h2 className="ws-ov-section-title" id="ov-today">Today <span>since midnight IST</span></h2>
+      <h2 className="ws-ov-section-title" id="ov-today">Today <span>since midnight IST</span>
+        <Link className="ws-link ws-ov-title-link" href="/staff/sales-report">Sales report<ChevronRight aria-hidden /></Link></h2>
       {missing("today") || !today ? unavailableNote("Today's numbers") : <dl className="ws-ov-stats">
         <div className="ws-ov-stat"><dt>Orders placed</dt><dd>{today.ordersPlaced}</dd></div>
         <div className="ws-ov-stat"><dt>Payments confirmed</dt><dd>{today.paymentsConfirmed}</dd></div>
@@ -126,7 +133,7 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
     {areas.length > 0 && <section aria-labelledby="ov-todo">
       <h2 className="ws-ov-section-title" id="ov-todo">To do
         <span data-tone={open === 0 ? "clear" : "open"}>{open === 0 ? "all clear" : `${open} ${open === 1 ? "queue needs" : "queues need"} attention`}</span></h2>
-      <div className="ws-ov-areas">{areas.map((area) => {
+      <div className="ws-ov-areas" style={{ "--ov-areas": areas.length } as React.CSSProperties}>{areas.map((area) => {
         const waiting = area.rows.filter((r) => r.tone !== "stage" && (r.count ?? 0) > 0).length;
         return <section key={area.key} className="ws-card ws-ov-area" aria-labelledby={"ov-" + area.key}>
           <div className="ws-ov-head">

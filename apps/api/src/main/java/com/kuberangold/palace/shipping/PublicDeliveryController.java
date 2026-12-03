@@ -11,9 +11,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class PublicDeliveryController {
     private final DeliveryService delivery;
+    private final com.kuberangold.palace.settings.PalaceSettingsService settings;
 
-    PublicDeliveryController(DeliveryService delivery) {
+    PublicDeliveryController(DeliveryService delivery, com.kuberangold.palace.settings.PalaceSettingsService settings) {
         this.delivery = delivery;
+        this.settings = settings;
+    }
+
+    /** Free-delivery amount and customer contact details for the storefront. Blank settings come back as null. */
+    @GetMapping("/catalog/store-info")
+    ResponseEntity<com.kuberangold.palace.settings.PalaceSettingsService.StoreInfo> storeInfo() {
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofSeconds(60))).body(settings.storeInfo());
     }
 
     @GetMapping("/catalog/delivery/{pin}")

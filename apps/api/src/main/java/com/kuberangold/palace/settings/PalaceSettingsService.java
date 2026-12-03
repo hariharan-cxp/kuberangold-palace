@@ -1,5 +1,6 @@
 package com.kuberangold.palace.settings;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,6 +38,35 @@ public class PalaceSettingsService {
         return complete ? Optional.of(seller) : Optional.empty();
     }
 
+    /** Free delivery when the items in the bag total at least this much; empty when the setting is blank (off). */
+    public Optional<BigDecimal> freeDeliveryAbove() {
+        String value = values().getOrDefault("delivery.free_above", "");
+        return value.isEmpty() ? Optional.empty() : Optional.of(new BigDecimal(value));
+    }
+
+    /** What the storefront shows customers: the free-delivery amount and contact details. Blank values are null. */
+    public record StoreInfo(String freeDeliveryAbove, String supportPhone, String whatsapp, String supportEmail, String hours) {}
+
+    public StoreInfo storeInfo() {
+        Map<String, String> v = values();
+        java.util.function.Function<String, String> get = key -> { String s = v.getOrDefault(key, ""); return s.isEmpty() ? null : s; };
+        return new StoreInfo(get.apply("delivery.free_above"), get.apply("store.support_phone"), get.apply("store.whatsapp"),
+            get.apply("store.support_email"), get.apply("store.hours"));
+    }
+
+    /** GST state codes: the first two digits of a GSTIN name the state it was registered in. */
+    private static final Map<String, String> GST_STATE_CODES = Map.ofEntries(
+        Map.entry("01", "Jammu and Kashmir"), Map.entry("02", "Himachal Pradesh"), Map.entry("03", "Punjab"), Map.entry("04", "Chandigarh"),
+        Map.entry("05", "Uttarakhand"), Map.entry("06", "Haryana"), Map.entry("07", "Delhi"), Map.entry("08", "Rajasthan"),
+        Map.entry("09", "Uttar Pradesh"), Map.entry("10", "Bihar"), Map.entry("11", "Sikkim"), Map.entry("12", "Arunachal Pradesh"),
+        Map.entry("13", "Nagaland"), Map.entry("14", "Manipur"), Map.entry("15", "Mizoram"), Map.entry("16", "Tripura"),
+        Map.entry("17", "Meghalaya"), Map.entry("18", "Assam"), Map.entry("19", "West Bengal"), Map.entry("20", "Jharkhand"),
+        Map.entry("21", "Odisha"), Map.entry("22", "Chhattisgarh"), Map.entry("23", "Madhya Pradesh"), Map.entry("24", "Gujarat"),
+        Map.entry("25", "Dadra and Nagar Haveli and Daman and Diu"), Map.entry("26", "Dadra and Nagar Haveli and Daman and Diu"),
+        Map.entry("27", "Maharashtra"), Map.entry("29", "Karnataka"), Map.entry("30", "Goa"), Map.entry("31", "Lakshadweep"),
+        Map.entry("32", "Kerala"), Map.entry("33", "Tamil Nadu"), Map.entry("34", "Puducherry"), Map.entry("35", "Andaman and Nicobar Islands"),
+        Map.entry("36", "Telangana"), Map.entry("37", "Andhra Pradesh"), Map.entry("38", "Ladakh"));
+
     public record Setting(String key, String value, String updatedBy, Instant updatedAt) {}
     public record SettingEvent(String key, String previous, String value, String reason, String staffEmail, Instant createdAt) {}
 
@@ -46,7 +76,9 @@ public class PalaceSettingsService {
     }
 
     public List<SettingEvent> events() {
-        return db.query("select key, previous, value, reason, staff_email, created_at from palace.palace_setting_event order by id desc limit 100",
+        return db.query("""
+            select key, previous, value, reason, coalesce((select s.full_name from palace.staff s where s.email = e.staff_email), e.staff_email), created_at
+            from palace.palace_setting_event e order by id desc limit 100""",
             (rs, i) -> new SettingEvent(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getTimestamp(6).toInstant()));
     }
 
@@ -74,6 +106,17 @@ public class PalaceSettingsService {
             for (String key : MANUAL_KEYS) {
                 if (!key.endsWith("branch") && next.get(key).isEmpty()) throw bad("Fill in every bank detail before switching Manual payment on.");
             }
+        }
+        // The GSTIN must belong to the seller's state and contain the PAN, or every invoice prints a mismatch.
+        boolean sellerTaxChanged = changes.keySet().stream().anyMatch(k -> k.equals("seller.gstin") || k.equals("seller.state") || k.equals("seller.pan"));
+        String gstin = next.getOrDefault("seller.gstin", ""), state = next.getOrDefault("seller.state", ""), pan = next.getOrDefault("seller.pan", "");
+        if (sellerTaxChanged && !gstin.isEmpty() && !state.isEmpty() && !state.equals(GST_STATE_CODES.get(gstin.substring(0, 2)))) {
+            String registered = GST_STATE_CODES.get(gstin.substring(0, 2));
+            throw bad("This GSTIN starts with " + gstin.substring(0, 2) + (registered == null ? ", which isn't a state code" : ", which is " + registered)
+                + ", but the seller state is " + state + ". Check both.");
+        }
+        if (sellerTaxChanged && !gstin.isEmpty() && !pan.isEmpty() && !gstin.substring(2, 12).equals(pan)) {
+            throw bad("Characters 3 to 12 of the GSTIN (" + gstin.substring(2, 12) + ") should be the PAN, but the PAN is " + pan + ". Check both.");
         }
         for (var entry : next.entrySet()) {
             String before = current.get(entry.getKey());
@@ -119,6 +162,21 @@ public class PalaceSettingsService {
             }
             case "seller.state" -> {
                 if (!value.isEmpty() && !com.kuberangold.palace.customer.CustomerAddressValidator.STATES.contains(value)) throw bad("Choose the seller's state.");
+            }
+            case "delivery.free_above" -> {
+                value = value.replace(",", "").replace("₹", "").strip();
+                if (!value.isEmpty() && !value.matches("[1-9][0-9]{0,7}")) throw bad("Enter the free-delivery amount in whole rupees, for example 10000, or leave it blank to turn it off.");
+            }
+            case "store.support_phone", "store.whatsapp" -> {
+                String digits = value.replaceAll("[\\s()-]", "");
+                if (digits.startsWith("+91")) digits = digits.substring(3);
+                else if (digits.startsWith("0") && digits.length() == 11) digits = digits.substring(1);
+                if (!value.isEmpty() && !digits.matches("[1-9][0-9]{9}")) throw bad("Enter a 10-digit phone number, for example 9876543210 or 044 2345 6789.");
+                value = value.isEmpty() ? "" : "+91" + digits;
+            }
+            case "store.support_email" -> {
+                value = value.toLowerCase(Locale.ROOT);
+                if (!value.isEmpty() && (!value.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+") || value.length() > 120)) throw bad("Enter a valid support email address.");
             }
             case "seller.address" -> {
                 if (value.length() > 250) throw bad("Keep the address under 250 characters.");

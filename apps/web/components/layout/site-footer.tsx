@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { categoryHref, metalNames, storefrontSummary } from "@/lib/catalog/storefront";
+import { storeInfo } from "@/lib/shipping/store-info";
 
 type Column = { id: string; title: string; links: [string, string][]; note?: string };
 
@@ -23,7 +24,15 @@ const list = (words: string[]) => words.length < 2 ? words.join("") : words.slic
  * come from the catalog like the header: only metals, categories and collections that have designs.
  */
 export async function SiteFooter() {
-  const { summary } = await storefrontSummary();
+  const [{ summary }, store] = await Promise.all([storefrontSummary(), storeInfo()]);
+  // Contact details from Staff → Settings; each appears only when it's filled in.
+  const local = (phone: string) => phone.replace(/^\+91(\d{5})(\d{5})$/, "$1 $2");
+  const contact = [
+    store.supportPhone && <li key="p"><a href={"tel:" + store.supportPhone}>Call {local(store.supportPhone)}</a></li>,
+    store.whatsapp && <li key="w"><a href={"https://wa.me/" + store.whatsapp.replace("+", "")} rel="noopener" target="_blank">WhatsApp {local(store.whatsapp)}</a></li>,
+    store.supportEmail && <li key="e"><a href={"mailto:" + store.supportEmail}>{store.supportEmail}</a></li>,
+    store.hours && <li key="h" className="sf-footer-note">{store.hours}</li>,
+  ].filter(Boolean);
   const shopping: Column = { id: "sf-footer-shopping", title: "Shopping", links: [
     ["All jewellery", "/shop"],
     ...summary.metals.filter((metal) => metalNames[metal]).map((metal): [string, string] => [metalNames[metal] + " jewellery", "/shop?metal=" + metal]),
@@ -52,6 +61,10 @@ export async function SiteFooter() {
           <h2>Shop Kuberangold Palace online</h2>
           <p>Browse {metals ? metals + " " : ""}jewellery from Kuberangold Palace{categories ? ": " + categories : ""}, with the price shown
             for every size. Save designs to your wishlist and check delivery to your PIN code before you buy.</p>
+          {contact.length > 0 && <nav aria-labelledby="sf-footer-contact" className="sf-footer-contact">
+            <h2 id="sf-footer-contact">Contact us</h2>
+            <ul>{contact}</ul>
+          </nav>}
         </div>
       </div>
       <div className="sf-width sf-footer-bottom">

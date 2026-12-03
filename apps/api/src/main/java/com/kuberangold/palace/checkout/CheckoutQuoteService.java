@@ -37,12 +37,15 @@ public class CheckoutQuoteService {
     private final BagService bags;
     private final CustomerAddressService addresses;
     private final DeliveryService delivery;
+    private final com.kuberangold.palace.settings.PalaceSettingsService settings;
 
-    CheckoutQuoteService(JdbcTemplate db, BagService bags, CustomerAddressService addresses, DeliveryService delivery) {
+    CheckoutQuoteService(JdbcTemplate db, BagService bags, CustomerAddressService addresses, DeliveryService delivery,
+            com.kuberangold.palace.settings.PalaceSettingsService settings) {
         this.db = db;
         this.bags = bags;
         this.addresses = addresses;
         this.delivery = delivery;
+        this.settings = settings;
     }
 
     /** The result of rechecking a stored quote: stale quotes carry the reasons. */
@@ -121,6 +124,10 @@ public class CheckoutQuoteService {
                 line.quantity(), lineTotal.toPlainString()));
             fingerprint.append(line.sku()).append('|').append(line.quantity()).append('|').append(unit.toPlainString()).append(';');
         }
+        // Free delivery when the items reach the store's amount (Settings → Delivery). Blank turns it off.
+        var freeAbove = settings.freeDeliveryAbove();
+        if (freeAbove.isPresent() && total.compareTo(freeAbove.get()) >= 0) fee = BigDecimal.ZERO.setScale(2);
+        fingerprint.append("free@").append(freeAbove.map(BigDecimal::toPlainString).orElse("off")).append('|');
         fingerprint.append(address.id()).append('|').append(address.pin()).append('|').append(fee.toPlainString()).append('|')
             .append(check.ruleVersion()).append('|').append(PRICES_INCLUDE_TAX);
         return new Priced(address, lines, total, fee, TokenHashing.sha256Hex(fingerprint.toString()));

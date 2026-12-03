@@ -25,7 +25,20 @@ class StaffShippingController {
         this.delivery = delivery;
     }
 
-    record PinRequest(String pin, String fee, boolean active, String reason, int version) {}
+    record PinRequest(String pin, String fee, boolean active, String reason, int version, String area) {}
+    record BulkRequest(String pins, String fee, String area, boolean active, String reason) {}
+
+    @GetMapping("/check/{pin}")
+    PinLookup check(@RequestHeader(value = "Authorization", required = false) String authorization, @PathVariable String pin) {
+        staff.requirePermission(authorization, StaffPermission.SHIPPING_MANAGE);
+        return delivery.lookup(pin);
+    }
+
+    @PostMapping("/bulk")
+    BulkResult addMany(@RequestHeader(value = "Authorization", required = false) String authorization, @RequestBody BulkRequest request) {
+        String actor = staff.requirePermission(authorization, StaffPermission.SHIPPING_MANAGE);
+        return delivery.addMany(request.pins(), request.fee(), request.area(), request.active(), request.reason(), actor);
+    }
 
     @GetMapping
     List<DeliveryPin> list(@RequestHeader(value = "Authorization", required = false) String authorization,
@@ -37,7 +50,7 @@ class StaffShippingController {
     @PostMapping
     DeliveryPin create(@RequestHeader(value = "Authorization", required = false) String authorization, @RequestBody PinRequest request) {
         String actor = staff.requirePermission(authorization, StaffPermission.SHIPPING_MANAGE);
-        return delivery.save(request.pin(), request.fee(), request.active(), request.reason(), 0, actor);
+        return delivery.save(request.pin(), request.fee(), request.active(), request.reason(), 0, actor, request.area());
     }
 
     @PutMapping("/{pin}")
@@ -46,7 +59,7 @@ class StaffShippingController {
         String actor = staff.requirePermission(authorization, StaffPermission.SHIPPING_MANAGE);
         if (request.version() < 1) throw new org.springframework.web.server.ResponseStatusException(
             org.springframework.http.HttpStatus.BAD_REQUEST, "Reload the PIN code before saving.");
-        return delivery.save(pin, request.fee(), request.active(), request.reason(), request.version(), actor);
+        return delivery.save(pin, request.fee(), request.active(), request.reason(), request.version(), actor, request.area());
     }
 
     @GetMapping("/{pin}/events")

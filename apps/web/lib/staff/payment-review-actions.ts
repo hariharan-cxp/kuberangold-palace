@@ -31,7 +31,7 @@ export async function staffRejectManualPayment(_: ReviewFormState, data: FormDat
 
 export async function staffSaveSettings(_: ReviewFormState, data: FormData): Promise<ReviewFormState> {
   const values: Record<string, string> = {};
-  for (const [key, value] of data.entries()) if (key.startsWith("manual_payment.") || key.startsWith("seller.")) values[key] = String(value);
+  for (const [key, value] of data.entries()) if (/^(manual_payment|seller|delivery|store)\./.test(key)) values[key] = String(value);
   values["manual_payment.enabled"] = data.get("manual_payment.enabled") === "on" ? "true" : "false";
   try {
     await fetchPalaceApi("/staff-api/settings", { method: "PUT", body: JSON.stringify({ values, reason: text(data, "reason") }) }, true);

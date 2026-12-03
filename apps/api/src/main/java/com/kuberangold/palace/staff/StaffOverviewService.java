@@ -63,13 +63,18 @@ public class StaffOverviewService {
      * staff member's name, "Customer" or "Palace".
      */
     public record Activity(String kind, String type, String reference, String name, Integer change, String reason, String actor, Instant at) {}
-    /** Published SKUs only (the Stock page's Published filter). */
-    public record Stock(long out, long low, List<LowSku> lowSkus) {}
+    /**
+     * Published products only (the Stock page's Published filter). out and low count sizes, as the Stock page's summary numbers
+     * do; outProducts and lowProducts count the products those sizes belong to, which is what the linked Stock list shows.
+     */
+    public record Stock(long out, long low, List<LowSku> lowSkus, long outProducts, long lowProducts) {}
+    /** KuberanGold link conflicts waiting for someone to resolve them by hand, and since when the oldest has waited. */
+    public record Customers(long conflicts, Instant conflictsOldest) {}
     public record LowSku(String sku, String productName, String size, String purity, String weight, int stock, int lowStockAt) {}
     /** No supplier invoice number or cost. */
     public record Receipt(String reference, String vendorName, LocalDate receivedOn, Instant createdAt, int units) {}
     public record Overview(Orders orders, Today today, Payments payments, Returns returns, Refunds refunds, Stock stock,
-            List<Receipt> receipts, Long draftProducts, List<Activity> activity, List<String> unavailable) {}
+            List<Receipt> receipts, Long draftProducts, List<Activity> activity, List<String> unavailable, Customers customers) {}
 
     public Overview overview(StaffMember member) {
         List<String> unavailable = new ArrayList<>();
@@ -97,7 +102,9 @@ public class StaffOverviewService {
             member.can(StaffPermission.CATALOG_MANAGE) ? section("catalog", unavailable,
                 () -> db.queryForObject("select count(*) from palace.product where status = 'draft'", Long.class)) : null,
             ordersView ? section("activity", unavailable, this::orderActivity) : stockView ? section("activity", unavailable, this::stockActivity) : null,
-            List.copyOf(unavailable));
+            unavailable, member.can(StaffPermission.CUSTOMERS_VIEW) ? section("customers", unavailable, () -> db.queryForObject("""
+                select count(*), min(coalesce(checked_at, next_check_at)) from palace.customer_link where status = 'conflict'
+                """, (rs, i) -> new Customers(rs.getLong(1), rs.getTimestamp(2) == null ? null : rs.getTimestamp(2).toInstant()))) : null);
     }
 
     private Orders orders() {
@@ -154,16 +161,17 @@ public class StaffOverviewService {
 
     private Stock stock() {
         long[] counts = db.queryForObject("""
-            select count(*) filter (where v.stock = 0), count(*) filter (where v.stock between 1 and p.low_stock_at)
+            select count(*) filter (where v.stock = 0), count(*) filter (where v.stock between 1 and p.low_stock_at),
+                count(distinct p.slug) filter (where v.stock = 0), count(distinct p.slug) filter (where v.stock between 1 and p.low_stock_at)
             from palace.variant v join palace.product p on p.slug = v.product_slug where p.status = 'published'
-            """, (rs, i) -> new long[] {rs.getLong(1), rs.getLong(2)});
+            """, (rs, i) -> new long[] {rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getLong(4)});
         List<LowSku> low = db.query("""
             select v.sku, p.details->>'name', v.details->>'size', v.details->>'purity', v.details->>'weight', v.stock, p.low_stock_at
             from palace.variant v join palace.product p on p.slug = v.product_slug
             where p.status = 'published' and v.stock between 1 and p.low_stock_at
             order by v.stock, p.details->>'name', v.sku limit 5
             """, (rs, i) -> new LowSku(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getInt(6), rs.getInt(7)));
-        return new Stock(counts[0], counts[1], low);
+        return new Stock(counts[0], counts[1], low, counts[2], counts[3]);
     }
 
     private static <T> T section(String name, List<String> unavailable, Supplier<T> load) {

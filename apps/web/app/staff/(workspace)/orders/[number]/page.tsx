@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { FileText } from "lucide-react";
+import { ClipboardList, FileText, ImageOff } from "lucide-react";
+import { OrderNoteForm } from "@/components/staff/order-note-form";
 import { DeliveryUpdateForm } from "@/components/staff/delivery-update-form";
 import { DispatchOrderForm } from "@/components/staff/dispatch-order-form";
 import { PackOrderForm } from "@/components/staff/pack-order-form";
@@ -32,7 +33,7 @@ const address = (a: CustomerAddress) => <>{a.fullName}<small>{[a.line1, a.line2,
 export default async function StaffOrderPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ done?: string; released?: string }> }) {
   const member = await requireStaffPage("orders.view");
   const [{ number }, view] = await Promise.all([params, searchParams]);
-  const { order, customer, payments, stock, release, history, packing, shipmentEvents, delayed } =
+  const { order, customer, payments, stock, release, history, packing, shipmentEvents, delayed, notes = [] } =
     await fetchPageData<StaffOrderDetail>("/staff-api/orders/" + encodeURIComponent(number), true);
   const fulfilment = order.fulfilmentStatus;
   const paid = payments.find((p) => p.status === "succeeded" && !p.needsRefund);
@@ -57,14 +58,16 @@ export default async function StaffOrderPage({ params, searchParams }: { params:
     <PageHeader title={order.number} back={{ href: "/staff/orders", label: "Orders" }}
       badge={<span className="ws-badges"><StatusBadge status={orderStatus(order)} />{delayed && <StatusBadge tone="critical">Delayed</StatusBadge>}</span>}
       meta={`Placed ${when(order.placedAt)} · ${customer.name ?? customer.reference}`}
-      actions={order.invoiceNumber && <Link className="ws-btn" href={base + "/invoice"}><FileText aria-hidden />Invoice {order.invoiceNumber}</Link>} />
+      actions={<>{order.status === "paid" && <Link className="ws-btn" href={base + "/packing-slip"}><ClipboardList aria-hidden />Packing slip</Link>}
+        {order.invoiceNumber && <Link className="ws-btn" href={base + "/invoice"}><FileText aria-hidden />Invoice {order.invoiceNumber}</Link>}</>} />
     <DetailLayout
       main={<>
         {next && <Card title={next.title} next>{next.body}</Card>}
         <Card title="Items" count={order.lines.length} flush>
           <DataTable caption="Items" rows={order.lines} rowKey={(l: Line) => l.sku} params={{}} basePath={base} paginate={false}
             columns={[
-              { key: "product", header: "Product", primary: true, cell: (l: Line) => <PrimaryCell href={"/staff/stock/" + encodeURIComponent(l.sku)} title={l.name} sub={`${l.sku} · size ${l.size}`} /> },
+              { key: "product", header: "Product", primary: true, cell: (l: Line) => <PrimaryCell href={"/staff/stock/" + encodeURIComponent(l.sku)} title={l.name} sub={`${l.sku} · size ${l.size}`}
+                thumb={<span className="ws-thumb">{l.image ? <img src={l.image} alt="" /> : <ImageOff aria-hidden />}</span>} /> },
               { key: "qty", header: "Qty", align: "end", cell: (l: Line) => l.quantity },
               { key: "unit", header: "Unit price", align: "end", hide: "md", cell: (l: Line) => formatPrice(l.unitPrice) },
               { key: "total", header: "Line total", align: "end", cell: (l: Line) => formatPrice(l.lineTotal) },
@@ -144,7 +147,8 @@ export default async function StaffOrderPage({ params, searchParams }: { params:
         </Card>
         <Card title="Customer">
           <DescriptionList single items={[
-            ["Name", customer.name ?? "—", `${customer.reference} · ${customer.mobile}`],
+            ["Name", can(member, "customers.view") ? <Link key="c" className="ws-link" href={"/staff/customers/" + customer.reference}>{customer.name ?? customer.reference}</Link> : customer.name ?? "—",
+              `${customer.reference} · ${customer.mobile}`],
             ["Ship to", address(order.shippingAddress), undefined],
             ["Bill to", address(order.billingAddress)],
             ["Address type", addressTypeLabels[order.shippingAddress.addressType ?? "home"]],
@@ -155,6 +159,12 @@ export default async function StaffOrderPage({ params, searchParams }: { params:
           <StaffCancelOrderForm number={order.number} amount={paid.amount} destination={paid.method === "wallet" ? "a credit to the customer's KuberanGold Wallet"
             : paid.method === "manual" ? "bank transfer (Accounts record it in Refunds)" : "the payment gateway"} />
         </Card>}
+        <Card title="Staff notes" count={notes.length} description="Private to staff. Printed on the packing slip.">
+          <div className="ws-stack">
+            {notes.length > 0 && <ul className="ws-notes">{notes.map((n, i) => <li key={i}><p>{n.body}</p><small>{when(n.createdAt)} · {n.authorName ?? n.author}</small></li>)}</ul>}
+            <OrderNoteForm number={order.number} />
+          </div>
+        </Card>
         <Card title="History">
           <Timeline items={history.slice().reverse().map((e) => ({ title: orderEventLabels[e.type] ?? e.type, detail: e.detail, meta: `${when(e.createdAt)} · ${e.actor}` }))} />
         </Card>

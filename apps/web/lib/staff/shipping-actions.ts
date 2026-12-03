@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { fetchPalaceApi, PalaceApiError } from "@/lib/api/palace-api";
-import type { DeliveryPin } from "@/lib/shipping/types";
+import type { BulkPinResult, DeliveryPin } from "@/lib/shipping/types";
 import type { StaffFormState } from "@/lib/staff/staff-actions";
 
 export async function staffSaveDeliveryPin(_: StaffFormState, data: FormData): Promise<StaffFormState> {
@@ -13,13 +13,31 @@ export async function staffSaveDeliveryPin(_: StaffFormState, data: FormData): P
   try {
     await fetchPalaceApi(version ? "/shipping/staff/pins/" + encodeURIComponent(pin) : "/shipping/staff/pins", {
       method: version ? "PUT" : "POST",
-      body: JSON.stringify({ pin, fee: value("fee"), active: data.get("active") === "on", reason: value("reason"), version }),
+      body: JSON.stringify({ pin, fee: value("fee"), active: data.get("active") === "on", reason: value("reason"), version,
+        area: data.has("area") ? value("area") : null }),
     }, true);
   } catch (error) {
     if (error instanceof PalaceApiError && error.status === 401) redirect("/staff/sign-in");
     return { error: error instanceof PalaceApiError ? error.message : "Palace could not save this PIN code." };
   }
   redirect(`/staff/shipping/${pinSlug(pin)}?saved=${version ? "updated" : "added"}`);
+}
+
+export type BulkPinState = StaffFormState & { added?: string[]; alreadyListed?: string[] };
+
+/** Adds many PIN codes at once: a pasted list or ranges, with one fee, area and status. Already listed codes are left as they are. */
+export async function staffAddManyPins(_: BulkPinState, data: FormData): Promise<BulkPinState> {
+  const value = (key: string) => String(data.get(key) ?? "").trim();
+  try {
+    const result = await fetchPalaceApi<BulkPinResult>("/shipping/staff/pins/bulk", { method: "POST", body: JSON.stringify({
+      pins: value("pins"), fee: value("fee"), area: value("area"), active: data.get("active") === "on", reason: value("reason"),
+    }) }, true);
+    refresh();
+    return { added: result.added, alreadyListed: result.alreadyListed };
+  } catch (error) {
+    if (error instanceof PalaceApiError && error.status === 401) redirect("/staff/sign-in");
+    return { error: error instanceof PalaceApiError ? error.message : "Palace could not add these PIN codes." };
+  }
 }
 
 /** "*" (every other PIN code) is "all" in staff URLs. */

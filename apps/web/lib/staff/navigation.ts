@@ -3,7 +3,7 @@
  * (an empty list means every staff member). The same list drives the sidebar, the breadcrumbs and Quick find.
  */
 export type NavIconName = "overview" | "orders" | "payments" | "returns" | "refunds" | "products" | "categories" | "collections" | "stock" | "receipts"
-  | "vendors" | "customers" | "team" | "roles" | "shipping" | "settings";
+  | "vendors" | "customers" | "team" | "roles" | "shipping" | "settings" | "report";
 export type NavSection = { href: string; label: string; icon: NavIconName; anyOf: string[]; search?: string };
 export type NavGroup = { title: string; sections: NavSection[] };
 
@@ -14,6 +14,7 @@ export const navGroups: NavGroup[] = [
     { href: "/staff/payments", label: "Payments", icon: "payments", anyOf: ["payments.approve"], search: "query" },
     { href: "/staff/returns", label: "Returns", icon: "returns", anyOf: ["orders.view"], search: "query" },
     { href: "/staff/refunds", label: "Refunds", icon: "refunds", anyOf: ["orders.view"], search: "query" },
+    { href: "/staff/sales-report", label: "Sales report", icon: "report", anyOf: ["orders.view"] },
   ] },
   { title: "Catalog", sections: [
     { href: "/staff/products", label: "Products", icon: "products", anyOf: ["catalog.manage"], search: "q" },
@@ -41,6 +42,7 @@ export const allSections = navGroups.flatMap((group) => group.sections);
 /** Words for route segments in the breadcrumbs that aren't section names or record references. */
 export const segmentLabels: Record<string, string> = {
   new: "New", edit: "Edit", invoice: "Invoice", adjust: "Adjust", preview: "Preview", password: "Change password", ui: "Components",
+  "packing-slip": "Packing slip", "packing-slips": "Packing slips", bulk: "Add many", compare: "Compare roles",
 };
 
 /** Create actions offered under Shortcuts in the profile menu, each shown only with the permission its page needs. */

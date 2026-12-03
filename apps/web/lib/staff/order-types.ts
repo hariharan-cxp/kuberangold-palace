@@ -4,7 +4,11 @@ export type StaffOrderRow = {
   number: string; status: OrderStatus; placedAt: string; customerReference: string; customerName?: string | null; customerMobile: string;
   amountPayable: string; itemCount: number; paymentMethod?: string | null; releasedAt?: string | null; refundNeeded: boolean;
   fulfilmentStatus?: FulfilmentStatus | null; delayed: boolean;
+  /** The first item's photo; money, PIN, state and invoice number are for the CSV export. */
+  image?: string | null; itemTotal?: string; deliveryFee?: string; taxTotal?: string; shipPin?: string | null; shipState?: string | null; invoiceNumber?: string | null;
 };
+/** A private staff note on an order. */
+export type StaffOrderNote = { body: string; author: string; authorName?: string | null; createdAt: string };
 export type StaffOrderDetail = {
   order: CustomerOrder;
   customer: { reference: string; name?: string | null; mobile: string };
@@ -17,4 +21,5 @@ export type StaffOrderDetail = {
   packing: { packedAt?: string | null; packedBy?: string | null; huids: Record<string, string[]> };
   shipmentEvents: { status: string; customerDetail: string; staffNote?: string | null; actor: string; createdAt: string }[];
   delayed: boolean;
+  notes?: StaffOrderNote[];
 };

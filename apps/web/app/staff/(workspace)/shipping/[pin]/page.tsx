@@ -18,7 +18,7 @@ import { when } from "@/lib/stock/stock-labels";
 
 export const metadata = { title: "PIN code" };
 const eventLabels: Record<DeliveryPinEvent["eventType"], string> = {
-  created: "Created", fee_changed: "Fee changed", activated: "Activated", deactivated: "Deactivated", updated: "Fee and status changed",
+  created: "Created", fee_changed: "Fee changed", activated: "Activated", deactivated: "Deactivated", updated: "Several details changed", area_changed: "Area changed",
 };
 const saved: Record<string, string> = { added: "PIN code added.", updated: "PIN code saved." };
 const money = (v: string) => Number(v) === 0 ? "Free" : formatPrice(v);
@@ -31,7 +31,7 @@ export default async function PinPage({ params, searchParams }: { params: Promis
   const events = await fetchPageData<DeliveryPinEvent[]>("/shipping/staff/pins/" + encodeURIComponent(pin.pin) + "/events", true);
   return <>
     <Flash message={saved[view.saved ?? ""]} clear={["saved"]} />
-    <PageHeader title={pinLabel(pin.pin)} back={{ href: "/staff/shipping", label: "Shipping" }} badge={<StatusBadge status={activeStatus(pin.active)} />}
+    <PageHeader title={pinLabel(pin.pin) + (pin.area ? " · " + pin.area : "")} back={{ href: "/staff/shipping", label: "Shipping" }} badge={<StatusBadge status={activeStatus(pin.active)} />}
       meta={pin.pin === "*" ? "Fallback rule (*) for every PIN code not listed" : "Delivery PIN code"}
       actions={<Link className="ws-btn ws-btn--primary" href={`/staff/shipping/${slug}/edit`}><Pencil aria-hidden />Edit</Link>} />
     <DetailLayout
@@ -49,7 +49,8 @@ export default async function PinPage({ params, searchParams }: { params: Promis
           </div>
         </Card>
         <Card title="Details">
-          <DescriptionList single items={[["Delivery fee", money(pin.fee)], ["Last changed", when(pin.updatedAt), pin.updatedBy]]} />
+          <DescriptionList single items={[["Delivery fee", money(pin.fee)], pin.pin !== "*" && ["Area", pin.area || "—"],
+            pin.pin !== "*" && ["Orders placed here", pin.orderCount ?? 0], ["Last changed", when(pin.updatedAt), pin.updatedByName ?? pin.updatedBy]]} />
         </Card>
       </>} />
   </>;

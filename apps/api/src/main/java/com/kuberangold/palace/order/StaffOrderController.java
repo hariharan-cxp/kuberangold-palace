@@ -38,9 +38,46 @@ class StaffOrderController {
 
     @GetMapping
     List<StaffOrderRow> list(@RequestHeader(value = "Authorization", required = false) String authorization,
-            @RequestParam(defaultValue = "") String stage, @RequestParam(defaultValue = "") String query) {
+            @RequestParam(defaultValue = "") String stage, @RequestParam(defaultValue = "") String query,
+            @RequestParam(required = false) java.time.LocalDate from, @RequestParam(required = false) java.time.LocalDate to,
+            @RequestParam(defaultValue = "") String method, @RequestParam(defaultValue = "200") int limit) {
         staff.requirePermission(authorization, StaffPermission.ORDERS_VIEW);
-        return staffOrders.list(stage, query);
+        return staffOrders.list(stage, query, from, to, method, limit);
+    }
+
+    record NoteRequest(String body) {}
+
+    @PostMapping("/{number}/notes")
+    StaffOrderService.Detail addNote(@RequestHeader(value = "Authorization", required = false) String authorization, @PathVariable String number,
+            @RequestBody NoteRequest request) {
+        String actor = staff.requirePermission(authorization, StaffPermission.ORDERS_VIEW);
+        staffOrders.addNote(number, request.body(), actor);
+        return staffOrders.detail(number);
+    }
+
+    record BulkReleaseRequest(List<String> numbers, String note) {}
+    record BulkFailure(String number, String reason) {}
+    record BulkReleaseResult(List<String> released, List<BulkFailure> failed) {}
+
+    /** Releases several paid orders for packing; each succeeds or fails on its own, and failures say why. */
+    @PostMapping("/release")
+    BulkReleaseResult releaseMany(@RequestHeader(value = "Authorization", required = false) String authorization, @RequestBody BulkReleaseRequest request) {
+        String actor = staff.requirePermission(authorization, StaffPermission.ORDERS_RELEASE);
+        List<String> numbers = request.numbers() == null ? List.of() : request.numbers().stream().distinct().toList();
+        if (numbers.isEmpty() || numbers.size() > 100) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Choose 1 to 100 orders.");
+        }
+        List<String> released = new java.util.ArrayList<>();
+        List<BulkFailure> failed = new java.util.ArrayList<>();
+        for (String number : numbers) {
+            try {
+                orders.releaseForPacking(number, request.note(), actor);
+                released.add(number);
+            } catch (org.springframework.web.server.ResponseStatusException exception) {
+                failed.add(new BulkFailure(number, exception.getReason()));
+            }
+        }
+        return new BulkReleaseResult(released, failed);
     }
 
     @GetMapping("/summary")

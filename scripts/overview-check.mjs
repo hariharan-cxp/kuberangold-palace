@@ -34,7 +34,7 @@ const get = async (path, token = admin) => (await call("GET", path, null, token)
 
 // --- Admin sees every section, and every count agrees with its destination list ---
 const o = await overview();
-ok(o && o.unavailable.length === 0 && ["orders", "today", "payments", "returns", "refunds", "stock", "receipts", "activity"].every((k) => o[k] !== null)
+ok(o && o.unavailable.length === 0 && ["orders", "today", "payments", "returns", "refunds", "stock", "receipts", "activity", "customers"].every((k) => o[k] !== null)
   && o.draftProducts !== null, "Admin receives every section");
 ok((await call("GET", "/staff-api/overview")).status === 401, "signed-out request refused");
 for (const [key, stage] of [["ready", "ready"], ["pack", "pack"], ["dispatch", "dispatch"], ["problems", "problems"]]) {
@@ -71,8 +71,15 @@ ok(o.activity.length <= 5 && o.activity.every((a, i) => a.kind === "order" && !n
 ok(o.activity.every((a) => a.actor && !a.actor.includes("@")), "activity shows names, not staff emails");
 for (const a of o.activity.slice(0, 2)) ok((await call("GET", "/staff-api/orders/" + a.reference, null, admin)).status === 200, "activity opens " + a.reference);
 const levels = (await get("/staff-api/stock?query=")).filter((l) => l.productStatus === "published");
-ok(o.stock.out === levels.filter((l) => l.stock === 0).length, "SKUs out of stock match Stock › Out of stock (Published)");
-ok(o.stock.low === levels.filter((l) => l.stock > 0 && l.stock <= 2).length, "Low stock matches Stock › Low (Published)");
+const isLow = (l) => l.stock > 0 && l.stock <= (l.lowStockAt ?? 2);
+ok(o.stock.out === levels.filter((l) => l.stock === 0).length, "Sizes out of stock match the Stock page's summary (Published)");
+ok(o.stock.low === levels.filter(isLow).length, "Sizes running low match the Stock page's summary, each product at its own level (Published)");
+const products = (match) => new Set(levels.filter(match).map((l) => l.productSlug)).size;
+ok(o.stock.outProducts === products((l) => l.stock === 0), "'in N products' matches Stock › Out of stock (Published)", `${o.stock.outProducts}`);
+ok(o.stock.lowProducts === products(isLow), "'in N products' matches Stock › Low (Published)", `${o.stock.lowProducts}`);
+const conflicts = await get("/staff-api/customers?status=conflict&query=");
+ok(o.customers.conflicts === conflicts.length, "KuberanGold link conflicts match Customers › Conflict", `${o.customers.conflicts}`);
+ok((o.customers.conflicts > 0) === Boolean(o.customers.conflictsOldest), "conflicts oldest present only when there are conflicts");
 ok(o.draftProducts === (await get("/catalog/staff/products")).filter((p) => p.status === "draft").length, "Draft products match Products › Draft");
 
 // --- Recent lists are bounded, newest first and link to real records; no contact details ---
@@ -82,8 +89,8 @@ ok(recent.every((r) => !("customerMobile" in r) && !("shippingAddress" in r)), "
 for (const r of recent) ok((await call("GET", "/staff-api/orders/" + r.number, null, admin)).status === 200, "recent order opens " + r.number);
 ok(o.receipts.length <= 5 && o.receipts.every((r) => !("supplierReference" in r)), "recent receipts: at most 5, no supplier invoice number");
 for (const r of o.receipts) ok((await call("GET", "/staff-api/stock-receipts/" + r.reference, null, admin)).status === 200, "receipt opens " + r.reference);
-ok(o.stock.lowSkus.length <= 5 && o.stock.lowSkus.every((s, i, a) => s.stock >= 1 && s.stock <= 2 && (i === 0 || a[i - 1].stock <= s.stock)),
-  "low-stock preview: at most 5, 1–2 units, lowest first");
+ok(o.stock.lowSkus.length <= 5 && o.stock.lowSkus.every((s, i, a) => s.stock >= 1 && s.stock <= (s.lowStockAt ?? 2) && (i === 0 || a[i - 1].stock <= s.stock)),
+  "low-stock preview: at most 5, at or below each product's level, lowest first");
 
 // --- Roles receive only the sections they can open ---
 const roles = (await call("GET", "/staff-api/roles", null, admin)).data;
@@ -97,7 +104,7 @@ const staffWith = async (roleName) => {
 };
 const present = (data) => Object.keys(data).filter((k) => k !== "unavailable" && data[k] !== null).sort().join(",");
 const support = await overview(await staffWith("Customer support"));
-ok(present(support) === "activity,orders,refunds,returns,today", "Customer support (orders only): orders, today, returns, refunds, activity", present(support));
+ok(present(support) === "activity,customers,orders,refunds,returns,today", "Customer support: orders, today, returns, refunds, activity and customer conflicts", present(support));
 const catalog = await overview(await staffWith("Catalog manager"));
 ok(present(catalog) === "activity,draftProducts,stock", "Catalog manager: stock, drafts and stock activity only", present(catalog));
 ok(catalog.activity.every((a) => a.kind === "stock"), "Catalog manager's activity is stock movements, not orders");
@@ -105,6 +112,7 @@ const inventory = await overview(await staffWith("Inventory & vendors"));
 ok(present(inventory) === "activity,receipts,stock", "Inventory & vendors: stock, receipts and stock activity only", present(inventory));
 const accounts = await overview(await staffWith("Accounts"));
 ok(accounts.payments !== null && accounts.stock === null && accounts.receipts === null, "Accounts: payments to verify, no stock", present(accounts));
+ok(catalog.customers === null && inventory.customers === null, "roles without customers.view get no Customers card");
 
 // --- Out of stock counts SKUs: two sizes of one product at zero count twice ---
 const product = sql(`select p.slug from palace.product p join palace.variant v on v.product_slug = p.slug where p.status = 'published'

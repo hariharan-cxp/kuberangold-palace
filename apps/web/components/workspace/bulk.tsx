@@ -30,10 +30,11 @@ export function SelectAll({ form, label }: { form: string; label: string }) {
  * is cleared (Shopify Polaris index-table pattern). The action reports how many records changed.
  */
 export function BulkBar({ form, action, children, noun }: {
-  form: string; action: (state: ActionState, data: FormData) => Promise<ActionState>; children: ReactNode; noun: [string, string];
+  form: string; action?: (state: ActionState, data: FormData) => Promise<ActionState>; children: ReactNode; noun: [string, string];
 }) {
   const [count, setCount] = useState(0);
-  const [state, run, pending] = useActionState(action, {});
+  // Without an action the bar only offers buttons that read the selection themselves (for example Print packing slips).
+  const [state, run, pending] = useActionState(action ?? (async (s: ActionState) => s), {});
   useEffect(() => {
     const update = () => setCount(boxes(form).filter((box) => box.checked).length);
     document.addEventListener("change", update);

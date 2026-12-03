@@ -325,11 +325,11 @@ body:has(#palace-shop-filters[data-pending]) .sf-results { opacity: .5; pointer-
 .sf-empty .sf-muted { font-weight: 400; }
 .sf-message { padding-block: 64px; }
 /* "Unavailable for a moment": shown when a page needs the Palace API and it can't be reached. */
-.sf-unavailable { display: grid; justify-items: center; gap: 12px; max-width: 560px; text-align: center; }
+.sf-unavailable { display: grid; justify-items: center; align-content: center; gap: 12px; max-width: 560px; min-height: 50vh; text-align: center; }
 .sf-unavailable h1 { margin: 0; font-size: clamp(28px, 4vw, 36px); }
 .sf-unavailable p { margin: 0; color: var(--sf-muted); }
 .sf-unavailable-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--sf-soft); color: var(--sf-gold-text); }
-.sf-unavailable-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+.sf-unavailable-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
 /* Collections page: every collection as a photo tile. */
 .sf-collections { padding-block: 24px 64px; }
 .sf-collections h1 { margin: 8px 0 24px; font: 500 clamp(30px, 4vw, 40px)/1.1 var(--sf-heading); }
@@ -1137,3 +1137,8 @@ body:has(#palace-shop-filters[data-pending]) .sf-results { opacity: .5; pointer-
 .sf-refund > div { display: grid; gap: 4px; }
 .sf-refund > div:last-child { justify-items: end; }
 @media (max-width: 640px) { .sf-refund > div:last-child { justify-items: start; } }
+
+/* Bag: how far the order is from free delivery. */
+.sf-free-delivery { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--sf-cream, #f7f2ea); font-size: 14px; }
+.sf-free-delivery svg { flex: none; margin-top: 2px; }
+.sf-footer-contact { margin-top: 22px; }

@@ -31,6 +31,20 @@ export function SettingsForm({ values, states }: { values: Record<string, string
         <Field label="Branch" optional>{input("manual_payment.branch", values)}</Field>
       </Row>
     </Section>
+    <Section title="Delivery" description="Applies at checkout to every PIN code that delivers. Leave blank to charge each PIN code's own fee.">
+      <Field label="Free delivery on orders of (₹)" optional hint="Item total before delivery, in whole rupees, for example 10000. The bag shows customers how much more to add.">
+        <input name="delivery.free_above" defaultValue={values["delivery.free_above"] ?? ""} inputMode="numeric" pattern="[0-9,]*" maxLength={10} autoComplete="off" placeholder="Off" /></Field>
+    </Section>
+    <Section title="Customer contact" description="Shown in the storefront footer. Leave a detail blank to hide it.">
+      <Row>
+        <Field label="Support phone" optional hint="10 digits, for example 044 2345 6789.">{input("store.support_phone", values, 20)}</Field>
+        <Field label="WhatsApp" optional hint="The mobile number customers can message.">{input("store.whatsapp", values, 20)}</Field>
+      </Row>
+      <Row>
+        <Field label="Support email" optional>{input("store.support_email", values, 120)}</Field>
+        <Field label="Support hours" optional hint="For example Mon–Sat, 10 am – 7 pm.">{input("store.hours", values)}</Field>
+      </Row>
+    </Section>
     <Section title="Seller details for invoices" description="Tax invoices are issued at dispatch. GST is CGST + SGST when the billing state matches the seller's state, otherwise IGST.">
       <Field label="Legal name" hint="As registered for GST.">{input("seller.legal_name", values)}</Field>
       <Field label="Registered address" hint="Printed on every invoice.">{input("seller.address", values, 250)}</Field>
@@ -39,7 +53,7 @@ export function SettingsForm({ values, states }: { values: Record<string, string
           <option value="">Choose a state</option>{states.map((s) => <option key={s}>{s}</option>)}</select></Field>
         <Field label="GSTIN" hint="15 characters, for example 33ABCDE1234F1Z5.">{input("seller.gstin", values)}</Field>
       </Row>
-      <Field label="PAN" optional>{input("seller.pan", values)}</Field>
+      <Field label="PAN" optional hint="Must match characters 3 to 12 of the GSTIN. The GSTIN's first two digits must be the state's GST code.">{input("seller.pan", values)}</Field>
     </Section>
     <Section title="Reason">
       <Field label="Reason for this change" required hint="Kept in the settings history."><input name="reason" required minLength={3} maxLength={200} placeholder="For example: new current account" /></Field>
