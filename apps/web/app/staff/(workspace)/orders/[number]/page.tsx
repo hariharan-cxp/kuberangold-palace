@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ClipboardList, FileText, ImageOff } from "lucide-react";
 import { OrderNoteForm } from "@/components/staff/order-note-form";
 import { DeliveryUpdateForm } from "@/components/staff/delivery-update-form";
+import { FulfilmentProgress } from "@/components/staff/fulfilment-progress";
 import { DispatchOrderForm } from "@/components/staff/dispatch-order-form";
 import { PackOrderForm } from "@/components/staff/pack-order-form";
 import { ReleaseOrderForm } from "@/components/staff/release-order-form";
@@ -62,7 +63,10 @@ export default async function StaffOrderPage({ params, searchParams }: { params:
         {order.invoiceNumber && <Link className="ws-btn" href={base + "/invoice"}><FileText aria-hidden />Invoice {order.invoiceNumber}</Link>}</>} />
     <DetailLayout
       main={<>
-        {next && <Card title={next.title} next>{next.body}</Card>}
+        {next && <Card title={next.title} next><div className="ws-stack">
+          <FulfilmentProgress fulfilment={fulfilment} releasedAt={release?.at} packedAt={packing.packedAt} events={shipmentEvents} />
+          {next.body}
+        </div></Card>}
         <Card title="Items" count={order.lines.length} flush>
           <DataTable caption="Items" rows={order.lines} rowKey={(l: Line) => l.sku} params={{}} basePath={base} paginate={false}
             columns={[

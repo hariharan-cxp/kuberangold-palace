@@ -940,3 +940,27 @@ body:has(> .ws-app), body:has(> .ws-auth), body:has(.ws-app), body:has(.ws-auth)
 .ws-profile-name span { font-size: 12.5px; }
 .ws-profile-button > svg { width: 18px; height: 18px; }
 @media (max-width: 767px) { .ws-profile-button { padding: 0 6px 0 4px; } .ws-find-trigger { height: 40px; } }
+.ws-delivery-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Delivery progress: four stages joined by a line; done in the accent, the current stage ringed, a failed attempt in red. */
+.ws-delivery-progress { display: grid; grid-template-columns: repeat(var(--stages, 4), minmax(0, 1fr)); margin: 0 0 4px; padding: 0; list-style: none; }
+.ws-delivery-progress li { position: relative; display: grid; justify-items: start; gap: 2px; padding-top: 22px; color: var(--ws-muted); font-size: 13px; }
+.ws-delivery-progress li::before { content: ""; position: absolute; top: 6px; left: 14px; right: 0; height: 2px; background: var(--ws-border); }
+.ws-delivery-progress li:last-child::before { display: none; }
+.ws-delivery-progress li[data-state="done"]::before { background: var(--ws-accent-line); }
+.ws-delivery-dot { position: absolute; top: 0; left: 0; width: 14px; height: 14px; border: 2px solid var(--ws-border-strong, #c9bfb2); border-radius: 50%; background: var(--ws-surface); }
+.ws-delivery-progress li[data-state="done"] .ws-delivery-dot { border-color: var(--ws-accent-line); background: var(--ws-accent-line); }
+.ws-delivery-progress li[data-state="current"] .ws-delivery-dot { border-color: var(--ws-text); box-shadow: 0 0 0 3px var(--ws-accent-soft); }
+.ws-delivery-progress li[data-state="failed"] .ws-delivery-dot { border-color: var(--ws-critical); background: var(--ws-critical); }
+.ws-delivery-progress strong { color: var(--ws-text); font-weight: 600; }
+.ws-delivery-progress li[data-state="next"] strong { color: var(--ws-muted); font-weight: 500; }
+.ws-delivery-progress li[data-state="failed"] strong { color: var(--ws-critical); }
+.ws-delivery-progress small { color: var(--ws-muted); font-size: 12px; }
+.ws-reason-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ws-chip-button { padding: 5px 10px; border: 1px solid var(--ws-border); border-radius: 999px; background: var(--ws-surface); color: var(--ws-text); font: inherit; font-size: 12.5px; cursor: pointer; }
+.ws-chip-button:hover { border-color: var(--ws-accent-line); }
+.ws-chip-button[aria-pressed="true"] { border-color: var(--ws-text); background: var(--ws-accent-soft); font-weight: 600; }
+@media (max-width: 640px) { .ws-delivery-progress { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; } .ws-delivery-progress li::before { display: none; } }
+/* The rarer, irreversible choice beside the main button: red text, not a solid red button. */
+.ws-delivery-steps .ws-btn--danger:not(:first-child) { border-color: #f0c8c4; background: var(--ws-surface); color: var(--ws-critical); }
+.ws-delivery-steps .ws-btn--danger:not(:first-child):hover { background: var(--ws-critical-bg); }
