@@ -108,12 +108,12 @@ class StaffCustomerController {
             select c.email, (select count(*) from palace.wishlist_item w where w.customer_id = c.id),
                 (select count(*) from palace.order_return r join palace.customer_order o on o.id = r.order_id where o.customer_id = c.id),
                 (select count(*) from palace.customer_order o where o.customer_id = c.id and o.status = 'paid'),
-                c.password_locked_until, c.password_changed_at
+                c.password_locked_until, c.password_changed_at, coalesce(c.password_locked_until > now(), false)
             from palace.customer c where c.id = ?
             """, (rs, i) -> {
                 Instant until = instant(rs, 5);
                 return new CustomerDetail(row, rs.getString(1), addresses, rs.getLong(2), rs.getLong(3), rs.getLong(4),
-                    until != null && until.isAfter(Instant.now()), until, instant(rs, 6));
+                    rs.getBoolean(7), until, instant(rs, 6));
             }, id);
     }
 

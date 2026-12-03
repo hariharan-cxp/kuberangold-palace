@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/format/currency";
 import { orderStatusLabels } from "@/lib/order/order-labels";
 import type { Bank, ManualPaymentDetails, Payment, WalletOption } from "@/lib/order/payment-types";
 import type { CustomerOrder } from "@/lib/order/types";
+import { palaceNow } from "@/lib/api/palace-clock";
 
 export const metadata = { title: "Payment", robots: { index: false, follow: false } };
 
@@ -109,6 +110,6 @@ export default async function PaymentPage({ params, searchParams }: { params: Pr
     {/* Ask before leaving while the customer still has to pay; not once the bank is confirming or the order has ended. */}
     {open && !waiting && <LeavePaymentGuard key={latest?.reference ?? "new"} orderNumber={order.number} reservedUntil={order.reservedUntil!} />}
     {open && <div className="sf-hold-bar"><div className="sf-width"><Icon name="lock" size={18} />
-      {waiting ? <span className="sf-hold">Your items stay reserved while your bank confirms</span> : <HoldCountdown until={order.reservedUntil!} />}</div></div>}
+      {waiting ? <span className="sf-hold">Your items stay reserved while your bank confirms</span> : <HoldCountdown until={order.reservedUntil!} serverNow={await palaceNow()} />}</div></div>}
   </main>;
 }

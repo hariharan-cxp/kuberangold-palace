@@ -16,6 +16,7 @@ import { can, requireStaffPage } from "@/lib/staff/staff-access";
 import { orderStatus, stockStatus } from "@/lib/staff/status";
 import { day, movementLabels, when } from "@/lib/stock/stock-labels";
 import type { StockMovementKind } from "@/lib/stock/types";
+import { palaceNow } from "@/lib/api/palace-clock";
 
 export const metadata = { title: "Overview" };
 
@@ -30,9 +31,9 @@ function greeting() {
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
 
-/** How long ago, in the largest whole unit: "25 min", "3 h", "2 days". */
-function waited(iso: string) {
-  const minutes = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60_000));
+/** How long ago, in the largest whole unit: "25 min", "3 h", "2 days". now is the database's clock (palaceNow). */
+function waited(iso: string, now: number) {
+  const minutes = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours} h`;
@@ -53,7 +54,7 @@ function time(iso: string) {
  */
 export default async function StaffOverviewPage({ searchParams }: { searchParams: Promise<ListParams> }) {
   const member = await requireStaffPage();
-  const params = await searchParams;
+  const [params, now] = await Promise.all([searchParams, palaceNow()]);
   let data: StaffOverview | null = null;
   try {
     data = await fetchPageData<StaffOverview>("/staff-api/overview", true);
@@ -141,7 +142,7 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
             <span className="ws-ov-area-state" data-clear={waiting === 0 || undefined}>{waiting === 0 ? "Clear" : `${waiting} open`}</span>
           </div>
           <ul className="ws-ov-rows">{area.rows.map((r) => {
-            const hint = r.count === null ? "Couldn't load" : [r.count > 0 && r.oldest ? "Oldest " + waited(r.oldest) : "", r.note ?? ""].filter(Boolean).join(" · ");
+            const hint = r.count === null ? "Couldn't load" : [r.count > 0 && r.oldest ? "Oldest " + waited(r.oldest, now) : "", r.note ?? ""].filter(Boolean).join(" · ");
             return <li key={r.label}>
               <Link href={r.href} data-tone={r.count === null ? "missing" : r.count > 0 ? r.tone : "zero"}>
                 <span className="ws-ov-row-label">{r.label}{hint && <small>{hint}</small>}</span>

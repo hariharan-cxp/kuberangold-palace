@@ -104,7 +104,7 @@ public class StockService {
             vendorReference == null ? "" : vendorReference).stream().findFirst().orElseThrow(() -> bad("Choose an active vendor."));
         String supplier = supplierReference == null ? "" : supplierReference.strip();
         if (supplier.isEmpty() || supplier.length() > 60) throw bad("Enter the vendor's invoice or delivery note number.");
-        LocalDate today = LocalDate.now(INDIA);
+        LocalDate today = com.kuberangold.palace.common.DatabaseClock.today(db);
         if (receivedOn == null || receivedOn.isAfter(today) || receivedOn.isBefore(today.minusDays(365))) {
             throw bad("Enter the date the stock arrived (today or within the last year).");
         }

@@ -79,7 +79,7 @@ public class FulfilmentService {
         String tracking = text(request.trackingNumber(), 4, 40, "Enter the tracking (AWB) number.");
         String url = request.trackingUrl() == null ? "" : request.trackingUrl().strip();
         if (!url.isEmpty() && (!url.matches("https://[^\\s]{4,300}"))) throw bad("The tracking link must start with https://.");
-        LocalDate today = LocalDate.now(INDIA);
+        LocalDate today = com.kuberangold.palace.common.DatabaseClock.today(db);
         if (request.expectedBy() == null || request.expectedBy().isBefore(today) || request.expectedBy().isAfter(today.plusDays(30))) {
             throw bad("Choose an expected delivery date within the next 30 days.");
         }

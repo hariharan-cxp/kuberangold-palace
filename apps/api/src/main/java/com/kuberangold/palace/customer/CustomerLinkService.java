@@ -78,7 +78,7 @@ public class CustomerLinkService {
             LinkRow row = find(customerId);
             if (row == null || "conflict".equals(row.status())) return;
             boolean retryNow = afterSignIn && ("not_checked".equals(row.status()) || "retry_pending".equals(row.status()));
-            if (!force && !retryNow && row.nextCheckAt().isAfter(Instant.now())) return;
+            if (!force && !retryNow && row.nextCheckAt().isAfter(com.kuberangold.palace.common.DatabaseClock.now(db))) return;
             String mobile = db.queryForObject("select mobile from palace.customer where id = ?", String.class, customerId);
             LookupResult result;
             try {

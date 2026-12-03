@@ -160,7 +160,7 @@ public class RefundService {
         }
         String utr = transfer == null || transfer.utr() == null ? "" : transfer.utr().strip().toUpperCase();
         if (!utr.matches("[A-Z0-9]{6,30}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter the transfer's UTR or reference (6 to 30 letters or digits).");
-        LocalDate today = LocalDate.now(INDIA);
+        LocalDate today = com.kuberangold.palace.common.DatabaseClock.today(db);
         if (transfer.paidOn() == null || transfer.paidOn().isAfter(today) || transfer.paidOn().isBefore(today.minusDays(30))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter the date the transfer was sent, within the last 30 days.");
         }

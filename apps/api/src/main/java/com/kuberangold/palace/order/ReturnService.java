@@ -58,7 +58,7 @@ public class ReturnService {
         if (!"paid".equals(order.get("status")) || !"delivered".equals(order.get("fulfilment_status")) || deliveredAt == null) {
             throw conflict("Only delivered orders can be returned.");
         }
-        if (Instant.now().isAfter(deliveredAt.plus(WINDOW))) throw conflict("The 7-day return window for this order has ended.");
+        if (com.kuberangold.palace.common.DatabaseClock.now(db).isAfter(deliveredAt.plus(WINDOW))) throw conflict("The 7-day return window for this order has ended.");
         if (Boolean.TRUE.equals(db.queryForObject("select exists (select 1 from palace.order_return where order_id = ? and status in ('requested', 'approved', 'picked_up'))",
                 Boolean.class, orderId))) {
             throw conflict("A return for this order is already in progress.");

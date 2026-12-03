@@ -3,10 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-/** "Your items are reserved for 14 min 32 sec". Refreshes the page when the hold ends so it shows the expired state. */
-export function HoldCountdown({ until }: { until: string }) {
+/**
+ * "Your items are reserved for 14 min 32 sec". Refreshes the page when the hold ends so it shows the expired state.
+ * serverNow is the database's time when the page was made; counting from it keeps the countdown right even when this
+ * device's clock (or the database's) is off.
+ */
+export function HoldCountdown({ until, serverNow }: { until: string; serverNow: number }) {
   const router = useRouter();
-  const end = new Date(until).getTime();
+  const [offset] = useState(() => serverNow - Date.now());
+  const end = new Date(until).getTime() - offset;
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => {

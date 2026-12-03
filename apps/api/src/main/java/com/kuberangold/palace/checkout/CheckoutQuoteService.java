@@ -89,7 +89,10 @@ public class CheckoutQuoteService {
     public QuoteCheck check(UUID customerId, UUID quoteId) {
         CheckoutQuote quote = findOwned(customerId, quoteId);
         if (quote == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Quote not found.");
-        if (!quote.expiresAt().isAfter(Instant.now())) return new QuoteCheck(quote, true, List.of("Your total expired. Review the updated total."));
+        // Expiry is judged by the database's clock, the same clock that set expires_at, so a drifting app clock can't make a
+        // fresh total look expired (or keep an old one alive).
+        Boolean live = db.queryForObject("select expires_at > now() from palace.checkout_quote where id = ?", Boolean.class, quoteId);
+        if (!Boolean.TRUE.equals(live)) return new QuoteCheck(quote, true, List.of("Your total expired. Review the updated total."));
         String stored = db.queryForObject("select fingerprint from palace.checkout_quote where id = ?", String.class, quoteId);
         try {
             Priced current = price(customerId, addresses.owned(customerId, quote.address().id()));

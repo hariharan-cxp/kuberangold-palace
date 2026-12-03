@@ -60,7 +60,7 @@ public class CustomerProfileService {
             }
             account = find("mobile = ?", mobile);
         }
-        if (account != null && account.lockedUntil() != null && account.lockedUntil().isAfter(Instant.now())) {
+        if (account != null && account.lockedUntil() != null && account.lockedUntil().isAfter(com.kuberangold.palace.common.DatabaseClock.now(db))) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                 "Too many wrong passwords. Try again in 15 minutes, or sign in with OTP.");
         }

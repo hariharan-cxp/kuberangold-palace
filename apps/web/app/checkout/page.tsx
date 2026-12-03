@@ -13,6 +13,7 @@ import type { CheckoutQuote } from "@/lib/checkout/types";
 import { formatPrice } from "@/lib/format/currency";
 import type { OrderSummary } from "@/lib/order/types";
 import type { DeliveryCheck } from "@/lib/shipping/types";
+import { palaceNow } from "@/lib/api/palace-clock";
 
 export const metadata = { title: "Checkout", robots: { index: false, follow: false } };
 
@@ -23,14 +24,14 @@ const uuid = /^[0-9a-f-]{36}$/;
  * whose changes are listed, and the customer accepts the new total before continuing. Continue to payment
  * places the order, which reserves the items, and opens its payment page.
  */
-export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ quote?: string; address?: string }> }) {
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ quote?: string; address?: string; renewed?: string }> }) {
   const [params, account] = await Promise.all([searchParams, customerAccount()]);
   if (!account) redirect("/account/sign-in?next=/checkout");
-  const [bag, addresses, orders] = await Promise.all([loadBag(), fetchAsCustomer<CustomerAddress[]>("/customer-api/addresses"),
-    fetchAsCustomer<OrderSummary[]>("/customer-api/orders")]);
+  const [bag, addresses, orders, now] = await Promise.all([loadBag(), fetchAsCustomer<CustomerAddress[]>("/customer-api/addresses"),
+    fetchAsCustomer<OrderSummary[]>("/customer-api/orders"), palaceNow()]);
   if (bag.count === 0) redirect("/bag");
   // An unpaid order still holding items: the customer can return to its payment page instead of starting again.
-  const openOrder = orders.find((o) => o.status === "pending_payment" && o.reservedUntil && new Date(o.reservedUntil).getTime() > Date.now());
+  const openOrder = orders.find((o) => o.status === "pending_payment" && o.reservedUntil && new Date(o.reservedUntil).getTime() > now);
   const checks = await Promise.all(addresses.map((address) =>
     fetchPalaceApi<DeliveryCheck>("/catalog/delivery/" + address.pin).catch(() => null)));
   const deliverable = (address: CustomerAddress) => Boolean(checks[addresses.indexOf(address)]?.serviceable);
@@ -46,6 +47,12 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     if (check && !check.stale) quote = check.quote;
     else if (check) {
       const fresh = await createQuote(check.quote.address.id!, requestedQuote);
+      // A total that only ran out of time (or changed behind the scenes) but prices the same is renewed quietly; the
+      // customer is asked to accept only when something they can see changed: a price, quantity, item or delivery fee.
+      // Renewed at most once per visit (renewed=1), so a total that keeps coming back stale shows the banner instead of looping.
+      if ("quote" in fresh && !params.renewed && fresh.quote.changes.length === 0 && fresh.quote.amountPayable === check.quote.amountPayable) {
+        redirect("/checkout?renewed=1&quote=" + fresh.quote.id);
+      }
       if ("quote" in fresh) { quote = fresh.quote; stale = check.reasons; }
       else problem = fresh.error;
     }

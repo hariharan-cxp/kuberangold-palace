@@ -15,6 +15,7 @@ import { addressTypeLabels } from "@/lib/account/types";
 import { orderStage, orderStatusLabels, refundDestination } from "@/lib/order/order-labels";
 import type { Payment } from "@/lib/order/payment-types";
 import type { CustomerOrder } from "@/lib/order/types";
+import { palaceNow } from "@/lib/api/palace-clock";
 
 export const metadata = { title: "Order details", robots: { index: false, follow: false } };
 const day = (value: string) => new Date(value).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
@@ -38,7 +39,8 @@ export default async function OrderDetailsPage({ params, searchParams }: { param
   const stage = orderStage(order);
   const openReturn = order.returns.some((r) => ["requested", "approved", "picked_up"].includes(r.status));
   const canReturn = order.returnUntil && !openReturn && Object.values(order.returnable).some((n) => n > 0);
-  const daysLeft = order.returnUntil ? Math.max(1, Math.ceil((new Date(order.returnUntil).getTime() - Date.now()) / 864e5)) : 0;
+  const now = await palaceNow(); // The database's clock, which set reservedUntil and returnUntil.
+  const daysLeft = order.returnUntil ? Math.max(1, Math.ceil((new Date(order.returnUntil).getTime() - now) / 864e5)) : 0;
   return <main className="sf-main sf-width sf-account">
     <div className="sf-account-layout">
       <AccountNav account={account} current="orders" />
@@ -80,7 +82,7 @@ export default async function OrderDetailsPage({ params, searchParams }: { param
             destination: paid.method === "wallet" ? "wallet" : paid.method === "manual" ? "bank_transfer" : "gateway", instrument: paid.instrument })} />}
         </div>}
         {canReturn && <ReturnRequestForm order={order} daysLeft={daysLeft} />}
-        {payable && new Date(order.reservedUntil!) > new Date() && <Link href={"/checkout/pay/" + order.number} className="sf-button">Pay now</Link>}
+        {payable && new Date(order.reservedUntil!).getTime() > now && <Link href={"/checkout/pay/" + order.number} className="sf-button">Pay now</Link>}
         <OrderTimeline order={order} />
         {order.shipment && order.status === "paid" && <ShipmentCard shipment={order.shipment} delivered={order.fulfilmentStatus === "delivered"} />}
         <OrderRefunds refunds={order.refunds} />

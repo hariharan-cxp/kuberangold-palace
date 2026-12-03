@@ -7,8 +7,9 @@ import type { OrderSummary } from "@/lib/order/types";
 const day = (value: string) => new Date(value).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 
 /** One order in My Orders: number, date, photos, total and where it stands. */
-export function OrderCard({ order }: { order: OrderSummary }) {
-  const payable = (order.status === "pending_payment" || order.status === "payment_failed") && order.reservedUntil && new Date(order.reservedUntil) > new Date();
+/** now: the database clock (palaceNow), which set reservedUntil. */
+export function OrderCard({ order, now }: { order: OrderSummary; now: number }) {
+  const payable = (order.status === "pending_payment" || order.status === "payment_failed") && order.reservedUntil && new Date(order.reservedUntil).getTime() > now;
   const stage = orderStage(order);
   const more = order.names.length - 1;
   return <article className="sf-order-card">

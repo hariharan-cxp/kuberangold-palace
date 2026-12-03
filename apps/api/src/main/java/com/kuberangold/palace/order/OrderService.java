@@ -312,14 +312,14 @@ public class OrderService {
         return db.queryForObject("""
             select number, status, placed_at, reserved_until, item_total, delivery_fee, tax_total, prices_include_tax, amount_payable,
                 shipping_address::text, billing_address::text, released_at, fulfilment_status, delivered_at,
-                coalesce(customer_update_at > coalesce(customer_seen_at, '-infinity'), false), cancelled_at from palace.customer_order where id = ?
+                coalesce(customer_update_at > coalesce(customer_seen_at, '-infinity'), false), cancelled_at, now() from palace.customer_order where id = ?
             """, (rs, i) -> new CustomerOrder(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant(), instant(rs.getTimestamp(4)),
                 rs.getBigDecimal(5).toPlainString(), rs.getBigDecimal(6).toPlainString(), rs.getBigDecimal(7).toPlainString(),
                 rs.getBoolean(8), rs.getBigDecimal(9).toPlainString(), json.readValue(rs.getString(10), CustomerAddress.class),
                 json.readValue(rs.getString(11), CustomerAddress.class), lines(orderId), events, instant(rs.getTimestamp(12)), rs.getString(13),
                 shipment(orderId), invoiceNumber(orderId), instant(rs.getTimestamp(14)), rs.getBoolean(15),
                 "paid".equals(rs.getString(2)) && (rs.getString(13) == null || CancellationService.BEFORE_DISPATCH.contains(rs.getString(13))),
-                returnUntil(rs.getString(2), rs.getString(13), instant(rs.getTimestamp(14))),
+                returnUntil(rs.getString(2), rs.getString(13), instant(rs.getTimestamp(14)), rs.getTimestamp(17).toInstant()),
                 "delivered".equals(rs.getString(13)) ? returns.getObject().returnable(orderId) : java.util.Map.of(),
                 refunds.forOrder(orderId), returns.getObject().forOrder(orderId), instant(rs.getTimestamp(16))), orderId);
     }
@@ -330,11 +330,11 @@ public class OrderService {
                 rs.getObject(5, java.time.LocalDate.class), rs.getTimestamp(6).toInstant()), orderId).stream().findFirst().orElse(null);
     }
 
-    /** End of the return window while it's open; null otherwise. */
-    private static Instant returnUntil(String status, String fulfilment, Instant deliveredAt) {
+    /** End of the return window while it's open; null otherwise. now is the database's clock. */
+    private static Instant returnUntil(String status, String fulfilment, Instant deliveredAt, Instant now) {
         if (!"paid".equals(status) || !"delivered".equals(fulfilment) || deliveredAt == null) return null;
         Instant until = deliveredAt.plus(ReturnService.WINDOW);
-        return until.isAfter(Instant.now()) ? until : null;
+        return until.isAfter(now) ? until : null;
     }
 
     private String invoiceNumber(UUID orderId) {

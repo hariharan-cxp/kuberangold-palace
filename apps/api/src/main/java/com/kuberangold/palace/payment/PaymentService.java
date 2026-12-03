@@ -69,7 +69,7 @@ public class PaymentService {
 
         String utr = request.utr() == null ? "" : request.utr().replaceAll("[\\s-]", "").toUpperCase(java.util.Locale.ROOT);
         if (!utr.matches("[A-Z0-9]{6,30}")) throw bad("Enter the transaction reference (UTR) from your bank or UPI app: 6 to 30 letters and numbers.");
-        LocalDate today = LocalDate.now(INDIA);
+        LocalDate today = com.kuberangold.palace.common.DatabaseClock.today(db);
         LocalDate placed = db.queryForObject("select (placed_at at time zone 'Asia/Kolkata')::date from palace.customer_order where id = ?", LocalDate.class, order.id());
         if (request.paidOn() == null || request.paidOn().isAfter(today) || request.paidOn().isBefore(placed.minusDays(1))) {
             throw bad("Enter the date you made the payment.");
@@ -136,7 +136,7 @@ public class PaymentService {
                 if (card.name() == null || card.name().strip().length() < 2 || card.name().length() > 60) throw bad("Enter the name on the card.");
                 if (card.expiryMonth() == null || card.expiryYear() == null || card.expiryMonth() < 1 || card.expiryMonth() > 12) throw bad("Enter the card's expiry month and year.");
                 YearMonth expiry = YearMonth.of(card.expiryYear() < 100 ? 2000 + card.expiryYear() : card.expiryYear(), card.expiryMonth());
-                if (expiry.isBefore(YearMonth.now(INDIA))) throw bad("This card has expired.");
+                if (expiry.isBefore(com.kuberangold.palace.common.DatabaseClock.thisMonth(db))) throw bad("This card has expired.");
                 if (card.cvv() == null || !card.cvv().matches("[0-9]{3,4}")) throw bad("Enter the CVV.");
                 TestCard test = TestCard.of(number).orElseThrow(() ->
                     bad("The test gateway accepts only its test card numbers, such as 4111 1111 1111 1111."));
